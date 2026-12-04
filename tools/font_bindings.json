@@ -487,7 +487,7 @@
     },
     {
       "source": "UI/Spellbook.lua",
-      "sha256": "25c1fad3b6b66242f37ab05efd6b049a597b6ea32d80481a1b3d502b2f3b01a5",
+      "sha256": "65eaf8149adbaaa495175885d2e040074704e6294f6875349baef41032ba4906",
       "review": "Reviewed header creation in Create and Render header.Text assignment, plus RenderIfShown and page callbacks; searched the producer for all font assignments. header is our SpellBookHeaderTemplate. Pinned Blizzard_PlayerSpells/SpellBook/Blizzard_SpellBookTemplates.xml declares Text with SystemFont_Huge2; SpellBookHeaderMixin.Init only sets text. No font override is applied to the header. Bound Future Spells only. pageText takes controls.fontName from its caller and is excluded; client spell names, ranks, fees, tooltips and dynamic game data are excluded.",
       "bindings": [
         {

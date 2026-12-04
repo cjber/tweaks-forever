@@ -520,10 +520,16 @@ local function ShowTooltip(button)
 			GameTooltip_AddNormalLine(GameTooltip, TRAINING_POINTS_ABBREV:format(entry.spell.cost))
 		end
 	elseif entry.spell.cost and entry.spell.cost > 0 then
-		SetTooltipMoney(GameTooltip, entry.spell.cost, nil, COSTS_LABEL)
+		GameTooltip_AddNormalLine(
+			GameTooltip,
+			COSTS_LABEL .. " " .. C_CurrencyInfo.GetCoinTextureString(entry.spell.cost)
+		)
 	end
 	GameTooltip:Show()
 end
+
+-- Exposed for the spec that checks the cost line, and that Blizzard's money frame never runs from here (#757).
+Model.ShowTooltip = ShowTooltip
 
 local function LinkInChat(button)
 	if IsModifiedClick("CHATLINK") then

@@ -324,7 +324,6 @@ read_globals = {
 	"Settings",
 	"SETTINGS",
 	"SettingsPanel",
-	"SetTooltipMoney",
 	"SetTrainerServiceTypeFilter",
 	"ShoppingTooltip1",
 	"ShoppingTooltip2",
