@@ -10,6 +10,12 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [2.9.22] - 2026-12-04
+
+### Fixed
+
+- Spell book tooltips no longer raise a Lua error on a spell's training cost. The cost of an unlearned spell shows as a plain line in its tooltip. Thanks to TechnoHunter on CurseForge (#757).
+
 ## [2.9.21] - 2026-12-03
 
 <!-- forever-core-sync -->
