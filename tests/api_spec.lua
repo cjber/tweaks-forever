@@ -57,12 +57,32 @@ local playerMap, mapTypes, mapArt, artLayers, mapLevels, exploredTextures = nil,
 local rareUnits, vignettes, markerAt = {}, {}, {}
 -- The click mode Bags/Junk.lua registers, its Toggle behind it.
 local clickMode
+-- The client caches GetTime once per rendered frame, so each Frame() steps the clock and then runs the shown frames'
+-- OnUpdate scripts, which is when the shared kit's hidden frames deliver a burst.
+local frames = {}
 local function Frame()
+	now = now + 0.001
 	local due = timers
 	timers = {}
 	for _, fn in ipairs(due) do
 		fn()
 	end
+	for _, frame in ipairs(frames) do
+		local update = frame.scripts.OnUpdate
+		if frame.shown and update then
+			update(frame, 1)
+		end
+	end
+end
+-- How many frames are armed to deliver on the next Frame().
+local function Armed()
+	local count = 0
+	for _, frame in ipairs(frames) do
+		if frame.shown then
+			count = count + 1
+		end
+	end
+	return count
 end
 -- Fires every handler a loaded file registered for an event, as Core/Core.lua's frame does.
 local function Fire(event, ...)
@@ -142,9 +162,24 @@ local env = setmetatable({
 		end
 	end,
 	CreateFrame = function()
-		return {
-			SetScript = function() end,
-		}
+		local frame = { scripts = {}, shown = false }
+		function frame:SetScript(name, fn)
+			self.scripts[name] = fn
+		end
+		function frame:GetScript(name)
+			return self.scripts[name]
+		end
+		function frame:Show()
+			self.shown = true
+		end
+		function frame:Hide()
+			self.shown = false
+		end
+		function frame:IsShown()
+			return self.shown
+		end
+		frames[#frames + 1] = frame
+		return frame
 	end,
 	PlaySoundFile = function()
 		return true
@@ -303,7 +338,7 @@ local coreNs = {
 	SafeCallFor = function()
 		return {
 			SafeCall = function(_, _, fn, ...)
-				return fn(...)
+				return true, fn(...)
 			end,
 		}
 	end,
@@ -669,7 +704,7 @@ Frame()
 assert(#heard == 0, "a spell event that changes nothing stays quiet")
 known[548] = true
 Fire("SPELLS_CHANGED")
-assert(#timers == 1 and #heard == 0, "the next frame, not the event")
+assert(Armed() == 1 and #heard == 0, "the next frame, not the event")
 Frame()
 assert(#heard == 1 and heard[1].trainable == true and heard[1].junk == nil, "a learned spell names trainable")
 level = 20
@@ -705,12 +740,12 @@ local unsubscribeJunk = API.Subscribe(function(changes)
 end)
 assert(#junkHeard == 0, "the junk channel starts from the marks now")
 clickMode.Apply(nil, 0, 1)
-assert(#timers == 1 and #junkHeard == 0, "a mark toggled now is heard on the next frame")
+assert(Armed() == 1 and #junkHeard == 0, "a mark toggled now is heard on the next frame")
 Frame()
 assert(#junkHeard == 1 and junkHeard[1].junk == true and junkHeard[1].trainable == nil, "one call, naming junk")
 clickMode.Apply(nil, 0, 1)
 clickMode.Apply(nil, 0, 1)
-assert(#timers == 1, "two toggles in one frame arm one dispatch")
+assert(Armed() == 1, "two toggles in one frame arm one dispatch")
 Frame()
 assert(#junkHeard == 2 and junkHeard[2].junk == true, "a later burst names junk again")
 assert(junkHeard[2] ~= junkHeard[1], "and sends a fresh table")
@@ -731,7 +766,7 @@ assert(#rareHeard == 1 and rareHeard[1].rare == true, "an alert names rare")
 unsubscribeRare()
 
 -- The shared kit itself: its next frame, one call per burst and fresh changes table are pinned here with the
--- harness's C_Timer, as docs/api.md describes the shared shape.
+-- harness's frame clock, as docs/api.md describes the shared shape.
 local notices, notifyHeard = 0, {}
 local hub = env.ForeverCore.APIKit.Hub("TweaksForever", {
 	notice = function()
@@ -745,7 +780,7 @@ assert(#notifyHeard == 0, "the first subscriber starts from what the channels an
 notices = notices + 1
 hub.Queue()
 hub.Queue()
-assert(#timers == 1 and #notifyHeard == 0, "two queues in one frame arm one timer and call nothing yet")
+assert(Armed() == 1 and #notifyHeard == 0, "two queues in one frame arm one dispatch and call nothing yet")
 Frame()
 assert(#notifyHeard == 1 and notifyHeard[1].notice == true, "the next frame sends one call, naming the change")
 notices = notices + 1
