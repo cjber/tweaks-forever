@@ -51,6 +51,18 @@ A change's player-facing notes go in `changes/<issue>.md`; only the release comm
 - Specs are an offline harness with stubbed client APIs. Frames, menus, tooltips and the tracker are checked by hand in
   game; the PR lists what was checked.
 
+## Core flows
+
+The flows players rely on, each walked by a scenario that must stay green (WFA-41). A change to
+how one behaves ships as a CurseForge beta first.
+
+- Opening a merchant repairs your gear and sells your marked junk, and Shift held skips both: `tests/sim/merchant_scenario.lua`
+- Talking to a quest giver accepts the quest and hands in a finished one, leaving a choice of rewards to you: `tests/sim/automation_scenario.lua`
+- Ctrl+Right-click a bag item to put it in a gear group, then equip the whole group: `tests/sim/gear_groups_scenario.lua`
+- The reward that sells for the most gets a gold coin on a quest's reward choice: `tests/sim/noisy_merchant_scenario.lua`
+- The Tweaks settings pages open and scroll with the gamepad interface on: `tests/sim/gamepad_settings_scenario.lua`
+- At a pet trainer, the abilities your pet has not learned are named with a Beast Training button: `tests/sim/pet_trainer_scenario.lua`
+
 ## Waivers
 
 Owner-approved exceptions to `wow-forever-addon`:
