@@ -42,20 +42,24 @@ Polestar = nil
 ---@type {API: {RegisterOnReady: fun(callback: fun())?}?, usedIcons: table<integer, string>?, db: {profile: {autoaccept: boolean?, autocomplete: boolean?, trackerEnabled: boolean?, enableTooltips: boolean?, nameplateEnabled: boolean?}?}?}?
 Questie = nil
 
--- QuestieDB's public API (contract 2), only the parts QuestieSource.lua, QuestGivers.lua and QuestProgress.lua read. Entity reads return packed values.
+-- QuestieDB's public API (contract 6), only the parts QuestieSource.lua, QuestGivers.lua and QuestProgress.lua read. Entity reads return packed values.
 ---@class TFQuestieEntity
 ---@field GetAll fun(id: integer, keys: string[]): table?
 ---@field IdsByName fun(name: string): integer[]?
 ---@field BuildNameIndexAsync? fun(iterationsPerCycle?: integer)
 
 ---@class TFQuestieDB
----@field RequireContract fun(required: integer): boolean, string?
 ---@field Npc TFQuestieEntity
 ---@field Quest TFQuestieEntity
 ---@field Item? TFQuestieEntity
 ---@field ObjectiveFirst? table<string, table<integer, true>> objective kinds a quest lists first, by hint name
 ---@field Support {Get: fun(name: string): table?}
 ---@field Enum? {raceMaskById: table<integer, integer>} a race's number -> its bit in a quest's requiredRaces
+
+-- The way into QuestieDB from contract 6: its library, or nil when it refuses the contract. Absent in an older QuestieDB,
+-- which only sets the LibQuestieDB global.
+---@type (fun(contract: integer, addonName: string): TFQuestieDB?)?
+GetLibQuestieDB = nil
 
 ---@type TFQuestieDB?
 LibQuestieDB = nil

@@ -11,9 +11,6 @@ local npcs = {
 }
 local reads, clock, flavour = 0, 0, "Forever"
 local library = {
-	RequireContract = function(required)
-		return required == 2
-	end,
 	Npc = {
 		GetAll = function(id, keys)
 			reads, clock = reads + 1, clock + 0.4 -- each read costs 0.4 ms, so three fit a frame's millisecond
@@ -42,10 +39,18 @@ local library = {
 	},
 }
 
+-- What QuestieDB's GetLibQuestieDB is: it grants contract 6 to this addon and hands over `lib`.
+local function Getter(lib)
+	return function(contract, addonName)
+		assert(addonName == "TweaksForever")
+		return contract == 6 and lib or nil
+	end
+end
+
 ---@param questie table? the Questie global, when it is installed
 ---@return table source, table world
 local function Load(questie)
-	local world = { timers = {}, library = library }
+	local world = { timers = {}, getter = Getter(library) }
 	local inits = {}
 	local ns = {
 		Init = function(fn)
@@ -70,8 +75,10 @@ local function Load(questie)
 		end,
 	}, {
 		__index = function(_, key)
-			if key == "LibQuestieDB" then
-				return world.library
+			if key == "GetLibQuestieDB" then
+				return world.getter
+			elseif key == "LibQuestieDB" then
+				return world.global
 			end
 			return _G[key]
 		end,
@@ -151,29 +158,29 @@ Source, world = Load()
 world.Login()
 for name, absent in pairs({
 	missing = function()
-		world.library = nil
+		world.getter = nil
 	end,
 	flavour = function()
 		flavour = "Vanilla"
 	end,
-	contract = function()
-		world.library = setmetatable({ RequireContract = error }, { __index = library })
+	refused = function()
+		world.getter = Getter(nil)
 	end,
 	zones = function()
-		world.library = setmetatable({
+		world.getter = Getter(setmetatable({
 			Support = {
 				Get = function()
 					return { private = { areaIdToUiMapId = "return {" } }
 				end,
 			},
-		}, { __index = library })
+		}, { __index = library }))
 	end,
 }) do
 	absent()
 	places, state = Source.Places(ids)
 	assert(state == "absent" and next(places) == nil, name)
 	assert(#world.timers == 0 and reads == 0, name .. ": nothing booked")
-	world.library, flavour = library, "Forever"
+	world.getter, flavour = Getter(library), "Forever"
 end
 -- Installed later in the session (a load-on-demand copy): the next ask reads it.
 assert(select(2, Source.Places({ 1 })) == "pending")
@@ -210,4 +217,14 @@ world.Later()
 world.Frame()
 places, state = Source.Places({ 6 })
 assert(state == "ready" and places[6].map == 50, "read after the wait")
+
+-- A QuestieDB from before contract 6 has no GetLibQuestieDB, only the global: it is read there, and a refusal is
+-- never read around.
+Source, world = Load()
+world.getter, world.global = nil, library
+assert(select(2, Source.Places({ 1 })) == "pending", "the global of an older QuestieDB")
+Source, world = Load()
+world.getter, world.global = Getter(nil), library
+Source.Places({ 1 })
+assert(#world.timers == 0, "a refused contract is not read around through the global")
 print("questiesource: ok")

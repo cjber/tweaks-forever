@@ -87,8 +87,9 @@ ns.Init(function()
 	if not QuestieLoader then
 		return
 	end
-	local map = QuestieLoader:ImportModule("QuestieMap")
-	local utils = type(map) == "table" and map.utils
+	-- Questie keeps its loader private from some version on, or can refuse a module: either leaves the markers alone.
+	local imported, map = pcall(QuestieLoader.ImportModule, QuestieLoader, "QuestieMap")
+	local utils = imported and type(map) == "table" and map.utils
 	if
 		type(utils) ~= "table"
 		or type(utils.SetDrawOrder) ~= "function"

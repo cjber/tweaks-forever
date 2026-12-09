@@ -1,13 +1,13 @@
 ---@type string, TFNamespace
-local _, ns = ...
+local addonName, ns = ...
 
 if ns.broken then
 	return
 end
 
--- QuestieDB, read in game through its public API (contract 2) for the Forever flavour. Nothing of it is copied into
+-- QuestieDB, read in game through its public API (contract 6) for the Forever flavour. Nothing of it is copied into
 -- this addon: it carries no licence. QuestGivers.lua and QuestProgress.lua read quests through the same library.
-local ADDON, CONTRACT = "QuestieDB", 2
+local ADDON, CONTRACT = "QuestieDB", 6
 -- Milliseconds of reading in one frame. An NPC's row is decoded from QuestieDB's store on its first read.
 local SLICE_MS = 1
 -- Questie can load and never report ready, when its startup stops on an error. The read then goes ahead without it.
@@ -46,15 +46,31 @@ local function Table(source)
 	end
 end
 
--- The loaded QuestieDB, if it is the Forever build of a contract this addon was written against.
+-- The library, asked for once per way QuestieDB offers it: a refusal is QuestieDB's to tell the player about, so it is
+-- never asked again. A QuestieDB from before contract 6 has no GetLibQuestieDB, only the LibQuestieDB global.
+---@type TFQuestieDB?, any
+local library, asked
+
+-- The loaded QuestieDB, if it is the Forever build and grants the contract this addon was written against. Nil while
+-- QuestieDB isn't loaded, so a copy loaded on demand is picked up by the next call.
 ---@return TFQuestieDB?
 function ns.QuestieDB()
-	local db = LibQuestieDB
-	if type(db) ~= "table" or C_AddOns.GetAddOnMetadata(ADDON, "X-Flavor") ~= "Forever" then
+	local entry = GetLibQuestieDB or LibQuestieDB
+	if entry == nil then
 		return nil
 	end
-	local ok, fits = pcall(db.RequireContract, CONTRACT)
-	return ok and fits and db or nil
+	if entry ~= asked then
+		asked = entry
+		if GetLibQuestieDB then
+			library = GetLibQuestieDB(CONTRACT, addonName)
+		else
+			library = LibQuestieDB
+		end
+	end
+	if type(library) ~= "table" or C_AddOns.GetAddOnMetadata(ADDON, "X-Flavor") ~= "Forever" then
+		return nil
+	end
+	return library
 end
 
 -- The loaded QuestieDB and the map each of its areas is drawn on; nil when its zone tables can't be read, so nothing

@@ -261,6 +261,7 @@ read_globals = {
 	"LeaMapsDB",
 	"LeaPlusDB",
 	"LegacyForeverDB",
+	"GetLibQuestieDB",
 	"LibQuestieDB",
 	"LibStub",
 	"LootSlot",

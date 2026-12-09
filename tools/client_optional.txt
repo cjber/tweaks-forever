@@ -2,3 +2,5 @@
 TitanGetVar  Titan
 # Mapster's coords and fog modules: Map/Coordinates.lua and Map/Exploration.lua find them through Ace3.
 LibStub  Mapster
+# QuestieDB's way in from contract 6: Integrations/QuestieSource.lua asks it for the library, and reads the older global without it.
+GetLibQuestieDB  QuestieDB

@@ -96,6 +96,14 @@ Probe(false)
 Probe({})
 Probe({ utils = 1 })
 Probe({ utils = {} })
+-- A loader that is not there (Questie keeps it private) or refuses the module is left alone, with no error.
+for _, loader in ipairs({ false, { ImportModule = error } }) do
+	local before = hooks
+	env.QuestieLoader = loader or nil
+	setfenv(assert(loadfile("Quests/QuestiePins.lua")), env)("TweaksForever", ns)
+	init()
+	assert(hooks == before, "nothing is hooked without a usable Questie loader")
+end
 env.QuestieLoader = {
 	ImportModule = function()
 		return map
