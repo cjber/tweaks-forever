@@ -31,9 +31,8 @@ def ability(spell, line, class_mask=64, low=0, high=0, cost=None):
         "ClassMask": str(class_mask),
         "RaceMasks_0": str(low),
         "RaceMasks_1": str(high),
+        PET_TRAINING_COST: "" if cost is None else str(cost),
     }
-    if cost is not None:
-        row[PET_TRAINING_COST] = str(cost)
     return row
 
 
@@ -178,7 +177,13 @@ class PetFamiliesTest(unittest.TestCase):
         levels = [spell_level(100, 0, base=30)]
         stats = Counter()
         result = generate_pets(self.build([family(1, 1, 208)], abilities, levels), stats)
-        self.assertEqual(result[1][1], [(100, 30, None)], "no cost column, and SpellLevel 0 falls back to BaseLevel")
+        self.assertEqual(result[1][1], [(100, 30, None)], "an empty cost, and SpellLevel 0 falls back to BaseLevel")
+
+    def test_a_row_without_the_cost_column_fails_loudly(self):
+        row = ability(100, 208, cost=5)
+        del row[PET_TRAINING_COST]
+        with self.assertRaisesRegex(KeyError, PET_TRAINING_COST):
+            generate_pets(self.build([family(1, 1, 208)], [row], [spell_level(100, 1)]), Counter())
 
 
 class TrainersTest(unittest.TestCase):

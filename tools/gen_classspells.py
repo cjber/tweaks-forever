@@ -17,7 +17,7 @@ which wins over this one.
 
 The hunter Pet tab works the same way from the client's own data: CreatureFamily's PetFoodMask marks the
 tameable families, each with a family skill line and the generic pet line, SkillLineAbility lists the ranks
-those lines teach, SpellLevels gives each rank's pet level and SkillLineAbility's unnamed 5.5.4 field gives its
+those lines teach, SpellLevels gives each rank's pet level and SkillLineAbility's CharacterPoints_1 gives its
 training point cost. A rank with no level (a passive, a talent or a server-side speed spell) is left out and
 counted; a cost the client leaves out stays nil, and the tooltip omits it. A trainer visit records the server's
 own pet list, which wins over this one.
@@ -41,7 +41,7 @@ try:
 except ModuleNotFoundError:
     from forever_tools import wago
 
-BUILD = "1.60.1.71309"
+BUILD = "1.60.1.71346"
 # Forever's client leaves out the trainers' teaching spells; Classic Era keeps them, with the same IDs.
 TEACH_BUILD = "1.15.9.70003"
 CLASSICDB_COMMIT = "ec4f596146be6467ea93c57397858e329e2db852"
@@ -68,9 +68,9 @@ CLASSES = {
 LEARN_SPELL = 36
 RANK = re.compile(r"Rank (\d+)")
 CLASS_CATEGORY = 7  # SkillLine.CategoryID of class skill lines (spellbook tabs), pet families included
-# SkillLineAbility's unnamed 5.5.4 columns: _1 is a pet ability rank's training point cost (the client has no
-# name for it; Petopia's per-rank costs match it exactly).
-PET_TRAINING_COST = "Field_5_5_4_67090_014_1"
+# SkillLineAbility's CharacterPoints_1 is a pet ability rank's training point cost (Petopia's per-rank costs match
+# it exactly). Read with [] so a renamed or missing column fails instead of baking nil.
+PET_TRAINING_COST = "CharacterPoints_1"
 # creature_template, npc_trainer and npc_trainer_template columns read, by position.
 ENTRY, NAME, TRAINER_TYPE, TRAINER_CLASS, TRAINER_TEMPLATE = 0, 1, 71, 73, 75
 SPELL, COST, REQ_SKILL, LEVEL = 1, 2, 3, 5
@@ -305,8 +305,7 @@ def generate_pets(forever, stats):
                     continue
                 seen.add(spell)
                 level = levels.get(spell)
-                cost = row.get(PET_TRAINING_COST)
-                cost = int(cost) if cost not in (None, "") else None
+                cost = int(row[PET_TRAINING_COST]) if row[PET_TRAINING_COST] else None
                 # Only a rank a pet can reach: passives, talents and server-side speed spells carry no rank or level.
                 if not RANK.fullmatch(subtexts.get(spell, "")) or not level:
                     stats["pet_not_a_rank"] += 1

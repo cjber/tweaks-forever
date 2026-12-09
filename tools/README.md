@@ -79,7 +79,7 @@ skill line are counted and left out.
 The Pet tab's list needs no trainer: `CreatureFamily.PetFoodMask` marks the tameable
 families, whose `SkillLine_0` and `SkillLine_1` are the family line and the generic pet
 line, `SkillLineAbility` lists their ranks, `SpellLevels.SpellLevel` gives each rank's pet
-level and `SkillLineAbility`'s unnamed 5.5.4 field gives its training point cost. Rows
+level and `SkillLineAbility`'s `CharacterPoints_1` gives its training point cost. Rows
 with no rank or pet level (passives, talents and server-side speed spells) are counted
 and left out; a cost the client lacks stays nil and its tooltip omits it. Same cache and
 flags as `gen_overlays.py`, plus `--check`, which fails when the file is out of date.
