@@ -87,9 +87,6 @@ local function Entity(rows, fieldOf)
 	}
 end
 local library = {
-	RequireContract = function(required)
-		return required == 2
-	end,
 	Npc = Entity(npcs, NPC_FIELD),
 	Quest = Entity(quests),
 	-- QuestieDB's encoding, which Forever's races 95 and 96 do not follow as a shift of the race's number.
@@ -107,6 +104,14 @@ local library = {
 		end,
 	},
 }
+
+-- QuestieDB's GetLibQuestieDB, granting contract 6 to Tweaks Forever and handing over `lib`.
+local function Getter(lib)
+	return function(contract, addonName)
+		assert(contract == 6 and addonName == "TweaksForever")
+		return lib
+	end
+end
 
 local flavour = "Forever"
 local completed, onQuest, complete = { [102] = true }, { [201] = true, [202] = true }, { [201] = true }
@@ -130,7 +135,7 @@ local env = setmetatable({
 			timers[#timers + 1] = { seconds = seconds, fn = fn }
 		end,
 	},
-	LibQuestieDB = library,
+	GetLibQuestieDB = Getter(library),
 	C_AddOns = {
 		GetAddOnMetadata = function(addon, field)
 			assert(addon == "QuestieDB" and field == "X-Flavor")
@@ -209,14 +214,21 @@ local function Frame()
 end
 assert(features.giverTooltips.default == true)
 
--- Without the Forever build of a contract-2 QuestieDB there is nothing to read, and the option is greyed out.
+-- Without the Forever build of a contract-6 QuestieDB there is nothing to read, and the option is greyed out.
 local needs = features.giverTooltips.needs
 assert(needs.title == "QuestieDB")
 flavour = "Vanilla"
 assert(not Model.Attach() and not needs.check())
 flavour = "Forever"
-env.LibQuestieDB = nil
+env.GetLibQuestieDB = nil
 assert(not Model.Attach() and not needs.check())
+-- A QuestieDB that refuses the contract leaves it off the same way, and the global is not read around it.
+env.GetLibQuestieDB, env.LibQuestieDB = Getter(nil), library
+assert(not Model.Attach() and not needs.check())
+-- One from before contract 6 has only the global.
+env.GetLibQuestieDB = nil
+assert(Model.Attach() and needs.check())
+env.LibQuestieDB = nil
 -- Zone tables that can't be read or run leave it off, never partly on: a lost override would place a spawn on a map
 -- the data switches off. Each case is a separate library, since the tables are read once per library.
 for _, broken in ipairs({
@@ -233,16 +245,16 @@ for _, broken in ipairs({
 	for field, source in pairs(broken) do
 		private[field] = source or nil
 	end
-	env.LibQuestieDB = setmetatable({
+	env.GetLibQuestieDB = Getter(setmetatable({
 		Support = {
 			Get = function()
 				return { private = private }
 			end,
 		},
-	}, { __index = library })
+	}, { __index = library }))
 	assert(not Model.Attach() and not needs.check(), next(broken))
 end
-env.LibQuestieDB = library
+env.GetLibQuestieDB = Getter(library)
 assert(Model.Attach() and needs.check())
 
 -- Names: one per line, icons and colours stripped, and secret text skipped.
@@ -344,11 +356,11 @@ lazyNpc.BuildNameIndex = nil
 lazyNpc.BuildNameIndexAsync = nil
 indexBuilt, indexAsync, indexRows = false, false, 0
 timers = {}
-env.LibQuestieDB = setmetatable({ Npc = lazyNpc }, { __index = library })
+env.GetLibQuestieDB = Getter(setmetatable({ Npc = lazyNpc }, { __index = library }))
 assert(Model.Attach())
 initializers[#initializers]() -- QuestGivers.lua's, after QuestieSource.lua's
 assert(not indexBuilt and not indexAsync and #timers == 0, "no index work without the yielding call")
-env.LibQuestieDB = library
+env.GetLibQuestieDB = Getter(library)
 assert(Model.Attach())
 indexBuilt, indexSync, indexAsync, indexRows = false, false, false, 0
 timers = {}

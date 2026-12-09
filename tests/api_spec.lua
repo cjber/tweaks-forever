@@ -24,9 +24,6 @@ local questieNpcs = {
 	[373] = { name = "Second Teacher" },
 }
 local questie = {
-	RequireContract = function(required)
-		return required == 2
-	end,
 	Npc = {
 		GetAll = function(id, keys)
 			local row, values = questieNpcs[id], {}
@@ -423,7 +420,10 @@ end
 assert(Trainer(3030).name == nil and Trainer(3030).map == nil, "no name or place of its own without QuestieDB")
 assert(#timers == 0, "and nothing booked")
 -- With QuestieDB the names and places are its own, read over the frames after login, not in the caller's frame.
-env.LibQuestieDB = questie
+env.GetLibQuestieDB = function(contract, addonName)
+	assert(contract == 6 and addonName == "TweaksForever")
+	return questie
+end
 loadQuestie() -- login opens the read
 loadAPI() -- API.lua's initializer: books the player's own trainers
 assert(#timers == 1, "the read is booked at login")
