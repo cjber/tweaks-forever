@@ -18,7 +18,7 @@ optional `### For addon authors` subsection after a version's player bullets.
 
 ### Changed
 
-- **Quest features keep working as QuestieDB changes how addons reach it.** Tweaks Forever now asks QuestieDB for the version of its data it was written for, the way QuestieDB's newer releases expect, so QuestieDB has no reason to tell you to update it. Quest progress, quests on minimap givers and trainer places read as before, and stay off quietly if QuestieDB turns the request down (cjber/tweaks-forever#778).
+- Quest features keep working as QuestieDB changes how addons reach it: Tweaks Forever now asks QuestieDB for the version of its data it was written for, the way QuestieDB's newer releases expect, so QuestieDB has no reason to tell you to update it. Quest progress, quests on minimap givers and trainer places read as before, and stay off quietly if QuestieDB turns the request down (cjber/tweaks-forever#778).
 
 ## [2.9.25] - 2026-12-05
 
