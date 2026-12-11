@@ -10,6 +10,12 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [2.9.31] - 2026-12-11
+
+### Fixed
+
+- **Dungeons with no painted map say so.** Inside a dungeon or raid that has no painted map, the world map now shows a line saying there is no dungeon map, instead of the world map with nothing to explain it. (#797)
+
 ## [2.9.30] - 2026-12-11
 
 ### Fixed
