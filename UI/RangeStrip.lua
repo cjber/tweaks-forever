@@ -19,6 +19,7 @@ ns.Feature({
 		.. "attackable target, below the swing timers when visible or near the lower center of the screen. "
 		.. "When the game cannot tell bands apart, the strip lights each one faintly and names none.",
 	default = false,
+	conflicts = { { addon = "RangeForever", title = "Range Forever" } },
 	-- On until 2.9.12, and saved that way in every profile that loaded an earlier release (#701).
 	formerDefault = true,
 })
@@ -31,6 +32,7 @@ ns.Feature({
 	tooltip = "Each segment starts with its attack's icon: your weapon for Melee, the spell for the rest.",
 	default = true,
 	parent = KEY,
+	conflicts = { { addon = "RangeForever", title = "Range Forever" } },
 })
 
 ns.Feature({
@@ -41,6 +43,7 @@ ns.Feature({
 	tooltip = "The band's name in its colour under the strip.",
 	default = true,
 	parent = KEY,
+	conflicts = { { addon = "RangeForever", title = "Range Forever" } },
 })
 
 ns.Feature({
@@ -51,6 +54,7 @@ ns.Feature({
 	tooltip = "Each segment names its attack. Off, with icons and the band label off too, the strip is bars only.",
 	default = true,
 	parent = KEY,
+	conflicts = { { addon = "RangeForever", title = "Range Forever" } },
 })
 
 -- The band keys that are not a reach of their own. Every spell reach is keyed by the spell that names it.

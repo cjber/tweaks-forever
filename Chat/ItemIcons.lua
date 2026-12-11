@@ -16,7 +16,7 @@ ns.Feature({
 	tooltip = "A small picture of the item appears before each item link in chat, so a trade or a loot link is "
 		.. "recognised at a glance. Quest, spell and other links are left alone.",
 	default = false,
-	conflicts = { { addon = "Prat-3.0" } },
+	conflicts = { { addon = "ChatForever", title = "Chat Forever" }, { addon = "Prat-3.0" } },
 })
 
 ---@class TFChatItemIcons

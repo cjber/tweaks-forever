@@ -18,7 +18,11 @@ ns.Feature({
 	tooltip = "A whisper window starts with a grey line saying when you last grouped with that player and where, "
 		.. "from what this character has seen. Nothing is added when you have never grouped with them.",
 	default = false,
-	conflicts = { { addon = "WIM" }, { addon = "Prat-3.0" } },
+	conflicts = {
+		{ addon = "ChatForever", title = "Chat Forever" },
+		{ addon = "WIM" },
+		{ addon = "Prat-3.0" },
+	},
 })
 
 ---@class TFChatLastGrouped

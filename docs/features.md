@@ -120,6 +120,8 @@ A feature steps aside while one of these is loaded. For Leatrix Plus, Leatrix Ma
 
 | Feature | Addons |
 |---|---|
+| Chat options | Chat Forever |
+| Range strip | Range Forever |
 | Quests | Leatrix Plus, Questie, AutoTurnIn, Polestar, Naowh Forever |
 | Nearest quests first | Questie, while its tracker is on |
 | Quest progress on tooltips | Questie, while its tooltips are on; Polestar, once its quest database has loaded |

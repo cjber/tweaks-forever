@@ -16,7 +16,7 @@ ns.Feature({
 	tooltip = "A web address in chat shows as a light blue link. Clicking it opens a small box with the address "
 		.. "selected, ready to copy, because the game cannot open a browser itself.",
 	default = false,
-	conflicts = { { addon = "Prat-3.0" } },
+	conflicts = { { addon = "ChatForever", title = "Chat Forever" }, { addon = "Prat-3.0" } },
 })
 
 ---@class TFChatWebLinks

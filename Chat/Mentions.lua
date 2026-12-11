@@ -16,7 +16,7 @@ ns.Feature({
 	tooltip = "A chat line from another player that names your character as a whole word gets a small chat icon at "
 		.. "its start and your name in the game's normal colour. No sound plays and no line is added.",
 	default = false,
-	conflicts = { { addon = "Prat-3.0" } },
+	conflicts = { { addon = "ChatForever", title = "Chat Forever" }, { addon = "Prat-3.0" } },
 })
 
 ---@class TFChatMentions
