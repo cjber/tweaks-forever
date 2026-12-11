@@ -200,6 +200,9 @@ local env = setmetatable({
 		GetBestMapForUnit = function()
 			return playerMap
 		end,
+		GetFallbackWorldMapID = function()
+			return 947
+		end,
 	},
 	CreateFrame = function(kind)
 		created = created + 1
@@ -548,6 +551,27 @@ combat = false
 active = false
 assert(not Model.Open(map:GetMapID(), { 36 }))
 active = true
+-- Inside an instance this client has no player map, so Blizzard opens the window on the fallback world map:
+-- the sheet follows that map exactly as it follows the player's own zone outdoors.
+playerMap = nil
+instanceType, instance = "party", 36
+map.shownMap = 947
+Turned()
+assert(host.shown and heading.text == "The Deadmines 1", "no player map kept the dungeon sheet away")
+map.shownMap = 948
+Turned()
+assert(not host.shown, "another map kept the sheet in a dungeon with no player map")
+map.shownMap = 947
+Turned()
+assert(host.shown, "back on the fallback map the sheet stayed hidden")
+instanceType = "none"
+events.ZONE_CHANGED_NEW_AREA()
+assert(not host.shown, "a nil player map outdoors drew a dungeon sheet")
+playerMap = 1000
+instanceType = "party"
+map.shownMap = 1000
+events.ZONE_CHANGED_NEW_AREA()
+assert(host.shown, "the player's own map stopped showing the sheet")
 print("dungeonmaps: ok")
 
 -- Generated floor metadata builds localized names with the same texture paths and repeat numbering.

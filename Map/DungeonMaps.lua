@@ -306,7 +306,10 @@ ns.Init(function()
 			Hide()
 		end
 		local _, instanceType, _, _, _, _, _, instance = GetInstanceInfo()
-		local inside = Model.Inside(instanceType, instance, C_Map.GetBestMapForUnit("player"), map:GetMapID())
+		-- This client has no uiMap for an instance, so inside one the player has no map and Blizzard opens the
+		-- window on the fallback world map. The sheet belongs to whichever map the window opens on.
+		local playerMap = C_Map.GetBestMapForUnit("player") or C_Map.GetFallbackWorldMapID()
+		local inside = Model.Inside(instanceType, instance, playerMap, map:GetMapID())
 		if not (inside and ns.Active("dungeonMaps")) then
 			Hide()
 			return
