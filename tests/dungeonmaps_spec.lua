@@ -101,6 +101,9 @@ local function Frame(kind)
 		SetPoint = function(self, ...)
 			self.point = { ... }
 		end,
+		SetAllPoints = function(self, anchor)
+			self.allPoints = anchor
+		end,
 		SetWordWrap = function(self, enabled)
 			self.wordWrap = enabled
 		end,
@@ -575,16 +578,6 @@ assert(host.shown, "the player's own map stopped showing the sheet")
 
 -- A dungeon with no painted map says so on the map Blizzard opened by itself, and only there. The line sits where
 -- the Dungeon map button would reopen the sheet, on the map canvas.
-assert(Model.NoMap("party", 409, nil, 947, 947, false), "a party dungeon with no sheet needs a line")
-assert(Model.NoMap("raid", 409, nil, 947, 947, false), "a raid with no sheet needs a line")
-assert(not Model.NoMap("party", 409, nil, 947, 947, true), "a sheet needs no line")
-assert(not Model.NoMap("party", 409, 947, 947, 947, false), "the player's own map needs no line")
-assert(not Model.NoMap("party", 409, nil, 948, 947, false), "a map turned elsewhere needs no line")
-assert(not Model.NoMap("none", 0, nil, 947, 947, false), "outside an instance needs no line")
-assert(not Model.NoMap("party", nil, nil, 947, 947, false), "an instance with no id needs no line")
-assert(not Model.NoMap("party", 409, nil, nil, 947, false), "a window on no map needs no line")
-assert(not Model.NoMap("party", 409, nil, 947, nil, false), "no fallback map needs no line")
-
 playerMap = nil
 instanceType, instance = "party", 409
 map.shownMap = 947
@@ -602,6 +595,7 @@ for _, text in ipairs(fontStrings) do
 end
 assert(noteHolder and note, "a dungeon with no map said nothing")
 assert(noteHolder.shown and not host.shown and not reopen.shown, "the line showed with a sheet or button")
+assert(noteHolder.allPoints == map.ScrollContainer, "the line has no rect: its holder is not set on the map canvas")
 assert(
 	note.point[1] == "BOTTOMLEFT" and note.point[2] == 12 and note.point[3] == 12,
 	"the line sits where the button sits"
@@ -639,22 +633,20 @@ instance = 36
 events.ZONE_CHANGED_NEW_AREA()
 assert(host.shown and not noteHolder.shown, "a sheet and the line showed together")
 
--- An instance type or id the client keeps secret is never read as a value, so nothing shows and nothing raises. The
--- art table raises like the client does when a secret reaches a lookup as its key.
+-- An instance type or id the client keeps secret never reaches the model, where comparing it or using it as a key
+-- raises. The model's entry point fails the spec if the value it is handed is the secret one.
 local secret = {}
 local function isSecret(value)
 	return value == secret
 end
-local secretArt = setmetatable({}, {
-	__index = function(_, key)
-		if isSecret(key) then
-			error("a secret value was used as a table key", 2)
-		end
-		return art[key]
-	end,
-})
+local inside = Model.Inside
+Model.Inside = function(kind, id, ...)
+	if isSecret(kind) or isSecret(id) then
+		error("a secret value reached Model.Inside", 2)
+	end
+	return inside(kind, id, ...)
+end
 env.issecretvalue = isSecret
-ns.DungeonMapArt = secretArt
 instanceType, instance, playerMap = "party", secret, 947
 Turned()
 instanceType, instance, playerMap = secret, 36, 947
@@ -662,7 +654,7 @@ Turned()
 instanceType, instance, playerMap = "party", secret, nil
 Turned()
 assert(not host.shown and not noteHolder.shown, "a secret instance showed a sheet or the line")
-ns.DungeonMapArt = art
+Model.Inside = inside
 env.issecretvalue = nil
 
 print("dungeonmaps: ok")

@@ -105,22 +105,6 @@ function Model.Inside(instanceType, instance, playerMap, shownMap)
 	end
 end
 
--- A dungeon this client has no painted map for, with the window on the map Blizzard opened on its own: the player
--- has no map of their own inside an instance, so there is no sheet and the map needs a line saying why.
----@param instanceType string
----@param instance integer?
----@param playerMap integer? the player's own map, which an instance does not give
----@param shownMap integer? the map the window shows
----@param fallbackMap integer?
----@param hasSheet boolean
----@return boolean
-function Model.NoMap(instanceType, instance, playerMap, shownMap, fallbackMap, hasSheet)
-	if hasSheet or playerMap or not (instance and fallbackMap) or shownMap ~= fallbackMap then
-		return false
-	end
-	return instanceType == "party" or instanceType == "raid"
-end
-
 ---@param count integer
 ---@param chosen integer?
 ---@return integer
@@ -166,6 +150,7 @@ ns.Init(function()
 		if not noticeHolder then
 			local canvas = map.ScrollContainer
 			noticeHolder = ns.MapDraw.FrameUnder("Frame", canvas)
+			noticeHolder:SetAllPoints(canvas)
 			noticeHolder:SetFrameLevel(canvas:GetFrameLevel() + 500)
 			notice = noticeHolder:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 			notice:SetPoint("BOTTOMLEFT", PAD, PAD)
@@ -364,9 +349,9 @@ ns.Init(function()
 			Hide()
 			return
 		end
-		local found = Model.Floors(ns.DungeonMapArt, inside)
-		-- A dungeon with no sheet of ours leaves Blizzard's own fallback map up with nothing to explain it.
-		if Model.NoMap(instanceType, instance, playerMap, shownMap, fallbackMap, #found > 0) then
+		-- The player's own map inside an instance, or a painted sheet, needs no line: anything else is a dungeon with
+		-- nothing to draw, left on Blizzard's own fallback map with nothing to explain it.
+		if not playerMap and not ns.DungeonMapArt[inside] then
 			Hide()
 			Note(true)
 			pending = false
@@ -382,6 +367,7 @@ ns.Init(function()
 			return
 		end
 		pending = false
+		local found = Model.Floors(ns.DungeonMapArt, inside)
 		if #found == 0 then
 			Hide()
 			return
