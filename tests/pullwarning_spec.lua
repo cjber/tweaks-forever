@@ -1,7 +1,7 @@
 -- Pull warning (Features/PullWarning.lua): in a group, one on-screen warning when your threat on your target passes the
 -- tank's (UnitThreatSituation 1), re-armed only by dropping back below the tank, a new target or leaving combat, and
 -- silent while the threat or the name is secret.
-local features, handlers, db, printed = {}, {}, {}, {}
+local features, handlers, db, printed, conflict = {}, {}, {}, {}, false
 local ns = {
 	L = setmetatable({}, {
 		__index = function(_, key)
@@ -22,8 +22,9 @@ local ns = {
 			end
 		end
 	end,
+	-- As Core's FindConflict does: a loaded conflict stands the feature down whatever its setting.
 	Active = function(key)
-		return db[key]
+		return db[key] and not conflict
 	end,
 	-- On screen only: a chat line is a failure (#627).
 	Print = function(message)
@@ -57,6 +58,11 @@ setfenv(assert(loadfile("Features/PullWarning.lua")), env)("TweaksForever", ns)
 
 assert(features.pullWarning.default == true, "a warning acts for no one, so it starts on")
 db.pullWarning = true
+
+-- HUD Forever takes the warning (#804): it is the first conflict, so the warning greys out and names it while HUD
+-- Forever is loaded.
+local hud = features.pullWarning.conflicts[1]
+assert(hud and hud.addon == "HUDForever" and hud.title == "HUD Forever", "HUD Forever is named first")
 
 local function Threat(value)
 	status = value
@@ -105,5 +111,16 @@ db.pullWarning = false
 Threat(0)
 Threat(1)
 assert(#printed == 4, "nothing while switched off")
+
+-- Loaded, the conflict stands the warning down, so even with the setting on it never warns.
+conflict = true
+db.pullWarning = true
+Threat(0)
+Threat(1)
+assert(#printed == 4, "nothing while HUD Forever is loaded")
+conflict = false
+Threat(0)
+Threat(1)
+assert(#printed == 5, "once HUD Forever goes, the warning warns again")
 
 print("pullwarning_spec: ok")

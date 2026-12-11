@@ -460,7 +460,7 @@
     },
     {
       "source": "UI/RangeStrip.lua",
-      "sha256": "4f3fbb9126c5e83aabe06190a8004906e34e277cbdbf0ad41c740d72f9b6b8a1",
+      "sha256": "01e0710dbc5c520ad607b35fb2d80952d67f3980e4681e2da4830a9209608e69",
       "review": "Read NAMES, Widget, ShowSegments, Apply, Refresh, UpdateBands, SizeTimer, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormal); segment widget.text explicitly SetFontObject(GameFontHighlightSmall). Refresh puts Melee and optionally Dead zone in segments; ShowSegments displays their names and Apply repeats the selected name in label. ShowSegments now shows each segment's text only while the Show segment names option (rangeStripNames, default on) is active; that hides text, it changes no font. SizeTimer reads a hidden timer's GetWidth and GetEffectiveScale to size the undocked strip; it sets no text. Too far is displayed only in label, never a segment. Apply hides the label for ambiguous ranges and leaves every segment unlit when all are possible. Layout reads fill visibility to dim icons. Neither path changes fonts. Client spell names/icons and settings phrases are excluded. FallbackOffset and Clear (#702) only read the registered Edit Mode cooldown viewer rects and set the strip's anchor offset; no font object or text changes. Updating the fallback width separately from its anchor only reruns Layout through OnSizeChanged.",
       "bindings": [
         {
