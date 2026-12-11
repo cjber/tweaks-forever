@@ -56,6 +56,7 @@ Credit for the reports and requests behind the addon.
 | KiraAkashiya | Range strip no longer sticks top left | CurseForge; #695; thread 8771583 |
 | [Danescalis](https://github.com/Danescalis) | Addon managers update Tweaks beside SkillUp again | GitHub; #527 |
 | TechnoHunter | Fixed the spell book cost tooltip error | CurseForge; #757; thread 100038332 |
+| t0mj4nk1ns | Dungeon maps open inside the dungeon | Discord; #794 |
 
 ## Inspired by
 

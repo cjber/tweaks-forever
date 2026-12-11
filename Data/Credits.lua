@@ -17,6 +17,7 @@ ns.Credits = {
 		{ name = "KiraAkashiya", what = "Range strip no longer sticks top left" },
 		{ name = "Danescalis", what = "Addon managers update Tweaks beside SkillUp again" },
 		{ name = "TechnoHunter", what = "Fixed the spell book cost tooltip error" },
+		{ name = "t0mj4nk1ns", what = "Dungeon maps open inside the dungeon" },
 	},
 	inspired = {
 		{ name = "Polestar by Fitz", what = "Ideas for many features" },
