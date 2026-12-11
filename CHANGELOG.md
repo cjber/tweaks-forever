@@ -10,6 +10,12 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [2.9.30] - 2026-12-11
+
+### Fixed
+
+- **Dungeon maps open inside the dungeon.** Opening the map inside Ragefire Chasm or any other dungeon or raid shows its painted map again. Thanks to t0mj4nk1ns for the report. (#794)
+
 ## [2.9.29] - 2026-12-11
 
 <!-- forever-core-sync -->
