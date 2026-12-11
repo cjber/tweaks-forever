@@ -121,7 +121,7 @@ A feature steps aside while one of these is loaded. For Leatrix Plus, Leatrix Ma
 | Feature | Addons |
 |---|---|
 | Chat options | Chat Forever |
-| Range strip | Range Forever |
+| Range strip | HUD Forever |
 | Quests | Leatrix Plus, Questie, AutoTurnIn, Polestar, Naowh Forever |
 | Nearest quests first | Questie, while its tracker is on |
 | Quest progress on tooltips | Questie, while its tooltips are on; Polestar, once its quest database has loaded |
@@ -139,7 +139,7 @@ A feature steps aside while one of these is loaded. For Leatrix Plus, Leatrix Ma
 | Unexplored areas | Legacy Forever, Leatrix Maps, Mapster, Polestar, Naowh Forever; OpenMap unless its unexplored areas are hidden |
 | Zone level ranges | Leatrix Maps, Polestar, OpenMap, Naowh Forever |
 | Rare alerts | RareScanner, SilverDragon, Nova Rares, Polestar while its rare alerts are on |
-| Pull warning | Omen, ThreatClassic2 |
+| Pull warning | HUD Forever, Omen, ThreatClassic2 |
 | XP per hour | XToLevel, Dominos for its XP bar, Titan Panel while its XP-per-hour plugin is on, Polestar while its XP tracker is on, Naowh Forever while its XP ticker is on |
 | Quest XP on the experience bar | Dominos for its XP bar |
 | Coordinates on the world map | Leatrix Maps, Mapster, Polestar and OpenMap while their coordinates are on; Coordinates |

@@ -178,7 +178,8 @@ function Viewer.GetBottom(self)
 	return self.bottom
 end
 
-local function Load(class, knownSpells)
+-- A third argument loads with the client's swing timer frames absent, so the strip takes its fallback width.
+local function Load(class, knownSpells, withoutTimers)
 	-- Segment names default on, as the saved settings do; older cases predate the option.
 	local features, initializers, handlers, db = {}, {}, {}, { rangeStripNames = true }
 	local settingChanged = {}
@@ -363,8 +364,8 @@ local function Load(class, knownSpells)
 				return ticker
 			end,
 		},
-		SwingTimerMainHandFrame = mainHand,
-		SwingTimerRangedFrame = ranged,
+		SwingTimerMainHandFrame = not withoutTimers and mainHand or nil,
+		SwingTimerRangedFrame = not withoutTimers and ranged or nil,
 		GameFontNormal = "GameFontNormal",
 		GameFontHighlightSmall = "GameFontHighlightSmall",
 		UIParent = {
@@ -521,15 +522,15 @@ assert(
 	"the band label on by default, under the strip"
 )
 
--- Range Forever takes the strip (#802): the strip and each of its three options name it as a conflict.
+-- HUD Forever takes the strip (#802): the strip and each of its three options name it as a conflict.
 for _, key in ipairs({ "rangeStrip", "rangeStripIcons", "rangeStripLabel", "rangeStripNames" }) do
 	local named
 	for _, entry in ipairs(hunter.features[key].conflicts or {}) do
-		if entry.addon == "RangeForever" then
+		if entry.addon == "HUDForever" then
 			named = entry
 		end
 	end
-	assert(named and named.title == "Range Forever", key .. " names Range Forever")
+	assert(named and named.title == "HUD Forever", key .. " names HUD Forever")
 end
 
 -- Every class that fights at range has a reach of its own, from its reach spells or a shot in the ranged slot.
@@ -1351,17 +1352,28 @@ checked.setTarget(false)
 checked.changed()
 assert(#checked.enableCalls == 0, "and is not turned off when the strip hides")
 
--- Range Forever takes the strip (#802): loaded, the conflict stands it down, so even with the setting on it never
+-- HUD Forever takes the strip (#802): loaded, the conflict stands it down, so even with the setting on it never
 -- shows, starts no ticker and asks the client for no swing check.
 local range = Load("HUNTER", { [75] = true })
 range.setConflict(true)
 range.initializers[1]()
 range.db.rangeStrip = true
 range.changed()
-assert(not range.strip.shown, "the strip stays hidden while Range Forever is loaded")
+assert(not range.strip.shown, "the strip stays hidden while HUD Forever is loaded")
 assert(#range.tickers == 0, "no ticker starts")
 assert(#range.enableCalls == 0, "no swing check is enabled")
 range.handlers.PLAYER_TARGET_CHANGED()
 assert(not range.strip.shown, "target changes leave it hidden")
+
+-- With no swing timer frame to take a width from, the strip falls back to the game's modern Edit Mode preset bar:
+-- the Width slider's 213 minimum plus the 213 it stores at that preset, 426 (#805).
+local alone = Load("HUNTER", { [75] = true }, true)
+alone.initializers[1]()
+alone.db.rangeStrip = true
+alone.setAnswer(75, true)
+alone.changed()
+assert(alone.strip.shown, "a hunter's strip shows with no swing timer frame")
+assert(alone.strip.points[1][2] == alone.uiParent, "with no timer it takes the screen fallback spot")
+assert(alone.strip:GetWidth() == 426, "the fallback is the preset bar's 426, not the Width slider's 213")
 
 print("rangestrip: ok")

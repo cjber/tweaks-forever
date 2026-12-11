@@ -18,6 +18,7 @@ ns.Feature({
 		.. "colour nameplates by threat, use the game's own Nameplates options.",
 	default = true,
 	conflicts = {
+		{ addon = "HUDForever", title = "HUD Forever" },
 		{ addon = "Omen" },
 		{ addon = "ThreatClassic2" },
 	},

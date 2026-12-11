@@ -19,7 +19,7 @@ ns.Feature({
 		.. "attackable target, below the swing timers when visible or near the lower center of the screen. "
 		.. "When the game cannot tell bands apart, the strip lights each one faintly and names none.",
 	default = false,
-	conflicts = { { addon = "RangeForever", title = "Range Forever" } },
+	conflicts = { { addon = "HUDForever", title = "HUD Forever" } },
 	-- On until 2.9.12, and saved that way in every profile that loaded an earlier release (#701).
 	formerDefault = true,
 })
@@ -32,7 +32,7 @@ ns.Feature({
 	tooltip = "Each segment starts with its attack's icon: your weapon for Melee, the spell for the rest.",
 	default = true,
 	parent = KEY,
-	conflicts = { { addon = "RangeForever", title = "Range Forever" } },
+	conflicts = { { addon = "HUDForever", title = "HUD Forever" } },
 })
 
 ns.Feature({
@@ -43,7 +43,7 @@ ns.Feature({
 	tooltip = "The band's name in its colour under the strip.",
 	default = true,
 	parent = KEY,
-	conflicts = { { addon = "RangeForever", title = "Range Forever" } },
+	conflicts = { { addon = "HUDForever", title = "HUD Forever" } },
 })
 
 ns.Feature({
@@ -54,7 +54,7 @@ ns.Feature({
 	tooltip = "Each segment names its attack. Off, with icons and the band label off too, the strip is bars only.",
 	default = true,
 	parent = KEY,
-	conflicts = { { addon = "RangeForever", title = "Range Forever" } },
+	conflicts = { { addon = "HUDForever", title = "HUD Forever" } },
 })
 
 -- The band keys that are not a reach of their own. Every spell reach is keyed by the spell that names it.
@@ -75,12 +75,16 @@ local UNLIT_R, UNLIT_G, UNLIT_B = 0.5, 0.5, 0.5
 local UNLIT_DIM = 0.6
 local POSSIBLE_ALPHA = 0.35
 
--- The strip's shape, from the game's swing timer bars: segments with a square icon tile at their left (17 high with
--- icons, 15 without), 3-wide gaps, a 20-high band label under them, and 6 between the timer and the strip below it.
+-- The strip's shape, from the game's swing timer art: segments 15 high, 17 with a square icon tile at their left,
+-- 3-wide gaps, a 20-high band label under them, and 6 between the timer and the strip below it, the timer's own
+-- bottom padding. The game's timer draws that 213x15 art at its modern preset's 426x30; the strip draws it at the
+-- art's own size, one compact row under the timer.
 local LABEL_HEIGHT, SEGMENT_HEIGHT, ICON_SEGMENT_HEIGHT, SEGMENT_GAP, DOCK_GAP = 20, 15, 17, 3, 6
 -- The clear between a segment's icon tile and its bar.
 local ICON_GAP = 1
-local FALLBACK_WIDTH = 213 -- The swing timer's modern Edit Mode preset width.
+-- The swing timer's modern Edit Mode preset width: the Width slider's 213 minimum plus the 213 it stores at that
+-- preset (ConvertValueDiffFromMin, EditModeSettingDisplayInfo.lua and EditModePresetLayouts.lua).
+local FALLBACK_WIDTH = 426
 local FALLBACK_OFFSET = -150
 local SEGMENT_INSET_X, SEGMENT_INSET_Y = 4, 3
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.
