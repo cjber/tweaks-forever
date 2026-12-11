@@ -18,9 +18,11 @@ ns.Feature({
 		.. "what you typed. Up and Down or Tab and Shift-Tab move the selection, Enter puts the item's link in and "
 		.. "sends the line, and a click puts it in so you can keep typing. Escape closes the list.",
 	default = false,
+	conflicts = { { addon = "ChatForever", title = "Chat Forever" } },
 })
 
--- No conflict: Prat 3.9.115's modules complete player names and /commands but not bag items, so this runs beside it.
+-- No Prat conflict: Prat 3.9.115's modules complete player names and /commands but not bag items, so this runs
+-- beside it.
 
 ---@class TFChatBagLinks
 local Model = {}

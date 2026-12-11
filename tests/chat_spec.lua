@@ -16,6 +16,7 @@ local function Unpack(packed)
 end
 
 local features, filters, nameFilters, handlers, timers = {}, {}, {}, {}, {}
+local loaded = {}
 local madeFrames = {}
 local opened
 local linkHandlers = {}
@@ -287,6 +288,11 @@ local ns = {
 		fn()
 	end,
 	Active = function(key)
+		for _, conflict in ipairs(features[key] and features[key].conflicts or {}) do
+			if conflict.addon and loaded[conflict.addon] then
+				return false
+			end
+		end
 		return db[key] == true
 	end,
 	Art = {
@@ -391,8 +397,32 @@ for key, name in pairs(expected) do
 	assert(features[key].name == name, key .. " is named")
 end
 assert(features.chatTimestamps.buttonOnly and features.chatTimestamps.buttonText == "Open", "timestamps is a link row")
-assert(features.chatShortNames.conflicts[1].addon == "Prat-3.0", "Prat is named for short names")
-assert(features.chatHistory.conflicts[2].addon == "Chattynator", "Chattynator is named for history")
+assert(features.chatShortNames.conflicts[1].addon == "ChatForever", "Chat Forever is named for short names")
+assert(features.chatShortNames.conflicts[2].addon == "Prat-3.0", "Prat is named for short names")
+assert(features.chatHistory.conflicts[3].addon == "Chattynator", "Chattynator is named for history")
+
+-- Chat Forever takes the Chat options (#801): it is a conflict on every one, and loaded, an option with its setting
+-- on leaves the client's chat line exactly as it was.
+local function named(key, addon)
+	for _, conflict in ipairs(features[key].conflicts or {}) do
+		if conflict.addon == addon then
+			return conflict
+		end
+	end
+end
+for key in pairs(expected) do
+	local chatForever = named(key, "ChatForever")
+	assert(chatForever and chatForever.title == "Chat Forever", key .. " names Chat Forever")
+end
+db.chatItemIcons = true
+local itemLine = "|Hitem:2589|h[Linen Cloth]|h"
+local iconLine = Fire("CHAT_MSG_SAY", docked[1], itemLine, "Alice", "", "", "", "", 0, 0, "", 0, 0)
+assert(iconLine ~= itemLine, "on, item icons change the line")
+loaded.ChatForever = true
+local plainLine = Fire("CHAT_MSG_SAY", docked[1], itemLine, "Alice", "", "", "", "", 0, 0, "", 0, 0)
+assert(plainLine == itemLine, "with Chat Forever loaded, the option leaves the line alone")
+loaded.ChatForever = nil
+db.chatItemIcons = false
 
 -- Channel names: the number and the zone suffix go, LookingForGroup becomes LFG, and the link target stays.
 local short = ns.ChatShortNames

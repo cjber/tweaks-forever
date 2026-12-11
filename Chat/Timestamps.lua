@@ -18,6 +18,7 @@ ns.Feature({
 	tooltip = "Opens the game's own Chat Timestamps setting, where you pick the format or turn it off. Tweaks "
 		.. "Forever does not change timestamps itself.",
 	default = false,
+	conflicts = { { addon = "ChatForever", title = "Chat Forever" } },
 	buttonOnly = true,
 	buttonText = "Open",
 	button = function()

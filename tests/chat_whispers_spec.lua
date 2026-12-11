@@ -347,6 +347,13 @@ for key, name in pairs(expected) do
 	assert(features[key].default == false, key .. " starts off")
 	assert(features[key].name == name, key .. " is named")
 end
+for _, key in ipairs({ "chatWhisperTabs", "chatWhisperUnread", "chatLastGrouped", "chatPlayerCard" }) do
+	local conflicts = {}
+	for _, conflict in ipairs(features[key].conflicts or {}) do
+		conflicts[conflict.addon] = true
+	end
+	assert(conflicts.ChatForever, key .. " names Chat Forever")
+end
 for _, key in ipairs({ "chatWhisperTabs", "chatWhisperUnread", "chatLastGrouped" }) do
 	local conflicts = {}
 	for _, conflict in ipairs(features[key].conflicts or {}) do

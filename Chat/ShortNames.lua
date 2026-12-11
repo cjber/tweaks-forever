@@ -17,7 +17,11 @@ ns.Feature({
 		.. "reads [General] and [4. LookingForGroup] reads [LFG]. Guild, officer, party, raid, instance and raid "
 		.. "warning lines read [G], [O], [P], [PL], [R], [RL], [RW], [I] and [IL]. Clicking a channel name still works.",
 	default = false,
-	conflicts = { { addon = "Prat-3.0" }, { addon = "Chattynator" } },
+	conflicts = {
+		{ addon = "ChatForever", title = "Chat Forever" },
+		{ addon = "Prat-3.0" },
+		{ addon = "Chattynator" },
+	},
 })
 
 ---@class TFChatShortNames

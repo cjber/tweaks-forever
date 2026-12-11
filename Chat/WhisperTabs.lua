@@ -15,7 +15,11 @@ ns.Feature({
 	tooltip = "Every person who whispers you gets their own tab in the chat window, using the game's own New Whispers "
 		.. "setting. Turning this off puts your previous setting back.",
 	default = false,
-	conflicts = { { addon = "WIM" }, { addon = "Prat-3.0" } },
+	conflicts = {
+		{ addon = "ChatForever", title = "Chat Forever" },
+		{ addon = "WIM" },
+		{ addon = "Prat-3.0" },
+	},
 })
 
 -- The client's own New Whispers setting (Settings > Social, Blizzard_SettingsDefinitions_Frame/Social.lua):

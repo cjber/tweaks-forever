@@ -182,6 +182,7 @@ local function Load(class, knownSpells)
 	-- Segment names default on, as the saved settings do; older cases predate the option.
 	local features, initializers, handlers, db = {}, {}, {}, { rangeStripNames = true }
 	local settingChanged = {}
+	local conflict = false
 
 	local tickers = {}
 	local interactCalls = 0
@@ -261,7 +262,7 @@ local function Load(class, knownSpells)
 			handlers[event] = fn
 		end,
 		Active = function(key)
-			return db[key]
+			return not conflict and db[key]
 		end,
 		OnSettingChanged = function(key, fn)
 			settingChanged[key] = fn
@@ -390,6 +391,9 @@ local function Load(class, knownSpells)
 		changed = function(key)
 			settingChanged[key or "rangeStrip"]()
 		end,
+		setConflict = function(value)
+			conflict = value
+		end,
 		strip = strip,
 		uiParent = env.UIParent,
 		textures = strip.textures,
@@ -516,6 +520,17 @@ assert(
 	label and label.parent == "rangeStrip" and label.default == true,
 	"the band label on by default, under the strip"
 )
+
+-- Range Forever takes the strip (#802): the strip and each of its three options name it as a conflict.
+for _, key in ipairs({ "rangeStrip", "rangeStripIcons", "rangeStripLabel", "rangeStripNames" }) do
+	local named
+	for _, entry in ipairs(hunter.features[key].conflicts or {}) do
+		if entry.addon == "RangeForever" then
+			named = entry
+		end
+	end
+	assert(named and named.title == "Range Forever", key .. " names Range Forever")
+end
 
 -- Every class that fights at range has a reach of its own, from its reach spells or a shot in the ranged slot.
 local CLASS_REACHES = {
@@ -1335,5 +1350,18 @@ assert(checked.strip.shown and #checked.enableCalls == 0, "the game's own check 
 checked.setTarget(false)
 checked.changed()
 assert(#checked.enableCalls == 0, "and is not turned off when the strip hides")
+
+-- Range Forever takes the strip (#802): loaded, the conflict stands it down, so even with the setting on it never
+-- shows, starts no ticker and asks the client for no swing check.
+local range = Load("HUNTER", { [75] = true })
+range.setConflict(true)
+range.initializers[1]()
+range.db.rangeStrip = true
+range.changed()
+assert(not range.strip.shown, "the strip stays hidden while Range Forever is loaded")
+assert(#range.tickers == 0, "no ticker starts")
+assert(#range.enableCalls == 0, "no swing check is enabled")
+range.handlers.PLAYER_TARGET_CHANGED()
+assert(not range.strip.shown, "target changes leave it hidden")
 
 print("rangestrip: ok")

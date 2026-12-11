@@ -17,7 +17,11 @@ ns.Feature({
 	tooltip = "A whisper tab you are not reading shows how many whispers have arrived since you last opened it, "
 		.. "after the player's name, such as Thrall (3). The game's own glow marks a new whisper as before.",
 	default = false,
-	conflicts = { { addon = "WIM" }, { addon = "Prat-3.0" } },
+	conflicts = {
+		{ addon = "ChatForever", title = "Chat Forever" },
+		{ addon = "WIM" },
+		{ addon = "Prat-3.0" },
+	},
 })
 
 ---@class TFChatWhisperUnread

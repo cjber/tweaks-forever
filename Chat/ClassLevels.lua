@@ -17,7 +17,7 @@ ns.Feature({
 		.. "knows it exactly: your group, guild, friends, /who, your target or the player under your mouse. Turning "
 		.. "this off puts your previous class colour choices back.",
 	default = false,
-	conflicts = { { addon = "Prat-3.0" } },
+	conflicts = { { addon = "ChatForever", title = "Chat Forever" }, { addon = "Prat-3.0" } },
 })
 
 -- The client's one switch for class-coloured names, read by ChatFrameUtil.ShouldColorChatByClass: "0" forces them on

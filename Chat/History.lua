@@ -16,7 +16,11 @@ ns.Feature({
 	tooltip = "The last 200 lines of each chat window come back after a reload or logging out, above a Before your "
 		.. "/reload line. Kept for this character only, and lines the game keeps secret are left out.",
 	default = false,
-	conflicts = { { addon = "Prat-3.0" }, { addon = "Chattynator" } },
+	conflicts = {
+		{ addon = "ChatForever", title = "Chat Forever" },
+		{ addon = "Prat-3.0" },
+		{ addon = "Chattynator" },
+	},
 })
 
 ---@class TFChatHistory
