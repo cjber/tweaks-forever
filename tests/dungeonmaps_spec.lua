@@ -572,6 +572,99 @@ instanceType = "party"
 map.shownMap = 1000
 events.ZONE_CHANGED_NEW_AREA()
 assert(host.shown, "the player's own map stopped showing the sheet")
+
+-- A dungeon with no painted map says so on the map Blizzard opened by itself, and only there. The line sits where
+-- the Dungeon map button would reopen the sheet, on the map canvas.
+assert(Model.NoMap("party", 409, nil, 947, 947, false), "a party dungeon with no sheet needs a line")
+assert(Model.NoMap("raid", 409, nil, 947, 947, false), "a raid with no sheet needs a line")
+assert(not Model.NoMap("party", 409, nil, 947, 947, true), "a sheet needs no line")
+assert(not Model.NoMap("party", 409, 947, 947, 947, false), "the player's own map needs no line")
+assert(not Model.NoMap("party", 409, nil, 948, 947, false), "a map turned elsewhere needs no line")
+assert(not Model.NoMap("none", 0, nil, 947, 947, false), "outside an instance needs no line")
+assert(not Model.NoMap("party", nil, nil, 947, 947, false), "an instance with no id needs no line")
+assert(not Model.NoMap("party", 409, nil, nil, 947, false), "a window on no map needs no line")
+assert(not Model.NoMap("party", 409, nil, 947, nil, false), "no fallback map needs no line")
+
+playerMap = nil
+instanceType, instance = "party", 409
+map.shownMap = 947
+Turned()
+local noteHolder, note
+for _, frame in ipairs(frames) do
+	if frame.parent == map.ScrollContainer then
+		noteHolder = frame
+	end
+end
+for _, text in ipairs(fontStrings) do
+	if text.text == "No dungeon map for this instance." then
+		note = text
+	end
+end
+assert(noteHolder and note, "a dungeon with no map said nothing")
+assert(noteHolder.shown and not host.shown and not reopen.shown, "the line showed with a sheet or button")
+assert(
+	note.point[1] == "BOTTOMLEFT" and note.point[2] == 12 and note.point[3] == 12,
+	"the line sits where the button sits"
+)
+local builtNote = #frames
+
+-- Turning to another map, having a map of your own, leaving the instance or switching the feature off drops it.
+map.shownMap = 948
+Turned()
+assert(not noteHolder.shown, "another map kept the line")
+map.shownMap = 947
+Turned()
+assert(noteHolder.shown, "back on the fallback map the line stayed hidden")
+playerMap = 947
+Turned()
+assert(not noteHolder.shown and not host.shown, "the player's own map kept the line")
+playerMap = nil
+active = false
+Turned()
+assert(not noteHolder.shown, "the feature off kept the line")
+active = true
+instanceType = "none"
+Turned()
+assert(not noteHolder.shown, "outside the instance the line stayed")
+instanceType, instance = "party", 409
+Turned()
+assert(noteHolder.shown, "the line did not come back in the dungeon")
+Close()
+assert(not noteHolder.shown, "a closed map kept the line")
+Open()
+assert(noteHolder.shown and #frames == builtNote, "the line was built again")
+
+-- A dungeon with a painted sheet shows it instead of the line.
+instance = 36
+events.ZONE_CHANGED_NEW_AREA()
+assert(host.shown and not noteHolder.shown, "a sheet and the line showed together")
+
+-- An instance type or id the client keeps secret is never read as a value, so nothing shows and nothing raises. The
+-- art table raises like the client does when a secret reaches a lookup as its key.
+local secret = {}
+local function isSecret(value)
+	return value == secret
+end
+local secretArt = setmetatable({}, {
+	__index = function(_, key)
+		if isSecret(key) then
+			error("a secret value was used as a table key", 2)
+		end
+		return art[key]
+	end,
+})
+env.issecretvalue = isSecret
+ns.DungeonMapArt = secretArt
+instanceType, instance, playerMap = "party", secret, 947
+Turned()
+instanceType, instance, playerMap = secret, 36, 947
+Turned()
+instanceType, instance, playerMap = "party", secret, nil
+Turned()
+assert(not host.shown and not noteHolder.shown, "a secret instance showed a sheet or the line")
+ns.DungeonMapArt = art
+env.issecretvalue = nil
+
 print("dungeonmaps: ok")
 
 -- Generated floor metadata builds localized names with the same texture paths and repeat numbering.

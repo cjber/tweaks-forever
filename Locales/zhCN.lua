@@ -166,6 +166,7 @@ L["Needs %s, which isn't loaded, so it is off here."] = "需要%s，但它未加
 L["New gear group"] = "新建装备分组"
 L["New group..."] = "新建分组..."
 L["Next"] = "下一页"
+L["No dungeon map for this instance."] = "此副本没有地下城地图。"
 L["No rare has been found nearby yet."] = "附近还没有发现稀有生物。" -- mt
 L["No red text or spoken error for the ones a spammed macro repeats: not ready yet, out of range, not enough mana, rage or energy, no target, and facing the wrong way. Full bags and other errors still show."] = "对连按宏重复触发的错误不再显示红字和语音提示：尚未就绪、超出范围、法力值、怒气或能量不足、没有目标以及朝向错误。背包已满等其他错误仍会显示。"
 L["Hide the crafting bar in the Professions window"] = "隐藏专业窗口中的制造条"

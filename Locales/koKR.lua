@@ -166,6 +166,7 @@ L["Needs %s, which isn't loaded, so it is off here."] = "필요한 애드온 %s�
 L["New gear group"] = "새 장비 묶음"
 L["New group..."] = "새 묶음..."
 L["Next"] = "다음"
+L["No dungeon map for this instance."] = "이 인스턴스에는 던전 지도가 없습니다."
 L["No rare has been found nearby yet."] = "아직 근처에서 발견된 희귀 몬스터가 없습니다." -- mt
 L["No red text or spoken error for the ones a spammed macro repeats: not ready yet, out of range, not enough mana, rage or energy, no target, and facing the wrong way. Full bags and other errors still show."] = "매크로를 연타할 때 반복되는 오류(아직 준비되지 않음, 사거리 밖, 마나·분노·기력 부족, 대상 없음, 잘못된 방향)의 빨간 글씨와 음성을 없앱니다. 가방이 가득 참 같은 다른 오류는 그대로 표시됩니다."
 L["Hide the crafting bar in the Professions window"] = "전문 기술 창의 제작 바 숨기기"

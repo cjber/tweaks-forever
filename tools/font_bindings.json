@@ -204,8 +204,8 @@
     },
     {
       "source": "Map/DungeonMaps.lua",
-      "sha256": "06a08027e1b7e51fd394c3b9942dbbaab0dc6ae50204e7efb0c9edd1a31e0941",
-      "review": "Read WINGS, Model.Floors/FloorsOf, Build, Choices, Draw, Present and refresh/open callers. heading explicitly inherits GameFontNormalLarge. The localized WINGS suffix in floor.title reaches heading and the SharedButtonSmallTemplate picker; bind those suffixes only, excluding client zone names and generated floor titles. The pinned ThreeSliceButtonTemplate.xml inheritance gives GameFontNormal, GameFontHighlight and GameFontDisable for picker, back and reopen; reviewed ThreeSliceButtonMixin/UIButtonMixin and MapDraw.FrameUnder, which preserves the template. Core.FitButton changes width only. Choices popup is a menu and is excluded, as are its dynamic labels. No font override occurs on bound widgets.",
+      "sha256": "818866d5bdb052728d74438dfd28cf3f7ecf7e81150a0e1d25619da722282293",
+      "review": "Read WINGS, Model.Floors/FloorsOf, Build, Choices, Draw, Present and refresh/open callers. heading explicitly inherits GameFontNormalLarge. The localized WINGS suffix in floor.title reaches heading and the SharedButtonSmallTemplate picker; bind those suffixes only, excluding client zone names and generated floor titles. The pinned ThreeSliceButtonTemplate.xml inheritance gives GameFontNormal, GameFontHighlight and GameFontDisable for picker, back and reopen; reviewed ThreeSliceButtonMixin/UIButtonMixin and MapDraw.FrameUnder, which preserves the template. Core.FitButton changes width only. Choices popup is a menu and is excluded, as are its dynamic labels. Note draws one line for a dungeon with no sheet on a frame of its own on the canvas, in GameFontHighlight, and binds that phrase; no font override occurs on bound widgets.",
       "bindings": [
         {
           "font": "GameFontNormalLarge",
@@ -396,6 +396,11 @@
           "font": "GameFontDisable",
           "widget": "Build reopen button (disabled)",
           "phrase": "Dungeon map"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "Note line for a dungeon with no map",
+          "phrase": "No dungeon map for this instance."
         }
       ]
     },

@@ -381,6 +381,7 @@ read_globals = {
 	"UnitThreatSituation",
 	"UnitXP",
 	"UnitXPMax",
+	"issecretvalue",
 	"unpack",
 	"wipe",
 	"WorldFrame",
