@@ -166,6 +166,7 @@ L["Needs %s, which isn't loaded, so it is off here."] = "Benötigt %s, das nicht
 L["New gear group"] = "Neue Ausrüstungsgruppe"
 L["New group..."] = "Neue Gruppe..."
 L["Next"] = "Weiter"
+L["No dungeon map for this instance."] = "Für diese Instanz gibt es keine Dungeonkarte."
 L["No rare has been found nearby yet."] = "Bisher wurde keine seltene Kreatur in der Nähe gefunden." -- mt
 L["No red text or spoken error for the ones a spammed macro repeats: not ready yet, out of range, not enough mana, rage or energy, no target, and facing the wrong way. Full bags and other errors still show."] = "Kein roter Text und keine gesprochene Fehlermeldung für die, die ein gespammtes Makro wiederholt: noch nicht bereit, außer Reichweite, nicht genug Mana, Wut oder Energie, kein Ziel und falsche Blickrichtung. Volle Taschen und andere Fehler erscheinen weiterhin."
 L["Hide the crafting bar in the Professions window"] = "Herstellungsleiste im Berufefenster ausblenden"

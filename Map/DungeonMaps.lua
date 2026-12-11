@@ -115,6 +115,7 @@ end
 ns.Init(function()
 	local map = WorldMapFrame
 	local host, heading, picker, popup, back, reopen
+	local notice, noticeHolder
 	local tiles = {}
 	local choices, floors, selected, shown = {}, {}, 1, nil
 	---@type table<integer|string, integer>
@@ -130,7 +131,32 @@ ns.Init(function()
 			host:Hide()
 			reopen:Hide()
 		end
+		if noticeHolder then
+			noticeHolder:Hide()
+		end
 		shown = nil
+	end
+
+	-- One line on the map canvas, where the Dungeon map button would reopen the sheet, for a dungeon with nothing to
+	-- draw. It is built the first time it is needed and shown only while it is true.
+	---@param on boolean
+	local function Note(on)
+		if not on then
+			if noticeHolder then
+				noticeHolder:Hide()
+			end
+			return
+		end
+		if not noticeHolder then
+			local canvas = map.ScrollContainer
+			noticeHolder = ns.MapDraw.FrameUnder("Frame", canvas)
+			noticeHolder:SetAllPoints(canvas)
+			noticeHolder:SetFrameLevel(canvas:GetFrameLevel() + 500)
+			notice = noticeHolder:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+			notice:SetPoint("BOTTOMLEFT", PAD, PAD)
+			notice:SetText(ns.L["No dungeon map for this instance."])
+		end
+		noticeHolder:Show()
 	end
 
 	local function Layout()
@@ -274,6 +300,7 @@ ns.Init(function()
 		end
 		floors, shown = found, key
 		selected = Model.Floor(#floors, chosen[key])
+		Note(false)
 		reopen:Hide()
 		host:Show()
 		Layout()
@@ -306,12 +333,28 @@ ns.Init(function()
 			Hide()
 		end
 		local _, instanceType, _, _, _, _, _, instance = GetInstanceInfo()
+		-- A secret reads as a different value on every look and raises when compared or used as a key, so the
+		-- player is treated as outside an instance rather than carry one into the map.
+		if issecretvalue and (issecretvalue(instanceType) or issecretvalue(instance)) then
+			Hide()
+			return
+		end
 		-- This client has no uiMap for an instance, so inside one the player has no map and Blizzard opens the
 		-- window on the fallback world map. The sheet belongs to whichever map the window opens on.
-		local playerMap = C_Map.GetBestMapForUnit("player") or C_Map.GetFallbackWorldMapID()
-		local inside = Model.Inside(instanceType, instance, playerMap, map:GetMapID())
+		local playerMap = C_Map.GetBestMapForUnit("player")
+		local fallbackMap = C_Map.GetFallbackWorldMapID()
+		local shownMap = map:GetMapID()
+		local inside = Model.Inside(instanceType, instance, playerMap or fallbackMap, shownMap)
 		if not (inside and ns.Active("dungeonMaps")) then
 			Hide()
+			return
+		end
+		-- The player's own map inside an instance, or a painted sheet, needs no line: anything else is a dungeon with
+		-- nothing to draw, left on Blizzard's own fallback map with nothing to explain it.
+		if not playerMap and not ns.DungeonMapArt[inside] then
+			Hide()
+			Note(true)
+			pending = false
 			return
 		end
 		if shown == inside then
@@ -341,6 +384,9 @@ ns.Init(function()
 	map:HookScript("OnHide", function()
 		if host then
 			popup:Hide()
+		end
+		if noticeHolder then
+			noticeHolder:Hide()
 		end
 		shown, viewing = nil, nil
 	end)
