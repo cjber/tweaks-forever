@@ -10,6 +10,18 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [2.9.32] - 2026-12-12
+
+### Changed
+
+- **The Chat options step aside for Chat Forever.** With Chat Forever installed, the Chat options grey out and name it, and Chat Forever handles chat instead. (cjber/tweaks-forever#801)
+- **The range strip steps aside for HUD Forever.** With HUD Forever installed, the strip and its options grey out and name it, and HUD Forever draws the strip instead. (cjber/tweaks-forever#802)
+- **The pull warning steps aside for HUD Forever.** With HUD Forever installed, the pull warning greys out and names it, and HUD Forever warns instead. (cjber/tweaks-forever#804)
+
+### Fixed
+
+- **The range strip's fallback width is now the game's swing timer bar.** With no swing timer frame to take a width from, the strip takes the bar's modern Edit Mode preset width, 426, instead of half of it. (cjber/tweaks-forever#805)
+
 ## [2.9.31] - 2026-12-11
 
 ### Fixed
