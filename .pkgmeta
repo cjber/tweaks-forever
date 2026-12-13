@@ -8,6 +8,7 @@ ignore:
   - .agents
   - .sloppatrol
   - AGENTS.md
+  - CLAUDE.md
   - tools
   - tests
   - types
