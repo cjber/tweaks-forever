@@ -303,7 +303,7 @@ read_globals = {
 	"QuestIsFromAreaTrigger",
 	"Questie",
 	"QuestieLoader",
-	"RaidWarningUtil",
+	"RaidWarningFrame",
 	"RareScannerDB",
 	"QuestObjectiveTracker",
 	"RED_FONT_COLOR",

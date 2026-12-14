@@ -124,11 +124,10 @@ LASTONLINE_DAYS = ""
 ---@type TFFriendsListUtil
 FriendsListUtil = nil
 
--- The raid warning banner's writer (Blizzard_RaidWarning), absent from the generated API stubs.
----@class TFRaidWarningUtil
----@field AddMessage fun(message: string, chatInfo: table)
----@type TFRaidWarningUtil
-RaidWarningUtil = nil
+-- The raid warning banner's alert method lives on its Lua mixin (Blizzard_RaidWarning/RaidWarning.lua), which the
+-- generated frame class omits.
+---@class RaidWarningFrame
+---@field AddMessage fun(self: RaidWarningFrame, message: string, colorInfo: table)
 
 -- UIErrorsFrame's hidden message types (Blizzard_UIErrorsFrame), written by its SetMessageTypeEnabled.
 ---@type table<integer, boolean>

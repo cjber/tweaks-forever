@@ -433,21 +433,42 @@ do
 	assert(button.width == 126, "a long label widens the button with room either side")
 end
 
--- An alert goes to the raid warning banner at the top of the screen, never to chat (#627), through RaidWarningUtil:
--- the RaidNotice_AddMessage shim is absent while the loadDeprecationFallbacks CVar is off.
+-- An alert draws on one banner of our own, anchored below the game's raid warnings and never on their frame (#816),
+-- never as a chat line (#627). The template's raid warning and boss emote events are switched off at once.
 do
-	local ns, shown, chat = {}, {}, {}
+	local ns, frames, shown, chat = {}, {}, {}, {}
 	local warning = { r = 1, g = 0.28, b = 0 }
+	local RaidWarningFrame = setmetatable({}, {
+		__index = function(_, key)
+			error("read RaidWarningFrame." .. tostring(key))
+		end,
+		__newindex = function(_, key)
+			error("wrote RaidWarningFrame." .. tostring(key))
+		end,
+	})
 	local env = setmetatable({
-		CreateFrame = function()
-			return { RegisterEvent = function() end, SetScript = function() end }
+		RaidWarningFrame = RaidWarningFrame,
+		UIParent = {},
+		CreateFrame = function(_, _, parent, template)
+			local frame = { parent = parent, template = template, points = {} }
+			function frame.RegisterEvent() end
+			function frame.SetScript() end
+			function frame:SetFrameStrata(strata)
+				self.strata = strata
+			end
+			function frame:UnregisterAllEvents()
+				self.unregistered = true
+			end
+			function frame:SetPoint(...)
+				self.points[#self.points + 1] = { ... }
+			end
+			function frame:AddMessage(text, color)
+				shown[#shown + 1] = { frame = self, text = text, color = color }
+			end
+			frames[#frames + 1] = frame
+			return frame
 		end,
 		ChatTypeInfo = { RAID_WARNING = warning },
-		RaidWarningUtil = {
-			AddMessage = function(text, color)
-				shown[#shown + 1] = { text = text, color = color }
-			end,
-		},
 		print = function(text)
 			chat[#chat + 1] = text
 		end,
@@ -455,8 +476,21 @@ do
 	Core(env)
 	setfenv(Chunk("Core/Core.lua"), env)("TweaksForever", ns)
 	ns.Alert("Rare nearby: Mother Fang.")
-	assert(#shown == 1 and shown[1].text == "Rare nearby: Mother Fang.")
-	assert(shown[1].color == warning and #chat == 0, "the game's raid warning colour, and no chat line")
+	ns.Alert("You are about to pull your target off the tank.")
+	local frame = frames[#frames]
+	assert(
+		#frames > 0 and frame.template == "RaidWarningFrameTemplate",
+		"the banner comes from the raid warning template"
+	)
+	assert(frame.unregistered and frame.strata == "HIGH", "the game's events are off, at the game banner's strata")
+	local point = frame.points[1]
+	assert(
+		point[1] == "TOP" and point[2] == RaidWarningFrame and point[3] == "BOTTOM",
+		"just below the game's warnings"
+	)
+	assert(#shown == 2 and shown[1].frame == frame and shown[2].frame == frame, "one banner serves both alerts")
+	assert(shown[1].text == "Rare nearby: Mother Fang." and shown[2].color == warning, "the game's raid warning colour")
+	assert(#chat == 0, "no chat line")
 end
 
 -- A unit event is registered for its one unit, on a frame of its own, and reaches fn with the event's arguments.

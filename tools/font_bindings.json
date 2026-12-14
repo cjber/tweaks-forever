@@ -618,8 +618,8 @@
     },
     {
       "source": "Core/Core.lua",
-      "sha256": "daf7d11c46da8e55e1e281b93b5522c2a628ba5ba7b925e3d7f9b1d813ecdc11",
-      "review": "Reviewed FitButton and its QuestLog, PetTrainer, TrainAll and DungeonMaps callers: FitButton changes only width from GetTextWidth, never fonts. Empty bindings pin this shared helper dependency. ReportTitle delegates to ForeverCore report UI; Print is chat output. Neither establishes font coverage here. The login formerDefault revision (#701) only rewrites saved setting values; no font or widget code.",
+      "sha256": "0974bc151cc9ac4b9c51be9a66d08bf35fc90397828b7f9cf830837404aa12da",
+      "review": "Reviewed FitButton and its QuestLog, PetTrainer, TrainAll and DungeonMaps callers: FitButton changes only width from GetTextWidth, never fonts. Empty bindings pin this shared helper dependency. ReportTitle delegates to ForeverCore report UI; Print is chat output. Alert draws through RaidWarningFrameTemplate's own font strings and sets no font. None of these establishes font coverage here. The login formerDefault revision (#701) only rewrites saved setting values; no font or widget code.",
       "bindings": []
     },
     {
