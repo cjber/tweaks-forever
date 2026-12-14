@@ -10,6 +10,12 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [2.9.35] - 2026-12-14
+
+### Fixed
+
+- **Rare and pull alerts no longer cause errors with boss messages.** They now show just below the game's raid warnings. (cjber/tweaks-forever#816)
+
 ## [2.9.34] - 2026-12-14
 
 ### Fixed
