@@ -14,7 +14,7 @@ optional `### For addon authors` subsection after a version's player bullets.
 
 ### Fixed
 
-- **The Chat options no longer grey out by mistake.** They greyed out beside another author's addon that shares the Chat Forever name and folder. They now step aside only when Chat Forever by cjber is loaded. (cjber/tweaks-forever#812)
+- **The Chat options no longer grey out by mistake.** They greyed out beside another author's addon that shares the Chat Forever name and folder. Of the two, only Chat Forever by cjber now makes them step aside. (cjber/tweaks-forever#812)
 
 ## [2.9.33] - 2026-12-13
 
