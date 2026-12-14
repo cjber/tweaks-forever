@@ -6,6 +6,7 @@ if ns.broken then
 end
 
 local KEY = "chatWhisperTabs"
+local Chat = ns.Chat
 
 ns.Feature({
 	key = KEY,
@@ -16,7 +17,7 @@ ns.Feature({
 		.. "setting. Turning this off puts your previous setting back.",
 	default = false,
 	conflicts = {
-		{ addon = "ChatForever", title = "Chat Forever" },
+		Chat.CHAT_FOREVER,
 		{ addon = "WIM" },
 		{ addon = "Prat-3.0" },
 	},

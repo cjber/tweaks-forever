@@ -6,6 +6,7 @@ if ns.broken then
 end
 
 local KEY = "chatTimestamps"
+local Chat = ns.Chat
 
 -- Timestamps are the client's own setting (Settings > Social > Chat Timestamps, the showTimestamps value
 -- ChatFrameUtil.GetTimestampFormat reads). Mirroring a format choice here would be a second settings store that can
@@ -18,7 +19,7 @@ ns.Feature({
 	tooltip = "Opens the game's own Chat Timestamps setting, where you pick the format or turn it off. Tweaks "
 		.. "Forever does not change timestamps itself.",
 	default = false,
-	conflicts = { { addon = "ChatForever", title = "Chat Forever" } },
+	conflicts = { Chat.CHAT_FOREVER },
 	buttonOnly = true,
 	buttonText = "Open",
 	button = function()

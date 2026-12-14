@@ -15,8 +15,19 @@ end
 ---@class TFChat
 ---@field TEXT_EVENTS string[] chat events whose text an option may rewrite
 ---@field FOLD_EVENTS string[] player chat that can repeat
+---@field CHAT_FOREVER TFConflict conflict entry for cjber's Chat Forever
 local Chat = {}
 ns.Chat = Chat
+
+-- Another author publishes a different addon with the same ChatForever folder and "Chat Forever" title, so match
+-- ours by its TOC website before standing down.
+Chat.CHAT_FOREVER = {
+	addon = "ChatForever",
+	title = "Chat Forever",
+	when = function()
+		return C_AddOns.GetAddOnMetadata("ChatForever", "X-Website") == "https://github.com/cjber/chat-forever"
+	end,
+}
 
 -- Every event whose first argument is chat text a player wrote or the game showed. Achievements and loot carry a
 -- format token, not a sentence, so they are left out.

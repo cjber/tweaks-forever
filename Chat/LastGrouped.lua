@@ -19,7 +19,7 @@ ns.Feature({
 		.. "from what this character has seen. Nothing is added when you have never grouped with them.",
 	default = false,
 	conflicts = {
-		{ addon = "ChatForever", title = "Chat Forever" },
+		Chat.CHAT_FOREVER,
 		{ addon = "WIM" },
 		{ addon = "Prat-3.0" },
 	},
