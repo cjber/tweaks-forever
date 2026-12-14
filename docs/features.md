@@ -120,7 +120,7 @@ A feature steps aside while one of these is loaded. For Leatrix Plus, Leatrix Ma
 
 | Feature | Addons |
 |---|---|
-| Chat options | Chat Forever |
+| Chat options | Chat Forever by cjber |
 | Range strip | HUD Forever |
 | Quests | Leatrix Plus, Questie, AutoTurnIn, Polestar, Naowh Forever |
 | Nearest quests first | Questie, while its tracker is on |
