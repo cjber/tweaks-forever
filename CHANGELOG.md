@@ -10,6 +10,12 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [2.9.34] - 2026-12-14
+
+### Fixed
+
+- **The Chat options no longer grey out by mistake.** They greyed out beside another author's addon that shares the Chat Forever name and folder. Of the two, only Chat Forever by cjber now makes them step aside. (cjber/tweaks-forever#812)
+
 ## [2.9.33] - 2026-12-13
 
 <!-- forever-core-sync -->
