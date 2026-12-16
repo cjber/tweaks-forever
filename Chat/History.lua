@@ -17,7 +17,7 @@ ns.Feature({
 		.. "/reload line. Kept for this character only, and lines the game keeps secret are left out.",
 	default = false,
 	conflicts = {
-		Chat.CHAT_FOREVER,
+		Chat.NATTER_FOREVER,
 		{ addon = "Prat-3.0" },
 		{ addon = "Chattynator" },
 	},

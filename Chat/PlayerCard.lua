@@ -19,7 +19,7 @@ ns.Feature({
 		.. "guild and zone when your guild roster, friends list or last /who gives them, when you last grouped with "
 		.. "them, and how many whispers you have exchanged. Nothing is sent to anyone.",
 	default = false,
-	conflicts = { Chat.CHAT_FOREVER },
+	conflicts = { Chat.NATTER_FOREVER },
 })
 
 ---@class TFChatPlayerCard

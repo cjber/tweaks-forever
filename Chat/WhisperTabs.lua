@@ -17,7 +17,7 @@ ns.Feature({
 		.. "setting. Turning this off puts your previous setting back.",
 	default = false,
 	conflicts = {
-		Chat.CHAT_FOREVER,
+		Chat.NATTER_FOREVER,
 		{ addon = "WIM" },
 		{ addon = "Prat-3.0" },
 	},

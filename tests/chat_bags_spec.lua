@@ -391,7 +391,7 @@ assert(feature, "the option is declared")
 assert(feature.category == "Chat", "the option is in the Chat category")
 assert(feature.default == false, "the option starts off")
 assert(feature.name == "Link items from your bags", "the option is named")
-assert(feature.conflicts[1].addon == "ChatForever" and feature.conflicts[1].title == "Chat Forever")
+assert(feature.conflicts[1].addon == "NatterForever" and feature.conflicts[1].title == "Natter Forever")
 
 -- Off: typing `[mith` lists nothing and leaves the edit box exactly as it was.
 chatFrame.editBox:TypeAt("say [mith", 9)

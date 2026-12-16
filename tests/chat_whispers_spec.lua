@@ -352,7 +352,7 @@ for _, key in ipairs({ "chatWhisperTabs", "chatWhisperUnread", "chatLastGrouped"
 	for _, conflict in ipairs(features[key].conflicts or {}) do
 		conflicts[conflict.addon] = true
 	end
-	assert(conflicts.ChatForever, key .. " names Chat Forever")
+	assert(conflicts.NatterForever, key .. " names Natter Forever")
 end
 for _, key in ipairs({ "chatWhisperTabs", "chatWhisperUnread", "chatLastGrouped" }) do
 	local conflicts = {}

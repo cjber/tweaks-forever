@@ -17,7 +17,7 @@ ns.Feature({
 		.. "removed and the new line ends with a grey count, such as x3. Only an exact match on the sender and the "
 		.. "whole text, never a fuzzy guess.",
 	default = false,
-	conflicts = { Chat.CHAT_FOREVER, { addon = "Prat-3.0" } },
+	conflicts = { Chat.NATTER_FOREVER, { addon = "Prat-3.0" } },
 })
 
 ---@class TFChatFoldRepeats

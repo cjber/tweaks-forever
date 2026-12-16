@@ -18,7 +18,7 @@ ns.Feature({
 		.. "warning lines read [G], [O], [P], [PL], [R], [RL], [RW], [I] and [IL]. Clicking a channel name still works.",
 	default = false,
 	conflicts = {
-		Chat.CHAT_FOREVER,
+		Chat.NATTER_FOREVER,
 		{ addon = "Prat-3.0" },
 		{ addon = "Chattynator" },
 	},
