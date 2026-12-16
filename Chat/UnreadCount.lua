@@ -18,7 +18,7 @@ ns.Feature({
 		.. "after the player's name, such as Thrall (3). The game's own glow marks a new whisper as before.",
 	default = false,
 	conflicts = {
-		Chat.CHAT_FOREVER,
+		Chat.NATTER_FOREVER,
 		{ addon = "WIM" },
 		{ addon = "Prat-3.0" },
 	},

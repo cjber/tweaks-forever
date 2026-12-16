@@ -17,7 +17,6 @@ end
 
 local features, filters, nameFilters, handlers, timers = {}, {}, {}, {}, {}
 local loaded = {}
-local metadata = {}
 local madeFrames = {}
 local opened
 local linkHandlers = {}
@@ -257,11 +256,6 @@ local env = setmetatable({
 		end
 		return widget
 	end,
-	C_AddOns = {
-		GetAddOnMetadata = function(addon, field)
-			return metadata[addon] and metadata[addon][field] or nil
-		end,
-	},
 	TweaksForeverCharDB = {},
 	Settings = { SOCIAL_CATEGORY_ID = 42 },
 	ForeverCore = {
@@ -403,13 +397,12 @@ for key, name in pairs(expected) do
 	assert(features[key].name == name, key .. " is named")
 end
 assert(features.chatTimestamps.buttonOnly and features.chatTimestamps.buttonText == "Open", "timestamps is a link row")
-assert(features.chatShortNames.conflicts[1].addon == "ChatForever", "Chat Forever is named for short names")
+assert(features.chatShortNames.conflicts[1].addon == "NatterForever", "Natter Forever is named for short names")
 assert(features.chatShortNames.conflicts[2].addon == "Prat-3.0", "Prat is named for short names")
 assert(features.chatHistory.conflicts[3].addon == "Chattynator", "Chattynator is named for history")
 
--- Chat Forever takes the Chat options (#801): it is a conflict on every one, and loaded, an option with its setting
--- on leaves the client's chat line exactly as it was. Another author's addon shares the ChatForever folder and title
--- without our TOC website (#812), so only our addon makes the option stand down.
+-- Natter Forever takes the Chat options (#801): it is a conflict on every one, and loaded, an option with its setting
+-- on leaves the client's chat line exactly as it was.
 local function named(key, addon)
 	for _, conflict in ipairs(features[key].conflicts or {}) do
 		if conflict.addon == addon then
@@ -418,21 +411,17 @@ local function named(key, addon)
 	end
 end
 for key in pairs(expected) do
-	local chatForever = named(key, "ChatForever")
-	assert(chatForever and chatForever.title == "Chat Forever", key .. " names Chat Forever")
+	local natterForever = named(key, "NatterForever")
+	assert(natterForever and natterForever.title == "Natter Forever", key .. " names Natter Forever")
 end
 db.chatItemIcons = true
 local itemLine = "|Hitem:2589|h[Linen Cloth]|h"
 local iconLine = Fire("CHAT_MSG_SAY", docked[1], itemLine, "Alice", "", "", "", "", 0, 0, "", 0, 0)
 assert(iconLine ~= itemLine, "on, item icons change the line")
-loaded.ChatForever = true
-metadata.ChatForever = { ["X-Website"] = "https://github.com/cjber/chat-forever" }
+loaded.NatterForever = true
 local plainLine = Fire("CHAT_MSG_SAY", docked[1], itemLine, "Alice", "", "", "", "", 0, 0, "", 0, 0)
-assert(plainLine == itemLine, "with Chat Forever loaded, the option leaves the line alone")
-metadata.ChatForever = nil
-local otherAuthorLine = Fire("CHAT_MSG_SAY", docked[1], itemLine, "Alice", "", "", "", "", 0, 0, "", 0, 0)
-assert(otherAuthorLine ~= itemLine, "another author's ChatForever addon does not make the option stand down")
-loaded.ChatForever = nil
+assert(plainLine == itemLine, "with Natter Forever loaded, the option leaves the line alone")
+loaded.NatterForever = nil
 db.chatItemIcons = false
 
 -- Channel names: the number and the zone suffix go, LookingForGroup becomes LFG, and the link target stays.

@@ -120,7 +120,7 @@ A feature steps aside while one of these is loaded. For Leatrix Plus, Leatrix Ma
 
 | Feature | Addons |
 |---|---|
-| Chat options | Chat Forever by cjber; Prat, except for chat timestamps, the player card and bag item links; WIM for whisper tabs, unread whispers and last grouped with; Chattynator for short channel names and chat history |
+| Chat options | Natter Forever by cjber; Prat, except for chat timestamps, the player card and bag item links; WIM for whisper tabs, unread whispers and last grouped with; Chattynator for short channel names and chat history |
 | Range strip | HUD Forever |
 | Quests | Leatrix Plus, Questie, AutoTurnIn, Polestar, Naowh Forever |
 | Nearest quests first | Questie, while its tracker is on |
