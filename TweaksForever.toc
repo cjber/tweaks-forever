@@ -86,6 +86,7 @@ UI\CraftingBar.lua
 UI\LootSparkles.lua
 UI\TrainAll.lua
 UI\MacroNames.lua
+UI\PortraitOnly.lua
 UI\Spellbook.lua
 UI\PetTrainer.lua
 UI\BeastTraining.lua

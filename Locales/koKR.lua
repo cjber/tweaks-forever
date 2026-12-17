@@ -1,4 +1,4 @@
--- Machine translated (2026-10-16, issue-report lines 2026-11-02, At the Dungeon lines 2026-12-17); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
+-- Machine translated (2026-10-16, issue-report lines 2026-11-02, At the Dungeon lines 2026-12-17, Portrait only lines 2026-12-17); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
 ---@type string, TFNamespace
 local _, ns = ...
 if GetLocale() ~= "koKR" then
@@ -384,3 +384,5 @@ L["Tooltips and nameplates"] = "툴팁과 이름표"
 L["Whispers"] = "귓속말"
 L["World map"] = "세계 지도"
 L["Group Finder"] = "그룹 찾기"
+L["Portrait only player frame"] = "초상화만 있는 플레이어 프레임"
+L["Your player frame shows your portrait, name and level without its health and power bars. A vehicle still shows its own bars while you drive it."] = "플레이어 프레임에 생명력 바와 자원 바 없이 초상화, 이름, 레벨만 표시합니다. 탈것을 조종하는 동안에는 탈것의 바가 계속 표시됩니다."
