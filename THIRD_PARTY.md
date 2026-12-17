@@ -57,6 +57,7 @@ Credit for the reports and requests behind the addon.
 | [Danescalis](https://github.com/Danescalis) | Addon managers update Tweaks beside SkillUp again | GitHub; #527 |
 | TechnoHunter | Fixed the spell book cost tooltip error | CurseForge; #757; thread 100038332 |
 | t0mj4nk1ns | Dungeon maps open inside the dungeon | Discord; #794 |
+| [Taedas](https://us.forums.blizzard.com/en/wow/t/only-invite-people-at-the-dungeon/2422256) | A Group Finder list only at the dungeon | Blizzard forum thread 2422256; peon.gg request 3 |
 
 ## Inspired by
 
@@ -68,5 +69,6 @@ Credit for the addons and projects an idea came from.
 | [Forever Loot Sparkles](https://github.com/svengabr/ForeverLootSparkles) by Ashtar Senior (svengabr) | Quest item sparkles set the same five graphics settings | GPL-3.0. The settings are the client's; no code was copied |
 | [Omen](https://www.curseforge.com/wow/addons/omen-threat-meter) and [Threat Plates](https://www.curseforge.com/wow/addons/tidy-plates-threat-plates) | The pull warning before your threat takes a mob off the tank | Inspired only; no code was copied. |
 | [RareScanner](https://www.curseforge.com/wow/addons/rarescanner) | A waypoint to a rare after its alert | Inspired only; no code was copied. |
+| [AKForeverLFGRadar](https://www.curseforge.com/wow/addons/akforeverlfgradar) by Purrdee | The At the Dungeon list, a dungeon location view of Group Finder listings | Inspired only; no code was copied. |
 
 Thanks also to everyone else who reported a bug, here or on CurseForge.

@@ -59,3 +59,28 @@ end
 function Art.Markup(atlas, height)
 	return ("|A:%s:%d:%d|a"):format(atlas, height, math.floor(height * Aspect(atlas) + 0.5))
 end
+
+-- The quest log's own title highlight, which the client stretches across a row of any width.
+local ROW_HIGHLIGHT = "Interface\\QuestFrame\\UI-QuestTitleHighlight"
+
+-- A list row's mouse-over highlight, filling the row.
+---@param row Button
+---@return Texture
+function Art.Highlight(row)
+	local texture = row:CreateTexture(nil, "HIGHLIGHT")
+	texture:SetAllPoints(row)
+	texture:SetTexture(ROW_HIGHLIGHT)
+	texture:SetBlendMode("ADD")
+	return texture
+end
+
+-- A list row's selected backing, the same highlight held at a lower alpha; the caller shows it for the selected row.
+---@param row Button
+---@return Texture
+function Art.Selection(row)
+	local texture = row:CreateTexture(nil, "BACKGROUND")
+	texture:SetAllPoints(row)
+	texture:SetTexture(ROW_HIGHLIGHT)
+	texture:SetAlpha(0.55)
+	return texture
+end

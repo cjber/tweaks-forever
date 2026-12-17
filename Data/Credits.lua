@@ -18,6 +18,7 @@ ns.Credits = {
 		{ name = "Danescalis", what = "Addon managers update Tweaks beside SkillUp again" },
 		{ name = "TechnoHunter", what = "Fixed the spell book cost tooltip error" },
 		{ name = "t0mj4nk1ns", what = "Dungeon maps open inside the dungeon" },
+		{ name = "Taedas", what = "A Group Finder list only at the dungeon" },
 	},
 	inspired = {
 		{ name = "Polestar by Fitz", what = "Ideas for many features" },
@@ -27,5 +28,9 @@ ns.Credits = {
 		},
 		{ name = "Omen and Threat Plates", what = "The pull warning before your threat takes a mob off the tank" },
 		{ name = "RareScanner", what = "A waypoint to a rare after its alert" },
+		{
+			name = "AKForeverLFGRadar by Purrdee",
+			what = "The At the Dungeon list, a dungeon location view of Group Finder listings",
+		},
 	},
 }

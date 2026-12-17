@@ -62,6 +62,7 @@ how one behaves ships as a CurseForge beta first.
 - The reward that sells for the most gets a gold coin on a quest's reward choice: `tests/sim/noisy_merchant_scenario.lua`
 - The Tweaks settings pages open and scroll with the gamepad interface on: `tests/sim/gamepad_settings_scenario.lua`
 - At a pet trainer, the abilities your pet has not learned are named with a Beast Training button: `tests/sim/pet_trainer_scenario.lua`
+- Beside the Group Finder's Browse tab, the listings whose leader is at the dungeon, with Invite and Whisper: `tests/sim/at_the_dungeon_scenario.lua`
 
 ## Waivers
 

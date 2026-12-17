@@ -1,4 +1,4 @@
--- Machine translated (2026-10-16, issue-report lines 2026-11-02); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
+-- Machine translated (2026-10-16, issue-report lines 2026-11-02, At the Dungeon lines 2026-12-17); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
 ---@type string, TFNamespace
 local _, ns = ...
 if GetLocale() ~= "zhTW" then
@@ -309,6 +309,22 @@ L["updated to %s. %s"] = "已更新到%s。%s"
 L["Inside a dungeon or raid, the world map shows its painted map, with a floor picker and a Back to map button."] = "Inside a dungeon or raid, the world map shows its painted map, with a floor picker and a Back to map button." -- mt
 L["/tw issue - report a bug or request a feature with a ready-made GitHub issue link"] = "/tw issue - 回報錯誤或要求功能，並附上已填好的 GitHub issue 連結"
 L["/tw report - show a report to copy into a bug report"] = "/tw report - 顯示可複製到錯誤報告中的回報"
+L["%d of %d listings at the dungeon"] = "地城內的 %d/%d 個招募"
+L["(%d players)"] = "（%d 名玩家）"
+L["At the Dungeon"] = "地城內"
+L["At the Dungeon list"] = "地城列表"
+L["Beside the Group Finder's Browse tab, list only the listings whose players are at the dungeon or in its zone."] = "在預組隊伍的瀏覽標籤旁，只列出玩家已在地城或其區域內的招募。"
+L["Include players in the dungeon's outdoor zone too. Players with no shown location are left out."] = "包括站在地城外部區域的玩家，而不僅是副本內的玩家。遊戲未顯示位置的玩家將被排除。"
+L["Everyone in this search is elsewhere, or the game does not show where they are."] = "此次搜尋中的所有人都在別處，或遊戲未顯示他們的位置。"
+L["Include the dungeon's zone"] = "包括地城所在區域"
+L["Invite"] = "邀請"
+L["Location unknown"] = "位置未知"
+L["Members"] = "成員"
+L["No Group Finder results yet."] = "尚無預組隊伍搜尋結果。"
+L["No one in this search is at the dungeon."] = "此次搜尋中無人在地城。"
+L["Search the Group Finder on the Browse tab to see who is at the dungeon."] = "在預組隊伍的瀏覽標籤中搜尋，查看誰在地城。"
+L["Whisper"] = "密語"
+L["/tw dungeon - show who is at the dungeon from your last Group Finder search"] = "/tw dungeon - 顯示上次預組隊伍搜尋中位於地城的玩家"
 
 L["Graveyard"] = "墓地" -- mt
 L["Library"] = "圖書館" -- mt
@@ -367,3 +383,4 @@ L["Summons and deaths"] = "召喚與死亡"
 L["Tooltips and nameplates"] = "滑鼠提示與名條"
 L["Whispers"] = "密語"
 L["World map"] = "世界地圖"
+L["Group Finder"] = "預組隊伍"

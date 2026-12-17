@@ -44,6 +44,7 @@ UI\Art.lua
 UI\Keys.lua
 Features\Automation.lua
 Features\WhisperInvite.lua
+Features\AtTheDungeon.lua
 Features\LootConfirm.lua
 Features\RareAlerts.lua
 Features\PullWarning.lua
@@ -88,6 +89,7 @@ UI\MacroNames.lua
 UI\Spellbook.lua
 UI\PetTrainer.lua
 UI\BeastTraining.lua
+UI\AtTheDungeon.lua
 Features\Fishing.lua
 UI\Reload.lua
 UI\WhatsNew.lua

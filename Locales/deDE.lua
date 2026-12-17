@@ -1,4 +1,4 @@
--- Machine translated (2026-10-16, issue-report lines 2026-11-02); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
+-- Machine translated (2026-10-16, issue-report lines 2026-11-02, At the Dungeon lines 2026-12-17); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
 ---@type string, TFNamespace
 local _, ns = ...
 if GetLocale() ~= "deDE" then
@@ -309,6 +309,22 @@ L["updated to %s. %s"] = "aktualisiert auf %s. %s"
 L["Inside a dungeon or raid, the world map shows its painted map, with a floor picker and a Back to map button."] = "Inside a dungeon or raid, the world map shows its painted map, with a floor picker and a Back to map button." -- mt
 L["/tw issue - report a bug or request a feature with a ready-made GitHub issue link"] = "/tw issue - meldet einen Fehler oder wünscht eine Funktion mit einem fertigen GitHub-Issue-Link"
 L["/tw report - show a report to copy into a bug report"] = "/tw report - zeigt einen Bericht zum Kopieren in einen Fehlerbericht"
+L["%d of %d listings at the dungeon"] = "%d von %d Angeboten sind am Dungeon"
+L["(%d players)"] = "(%d Spieler)"
+L["At the Dungeon"] = "Am Dungeon"
+L["At the Dungeon list"] = "Am Dungeon Liste"
+L["Beside the Group Finder's Browse tab, list only the listings whose players are at the dungeon or in its zone."] = "Neben dem Register „Durchsuchen“ des Gruppenfinders werden nur Angebote von Spielern am Dungeon oder in seiner Zone aufgeführt."
+L["Include players in the dungeon's outdoor zone too. Players with no shown location are left out."] = "Spieler in der Außenzone des Dungeons einbeziehen, nicht nur im Instanzinneren. Spieler, deren Ort das Spiel nicht zeigt, bleiben draußen."
+L["Everyone in this search is elsewhere, or the game does not show where they are."] = "Alle in dieser Suche sind woanders, oder das Spiel zeigt nicht, wo sie sind."
+L["Include the dungeon's zone"] = "Zone des Dungeons einbeziehen"
+L["Invite"] = "Einladen"
+L["Location unknown"] = "Ort unbekannt"
+L["Members"] = "Mitglieder"
+L["No Group Finder results yet."] = "Noch keine Ergebnisse im Gruppenfinder."
+L["No one in this search is at the dungeon."] = "Niemand in dieser Suche ist am Dungeon."
+L["Search the Group Finder on the Browse tab to see who is at the dungeon."] = "Suche im Gruppenfinder unter „Durchsuchen“, um zu sehen, wer am Dungeon ist."
+L["Whisper"] = "Flüstern"
+L["/tw dungeon - show who is at the dungeon from your last Group Finder search"] = "/tw dungeon - zeigt, wer aus Eurer letzten Gruppenfinder-Suche am Dungeon ist"
 
 L["Graveyard"] = "Friedhof" -- mt
 L["Library"] = "Bibliothek" -- mt
@@ -367,3 +383,4 @@ L["Summons and deaths"] = "Beschwörungen und Tod"
 L["Tooltips and nameplates"] = "Tooltips und Namensplaketten"
 L["Whispers"] = "Flüstern"
 L["World map"] = "Weltkarte"
+L["Group Finder"] = "Gruppenfinder"

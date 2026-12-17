@@ -1,4 +1,4 @@
--- Machine translated (2026-10-16, issue-report lines 2026-11-02); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
+-- Machine translated (2026-10-16, issue-report lines 2026-11-02, At the Dungeon lines 2026-12-17); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
 ---@type string, TFNamespace
 local _, ns = ...
 if GetLocale() ~= "ruRU" then
@@ -309,6 +309,22 @@ L["updated to %s. %s"] = "обновлено до %s. %s"
 L["Inside a dungeon or raid, the world map shows its painted map, with a floor picker and a Back to map button."] = "Inside a dungeon or raid, the world map shows its painted map, with a floor picker and a Back to map button." -- mt
 L["/tw issue - report a bug or request a feature with a ready-made GitHub issue link"] = "/tw issue - сообщает об ошибке или просит новую функцию с готовой ссылкой на issue в GitHub"
 L["/tw report - show a report to copy into a bug report"] = "/tw report - показывает отчет для вставки в сообщение об ошибке"
+L["%d of %d listings at the dungeon"] = "%d из %d объявлений у подземелья"
+L["(%d players)"] = "(%d игроков)"
+L["At the Dungeon"] = "У подземелья"
+L["At the Dungeon list"] = "Список у подземелья"
+L["Beside the Group Finder's Browse tab, list only the listings whose players are at the dungeon or in its zone."] = "Рядом с вкладкой «Обзор» поиска групп показывает только объявления, чьи игроки находятся в подземелье или его зоне."
+L["Include players in the dungeon's outdoor zone too. Players with no shown location are left out."] = "Включать игроков во внешней зоне подземелья, а не только внутри подземелья. Игроки, чьё местоположение игра не показывает, исключаются."
+L["Everyone in this search is elsewhere, or the game does not show where they are."] = "Все в этом поиске находятся в другом месте, или игра не показывает, где они."
+L["Include the dungeon's zone"] = "Включать зону подземелья"
+L["Invite"] = "Пригласить"
+L["Location unknown"] = "Местоположение неизвестно"
+L["Members"] = "Участники"
+L["No Group Finder results yet."] = "Результатов поиска групп пока нет."
+L["No one in this search is at the dungeon."] = "В этом поиске никого нет у подземелья."
+L["Search the Group Finder on the Browse tab to see who is at the dungeon."] = "Найдите группы на вкладке «Обзор», чтобы увидеть, кто у подземелья."
+L["Whisper"] = "Шёпот"
+L["/tw dungeon - show who is at the dungeon from your last Group Finder search"] = "/tw dungeon - показывает, кто из вашего последнего поиска групп находится у подземелья"
 
 L["Graveyard"] = "Кладбище" -- mt
 L["Library"] = "Библиотека" -- mt
@@ -367,3 +383,4 @@ L["Summons and deaths"] = "Призыв и смерть"
 L["Tooltips and nameplates"] = "Подсказки и таблички"
 L["Whispers"] = "Личные сообщения"
 L["World map"] = "Карта мира"
+L["Group Finder"] = "Поиск групп"
