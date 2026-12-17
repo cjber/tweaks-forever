@@ -397,6 +397,24 @@ for _, cost in ipairs({ 0.06, 0.4 }) do
 	assert(indexAsync and indexRows == 606, "every NPC is read once across frames: " .. indexRows)
 	assert(#timers == 0, "nothing is booked once the names are read")
 end
+-- A build that fails is reported and stops, and pointing at a giver still names them.
+local build, reported = library.Npc.BuildNameIndexAsync, {}
+library.Npc.BuildNameIndexAsync = function()
+	error("unreadable")
+end
+ns.core = {
+	SafeCall = function(label, fn)
+		local ok, err = pcall(fn)
+		reported[#reported + 1] = not ok and label .. ": " .. err or nil
+	end,
+}
+initializers[#initializers]()
+Frame()
+library.Npc.BuildNameIndexAsync = build
+assert(
+	#timers == 0 and #reported == 1 and reported[1]:find("QuestieDB name index: .*unreadable"),
+	"one report, no retry"
+)
 postCalls[21](tooltip, { lines = { { leftText = "Ada" } } })
 assert(#added == 3 and shown)
 ns.db.giverTooltips = false

@@ -394,7 +394,7 @@ L["The ground-targeted spell cast when you use your key. It casts your highest l
 L["Vendor"] = "Marchand"
 L["Creature spawn"] = "Lieu d’apparition"
 L["Scroll for more (%d/%d)"] = "Faites défiler pour en voir plus (%d/%d)"
-L["Recipes you can learn"] = "Recettes à apprendre"
+L["Recipes you can learn"] = "Recettes que vous pouvez apprendre"
 L["Click to set a waypoint"] = "Cliquez pour placer un point de passage"
 L["Show nearby recipes"] = "Afficher les recettes à proximité"
 L["Show a recipe card within 100 yards of a mapped source: a trainer, a vendor or a creature that teaches, sells or drops a recipe you can still learn. Click the card to set a waypoint. Needs Questie, or its QuestieDB addon on its own."] = "Affiche une carte de recette à moins de 100 mètres d’une source répertoriée : un maître, un marchand ou une créature qui enseigne, vend ou lâche une recette que vous pouvez encore apprendre. Cliquez sur la carte pour placer un point de passage. Nécessite Questie, ou son addon QuestieDB seul."
