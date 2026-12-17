@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Tweaks Forever
-## Notes: Options to accept and turn in quests (standing down for Polestar), name rares near you, and repair and sell junk at merchants.
+## Notes: Adds optional settings for quest automation, rare alerts, repairs and junk selling, chat, maps, nameplates, unit frame overlap, ground spell aiming, nearby recipes and more.
 ## Author: cjber
 ## Version: @project-version@
 ## Category: Quality of Life
@@ -36,6 +36,8 @@ Data\ZoneLevels.lua
 Data\DungeonEntrances.lua
 Data\ClassSpells.lua
 Data\ForeverQuests.lua
+Data\RecipeScoutRecipes.lua
+Data\RecipeScoutPatterns.lua
 Data\DungeonMapArt.lua
 Data\Credits.lua
 Core\Secret.lua
@@ -46,6 +48,7 @@ UI\Keys.lua
 Features\Automation.lua
 Features\WhisperInvite.lua
 Features\AtTheDungeon.lua
+Features\GroundAoe.lua
 Features\LootConfirm.lua
 Features\RareAlerts.lua
 Features\PullWarning.lua
@@ -59,6 +62,8 @@ Bags\Sections.lua
 Bags\Reagents.lua
 Map\Campsites.lua
 Integrations\QuestieSource.lua
+UI\RecipeScoutCard.lua
+Features\RecipeScout.lua
 Quests\QuestLevels.lua
 Quests\QuestiePins.lua
 Quests\QuestDistance.lua
@@ -88,6 +93,8 @@ UI\LootSparkles.lua
 UI\TrainAll.lua
 UI\MacroNames.lua
 UI\PortraitOnly.lua
+UI\UnitLayoutPlacement.lua
+UI\UnitLayout.lua
 UI\Spellbook.lua
 UI\PetTrainer.lua
 UI\BeastTraining.lua

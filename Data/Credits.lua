@@ -19,6 +19,7 @@ ns.Credits = {
 		{ name = "TechnoHunter", what = "Fixed the spell book cost tooltip error" },
 		{ name = "t0mj4nk1ns", what = "Dungeon maps open inside the dungeon" },
 		{ name = "Taedas", what = "A Group Finder list only at the dungeon" },
+		{ name = "Anonymous", what = "A small recipe card near a source, with a waypoint action" },
 	},
 	inspired = {
 		{ name = "Polestar by Fitz", what = "Ideas for many features" },
@@ -32,5 +33,7 @@ ns.Credits = {
 			name = "AKForeverLFGRadar by Purrdee",
 			what = "The At the Dungeon list, a dungeon location view of Group Finder listings",
 		},
+		{ name = "Stand and AoE", what = "One key for camera-aimed ground spells" },
+		{ name = "r/wowaddons", what = "Preventing unit frames from overlapping" },
 	},
 }

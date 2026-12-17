@@ -1,6 +1,6 @@
 Tweaks Forever can accept and turn in quests, standing down while Polestar does. It can warn you on screen about rares near you, and it repairs and sells junk at merchants. Gear groups, maps, nameplates and more sit beside them in the game's settings.
 
-If you already run Polestar, Naowh Forever, Leatrix Plus, OpenMap, Questie, BlizzMove, Peddler or similar, the overlapping option greys out and names that addon. Repairs, selling junk and faster auto loot start on; everything else that acts for you starts off.
+If you already run Polestar, Naowh Forever, Leatrix Plus, OpenMap, Questie, BlizzMove, Peddler or similar, the overlapping option greys out and names that addon. Repairs, junk selling, faster auto loot, fishing and most of the extra information on screen start on; quest automation, chat options and rare alerts start off.
 
 **Known limitations**
 
@@ -11,7 +11,7 @@ If you already run Polestar, Naowh Forever, Leatrix Plus, OpenMap, Questie, Bliz
 
 ![Nameplates and a junk coin](https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/demo.gif)
 
-The junk coin marks what sells with your greys at a merchant. Also nameplates.
+The junk coin marks what sells with your greys at a merchant, beside the nameplates.
 
 ![The world map inside Blackfathom Deeps with its floor and legend](https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/dungeonmap.png)
 
@@ -37,14 +37,13 @@ These images are generated previews of the Tweaks UI.
 
 ## Features
 
-- **Automation.** Accept and turn in quests (hold Shift to talk normally), skip single-option gossip, open the flight map, accept summons and group resurrections, release in battlegrounds, decline duels (friends and guild can be let through), and accept party invites from friends or decline strangers'. All off by default.
-- **Vendors and gear groups.** Repair automatically (from guild funds when allowed) and sell grey junk through the game's own bulk sale, all staying in buyback; Alt+Right-click marks anything as junk when turned on, and holding Shift as a merchant opens skips both. Ctrl+Right-click a bag item to put it in a coloured group, then equip the group in one click.
-- **Chat, rares and levelling.** Optional chat fixes, all off until you turn them on: short channel names, class colours with levels when the game knows them, item icons in links, repeated lines folded into a grey count, a marker when someone mentions you, clickable web links that open a copy box, whisper tabs with an unread count and a line saying when you last grouped with the player, a card on hover with what the game knows about them, a bag item picker when you type [ and a few letters, and the last 200 lines after a reload. Nothing is sent to other players beyond the line you send. Rare alerts on screen, XP per hour and time to level on the experience bar, and the XP your quest log is worth shaded onto the bar. The optional range strip shows which attacks reach your target. It sits below visible swing timers or near the lower center, moving above any overlapping cooldown row. Enable it at /tweaks > Interface > Bars and alerts.
-- **Maps.** Zones show their level range, the map shows coordinates, and unexplored areas show in a blue tint. Dungeons and raids show their painted map when you are inside.
-- **Nameplates, tooltips and windows.** A taller plate with name and level above, your target outlined and casts in a slim bar; tooltips with a thin rounded border, class-coloured names and the health bar inside. Move and scale Blizzard windows from Edit Mode, per layout (not with the gamepad UI).
-- **Quests and camps.** Quest levels on the map, tracker and quest dialogs, a coin on the best-selling reward choice, Abandon quests with one confirmation, the tracker sorted nearest first, and keys for your nearest quest's item and target. With [Questie](https://www.curseforge.com/wow/addons/questie), minimap quest givers list their quests and creatures, quest items and objects you need show your progress, and items that start a quest say so. Quest item sparkles use the game's own effect, as in Forever Loot Sparkles: off by default, they turn outlines off, and removing them needs a restart.
-- **Spellbook, trainers and fishing.** Unlearned spells in the spellbook, the Pet tab's future abilities, a pet trainer note naming what your pet has not learned with a button to Beast Training, known ranks marked in Beast Training, Train all for what you can afford, and the reagent bag in the combined bag. Double right-click to cast or apply a lure, with a warning when you have none.
-- **Group Finder and more.** Beside the Group Finder's Browse tab, the listings whose leader is already at the dungeon or its zone; it replaces At the Dungeon Forever, keeping its settings. A portrait-only player frame, replacing Portrait Only. Camp tooltips, deeper camera zoom, no screen glow, a hidden Professions crafting bar, quiet macro errors, hidden macro names, an unspent talent and pet training point glow, and `/rl`.
+- **Automation.** Accept and turn in quests (hold Shift to talk normally), skip single-option gossip, open the flight map, accept summons and group resurrections, release in battlegrounds, decline duels (friends and guild can be let through), and accept party invites from friends or decline strangers'. Off by default.
+- **Vendors and gear groups.** Repair automatically (from guild funds when allowed) and sell grey junk through the game's own bulk sale; Alt+Right-click marks anything as junk when turned on, and holding Shift as a merchant opens skips both. Ctrl+Right-click a bag item to put it in a coloured group, then equip the group in one click.
+- **Chat, rares and levelling.** Chat fixes, off by default: short channel names, class colours and levels, item icons in links, repeated lines folded into a grey count, a marker when someone mentions you, clickable web links that open a copy box, whisper tabs with an unread count and when you last grouped, a player card on hover, a bag item picker when you type [, and the last 200 lines after a reload. Nothing is sent to other players beyond the line you send. Rare alerts on screen, XP per hour and time to level on the experience bar, and the XP your quest log is worth shaded onto the bar. The optional range strip shows which attacks reach your target.- **Maps.** Zones show their level range, the map shows coordinates, and Reveal unexplored areas, off by default, tints them blue. Dungeons and raids show their painted map when you are inside.
+- **Nameplates, tooltips and windows.** A taller plate with name and level above, your target outlined and casts in a slim bar; tooltips with a thin rounded border, class-coloured names and the health bar inside. Move and scale Blizzard windows from Edit Mode.
+- **Quests and camps.** Quest levels on the map, tracker and quest dialogs, a coin on the best-selling reward choice, Abandon quests with one confirmation, the tracker sorted nearest first, and keys for your nearest quest's item and target. With [Questie](https://www.curseforge.com/wow/addons/questie), minimap quest givers list their quests and creatures, quest items and objects you need show your progress, and items that start a quest say so. Quest item sparkles use the game's own effect, as in Forever Loot Sparkles: off by default, and removing them needs a restart.
+- **Spellbook, trainers and fishing.** Unlearned spells in the spellbook, the Pet tab's future abilities, a pet trainer note naming what your pet has not learned with a button to Beast Training, known ranks marked there, Train all for what you can afford, and the reagent bag in the combined bag. Off by default: hold one key to aim a ground spell with the camera and release to cast it, and a card naming recipes you can learn nearby (needs Questie or QuestieDB). Double right-click to cast or apply a lure, with a warning when you have none.
+- **Group Finder and more.** Beside the Group Finder's Browse tab, the listings whose leader is already at the dungeon or its zone. A portrait-only player frame, an option (off by default) that keeps unit frames from overlapping, camp tooltips, deeper camera zoom, no screen glow, a hidden Professions crafting bar, quiet macro errors, hidden macro names, an unspent talent and pet training point glow, and `/rl`. It replaces At the Dungeon Forever, Portrait Only, Unit Layout Forever, Ground AoE Forever and Recipe Scout Forever.
 
 ## Usage
 
@@ -81,7 +80,7 @@ Adventure Guide Forever uses Tweaks' class trainer locations for its spell remin
 
 <!-- forever-credits:start -->
 
-Thanks to Mouchoir, Sojiro84, SirGooie, NightIsolation, Tinter, jixxor, KiraAkashiya, Danescalis, TechnoHunter, t0mj4nk1ns, Taedas and everyone who reported a bug or asked for a feature.
+Thanks to Mouchoir, Sojiro84, SirGooie, NightIsolation, Tinter, jixxor, KiraAkashiya, Danescalis, TechnoHunter, t0mj4nk1ns, Taedas, Anonymous and everyone who reported a bug or asked for a feature.
 
 <!-- forever-credits:end -->
 

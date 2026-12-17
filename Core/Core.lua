@@ -456,7 +456,7 @@ login:SetScript("OnEvent", function()
 			end
 			db.revisedDefaults[feature.key] = true
 		end
-		if db[feature.key] == nil then
+		if db[feature.key] == nil and not feature.perCharacter then
 			db[feature.key] = feature.default
 		end
 	end
@@ -466,6 +466,11 @@ login:SetScript("OnEvent", function()
 	-- this same table, which Attach makes when they are missing and merges into when an older save has them.
 	ns.core.Attach(db)
 	TweaksForeverCharDB = TweaksForeverCharDB or {}
+	for _, feature in ipairs(ns.features) do
+		if feature.perCharacter and TweaksForeverCharDB[feature.key] == nil then
+			TweaksForeverCharDB[feature.key] = feature.default
+		end
+	end
 	-- Protected: the conflict check reads other addons' state, and an error there must not keep the settings page and
 	-- /tweaks (started below) from loading.
 	ns.core.SafeCall("startup", ns.RefreshConflicts)
