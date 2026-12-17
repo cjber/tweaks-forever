@@ -104,6 +104,7 @@ local function Box()
 		box:Hide()
 	end)
 	box:SetSize(440, 116)
+	box:SetPoint("CENTER")
 	box:SetFrameStrata("DIALOG")
 	box:SetClampedToScreen(true)
 	if box.TitleText then
