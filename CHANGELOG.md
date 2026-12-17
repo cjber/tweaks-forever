@@ -10,6 +10,16 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [2.9.38] - 2026-12-17
+
+### Fixed
+
+- **Clicking a web link in chat opens its copy box again.** The box was shown with no place on screen, so it never appeared.
+
+### Changed
+
+- **The chat options now stand down for Natter Forever.** Chat Forever has been renamed Natter Forever, because another addon already used the old name and folder.
+
 ## [2.9.37] - 2026-12-16
 
 <!-- forever-core-sync -->
