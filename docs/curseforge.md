@@ -9,9 +9,9 @@ If you already run Polestar, Naowh Forever, Leatrix Plus, OpenMap, Questie, Bliz
 - Campsite buff effects show in English on a game language the addon has no text for yet, such as Italian.
 - Moving windows in Edit Mode is switched off while the gamepad UI is on.
 
-![Nameplates and a junk coin](https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/demo.gif)
+![A preview of three Defias nameplates in the Deadmines, the targeted Defias Wizard casting Fireball](https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/nameplates.png)
 
-The junk coin marks what sells with your greys at a merchant, beside the nameplates.
+A preview of the nameplates in the Deadmines: your target outlined in white, with its cast bar and your debuffs, the other plates darker behind it.
 
 ![The world map inside Blackfathom Deeps with its floor and legend](https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/dungeonmap.png)
 
@@ -20,10 +20,6 @@ Inside a dungeon or raid the map opens on its painted parchment sheet, with a bu
 ![A chat window with short headers, class colours and levels, an item icon, a folded repeat, a mention and a web link](https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/chat.png)
 
 Chat options on: short headers, class colours with the level beside a name, an item's icon before its link, a folded repeat, a mention marker and clickable web links. The lines that survived a reload sit above their own divider.
-
-![Three enemy nameplates with a Fireball cast](https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/nameplates.png)
-
-Nameplates in retail's own frame, with your target outlined.
 
 ![The range strip in each band, below the swing timers](https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/rangestrip.png)
 
