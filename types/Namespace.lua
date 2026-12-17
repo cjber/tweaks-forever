@@ -223,6 +223,10 @@
 ---@field chatWhisperModeSaved? string the whisperMode CVar before this addon forced popout
 ---@field lastVersion? string the addon version last logged in with
 ---@field atTheDungeonMigrated? boolean At the Dungeon Forever's saved settings have been carried over
+---@field groundAoeMigrated? boolean Ground AoE Forever's account switch has been carried over
+---@field recipeScoutMigrated? boolean Recipe Scout Forever's switch has been carried over
+---@field unitLayoutMigrated? boolean Unit Layout Forever's saved settings have been carried over
+---@field unitFrameGap? number pixels left between unit frames that overlap, 0 to 40
 ---@field windowLayouts? table<string, table<string, TFPosition>>
 ---@field [string] boolean|number|string|TFMarks|table<string, string>|table<string, table<string, TFPosition>>|table<string, TFChatPlayer>|ForeverCaughtError[]|ForeverDebugLogStore
 
@@ -234,6 +238,10 @@
 ---@field petTrainer? table<integer, TFTrainerSpell>
 ---@field chatHistory? table<string, TFChatHistoryLine[]>
 ---@field chatPlayers? table<string, TFChatPlayer> the players this character has grouped or whispered with
+---@field groundAoeSpell? string the ground-targeted spell ID the key casts, "" when none is learned
+---@field groundAoeMigrated? boolean Ground AoE Forever's spell and key for this character have been carried over
+---@field recipeScoutKnown? table<integer, boolean> recipes this character has learned, as the profession window reported them
+---@field recipeScoutKnownMigrated? boolean Recipe Scout Forever's learned recipes for this character have been carried over
 
 ---@type TFDatabase
 TweaksForeverDB = nil
@@ -262,12 +270,14 @@ TweaksForeverCharDB = nil
 ---@field default boolean|string|number
 ---@field formerDefault? boolean|string|number an earlier default every profile saved; once, a profile still holding it gets `default`
 ---@field conflicts? TFConflict[]
----@field options? [string, string][]
----@field slider? { min: number, max: number, step?: number }
+---@field options? [string, string][]|fun(): [string, string][] a function for a list the character decides, read as the dropdown opens
+---@field perCharacter? boolean the choice is saved per character in TweaksForeverCharDB, not account-wide
+---@field slider? { min: number, max: number, step?: number, format?: string } format: the label's string.format pattern, "%d%%" when absent
 ---@field parent? string
 ---@field button? fun()
 ---@field buttonOnly? boolean a row that is only this button, with no setting of its own
 ---@field buttonText? string the button's label, "Open" when absent
+---@field buttonName? string the name beside a feature's sub-button
 ---@field needs? TFNeed
 
 -- Another addon a feature can't work without: `check` finds it, and `title` names it while it's missing.
@@ -408,6 +418,17 @@ TweaksForeverCharDB = nil
 ---@field RaidInstances table<integer, boolean>
 ---@field DungeonZones table<integer, integer[]> the zone maps each instance sits in, by instance Map ID
 ---@field AtTheDungeon TFAtTheDungeon
+---@field GroundAoe TFGroundAoe
+---@field RecipeScout TFRecipeScout
+---@field RecipeScoutCard TFRecipeScoutCard
+---@field RecipeScoutRecipes table<integer, [integer, integer, integer, integer]> profession, trainer set, trainer skill and level, by spell
+---@field RecipeScoutPatterns table<integer, integer[][]> item, skill, ability, level, reputation and standing, by spell
+---@field RecipeScoutTrainerSets table<integer, integer[]> trainer NPC IDs by trainer set
+---@field RecipeScoutTrainerAbilities table<integer, integer> the ability a player needs, by trainer NPC
+---@field RecipeScoutNamedDrops table<integer, integer[]> NPCs that drop it, by scroll item
+---@field RecipeScoutReputations table<integer, integer> faction ID by faction template
+---@field RecipeScoutParentSkills table<integer, integer> parent profession by skill line
+---@field UnitLayoutPlacement ULPlacementModule pure geometry for Prevent unit frame overlap (UI/UnitLayoutPlacement.lua)
 ---@field AtTheDungeonPanel TFAtTheDungeonPanel
 ---@field MapDraw TFMapCanvasModule our own views on the maps (Map/MapDraw.lua)
 ---@field DungeonMaps TFDungeonMaps

@@ -11,6 +11,25 @@ RareScannerDB = nil
 -- At the Dungeon Forever's settings, loaded only while that addon is installed, read once to carry them over.
 ---@type {showPanel: boolean?, includeZone: boolean?}?
 AtTheDungeonForeverDB = nil
+-- Recipe Scout Forever's settings and the recipes it saw learned (a per-character variable), loaded only while that addon is
+-- installed, read once to carry them over.
+---@type {enabled: boolean?}?
+RecipeScoutForeverDB = nil
+---@type table<integer, boolean>?
+RecipeScoutKnown = nil
+-- Unit Layout Forever's settings, loaded only while that addon is installed, read once to carry them over.
+---@type {enabled: boolean?, gap: number?}?
+UnitLayoutForeverDB = nil
+-- Ground AoE Forever's settings, loaded only while that addon is installed, read once to carry them over.
+---@type {characters: table<string, {spellID: integer?}>?}?
+GroundAoeForeverDB = nil
+-- The target and focus frames' target-of-target frames, and the Key Bindings section addon bindings sit under.
+---@type Frame
+TargetFrameToT = nil
+---@type Frame
+FocusFrameToT = nil
+---@type string
+ADDONS = nil
 -- SilverDragon's settings: only its scan switch is read, where 0 is off.
 ---@type {profile: {scan: integer?}?}?
 SilverDragon3DB = nil

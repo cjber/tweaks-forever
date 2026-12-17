@@ -24,6 +24,28 @@ read_globals = {
 	"LFGParentFrame",
 	-- Portrait only player frame: Blizzard's player frame, read and faded, never written.
 	"PlayerFrame",
+	-- Prevent unit frame overlap: the unit frames it moves apart, and the separate addon's saved settings.
+	"PetFrame",
+	"TargetFrame",
+	"TargetFrameToT",
+	"FocusFrame",
+	"FocusFrameToT",
+	"PartyFrame",
+	"BossTargetFrameContainer",
+	"UnitLayoutForeverDB",
+	-- Aim and cast at the cursor: the camera and binding calls, and the separate addon's saved settings.
+	"ADDONS",
+	"SaveView",
+	"SetView",
+	"MouselookStart",
+	"SetBinding",
+	"SaveBindings",
+	"GetCurrentBindingSet",
+	"GroundAoeForeverDB",
+	-- Show nearby recipes: reputation standing, and the separate addon's saved settings and known recipes.
+	"C_Reputation",
+	"RecipeScoutForeverDB",
+	"RecipeScoutKnown",
 	"C_InputInterfaceStyle",
 	"Lerp",
 	"Mixin",

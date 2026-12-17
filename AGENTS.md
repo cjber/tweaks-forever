@@ -63,6 +63,7 @@ how one behaves ships as a CurseForge beta first.
 - The Tweaks settings pages open and scroll with the gamepad interface on: `tests/sim/gamepad_settings_scenario.lua`
 - At a pet trainer, the abilities your pet has not learned are named with a Beast Training button: `tests/sim/pet_trainer_scenario.lua`
 - Beside the Group Finder's Browse tab, the listings whose leader is at the dungeon, with Invite and Whisper: `tests/sim/at_the_dungeon_scenario.lua`
+- Hold the Aim and cast key to aim a ground spell with the camera, and release it to cast at the cursor: `tests/sim/ground_aoe_scenario.lua`
 
 ## Waivers
 
@@ -71,11 +72,16 @@ Owner-approved exceptions to `wow-forever-addon`:
 - WFA-2: Reveal unexplored areas and Hide macro names are off by default (spoiler; changes players' own bars).
 - WFA-4: tooltips default to the charcoal Modern style, a headline feature pictured on the store page.
 - WFA-13: `Quests/QuestDistance.lua`'s 1 s ticker stays: the only catch for Questie tracker toggles, which set no flag.
+  `Features/RecipeScout.lua`'s 1 s ticker places the recipe card by the player's position, which fires no event; it
+  exists only while Show nearby recipes is on.
 - WFA-28, data neither QuestieDB nor AtlasLoot holds, each sourced in its file: class trainer spells and trainer NPC
   ids (`Data/ClassSpells.lua`, CMaNGOS classic-db plus the client's DB2; a trainer visit's own list wins), pet family
   abilities, dungeon entrances, world map overlays, camp benefit texts and quests added in Forever (the client's
-  tables on wago.tools), and zone level ranges (warcraft.wiki.gg for the original zones, the client's
-  `AreaTable.ExplorationLevel` for new ones). `C_Map.GetMapLevels` and a live aura win over the bundled row.
+  tables on wago.tools), zone level ranges (warcraft.wiki.gg for the original zones, the client's
+  `AreaTable.ExplorationLevel` for new ones), the six ground-targeted spell ids in `Features/GroundAoe.lua` (the
+  client's Spell tables on wago.tools), and recipe trainer lists, skill and level requirements and named scroll drops
+  (`Data/RecipeScout*.lua`, from the SkillUp Forever catalogue and the client's tables). `C_Map.GetMapLevels` and a
+  live aura win over the bundled row.
 
 - Before cleanup, dead-code or refactoring work, read the live roots and settled shapes in `.sloppatrol/instructions.md`.
 

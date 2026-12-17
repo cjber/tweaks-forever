@@ -618,7 +618,7 @@
     },
     {
       "source": "Core/Core.lua",
-      "sha256": "0974bc151cc9ac4b9c51be9a66d08bf35fc90397828b7f9cf830837404aa12da",
+      "sha256": "e09f625521fd414049c43b79b8c142a5d05ec8048717ae01cf7c97884e03724e",
       "review": "Reviewed FitButton and its QuestLog, PetTrainer, TrainAll and DungeonMaps callers: FitButton changes only width from GetTextWidth, never fonts. Empty bindings pin this shared helper dependency. ReportTitle delegates to ForeverCore report UI; Print is chat output. Alert draws through RaidWarningFrameTemplate's own font strings and sets no font. None of these establishes font coverage here. The login formerDefault revision (#701) only rewrites saved setting values; no font or widget code.",
       "bindings": []
     },
@@ -630,7 +630,7 @@
     },
     {
       "source": "UI/Settings.lua",
-      "sha256": "e088fa5fdba3473643ed55a929088ec372404997c381cd6f39f61575ef736d34",
+      "sha256": "a8401819f9da5f493f420bf2221516eb3bf9fc640f799f8279703d9e5b15e267",
       "review": "Read AddSetting, Tooltip, Nest, registration and slash callers. Localized feature/category/button/option labels are handed to Blizzard secure settings initializers rather than an explicitly owned FontString. No font contract is inferred from those helper arguments. Tooltip descriptions, dropdown menus, addon compartment callbacks and chat output are excluded.",
       "bindings": []
     },
@@ -642,7 +642,7 @@
     },
     {
       "source": "Bindings.xml",
-      "sha256": "771cfe71519c1f6fad924b9c6e22db32d342fea25c04d1270bc3415932c6d86e",
+      "sha256": "b1fec399365d7568ef20591b3b14041b53f0ead2e79c87bbdda6564b004463ee",
       "review": "Read all bindings. XML registers click bindings only and creates no FontString or phrase. Keybinding labels supplied by QuestButtons and RareAlerts are consumed by Blizzard binding UI with no font contract established here. No glyph coverage is claimed.",
       "bindings": []
     }
