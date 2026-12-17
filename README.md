@@ -97,6 +97,12 @@ Every feature has its own setting; [docs/features.md](docs/features.md) has the 
 
 <p align="center">Every class gets its own strip, from melee out to its longest reach.</p>
 
+<p align="center">
+<img src="https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/atthedungeon.png" width="768" alt="The Group Finder's Browse tab with the At the Dungeon list beside it, showing Deadmines listings whose leaders are in Westfall">
+</p>
+
+<p align="center">The At the Dungeon list beside a Deadmines search: 30 of 47 listings have their leader at the dungeon or in Westfall.</p>
+
 ## Install
 
 Download the zip from [Releases](https://github.com/cjber/tweaks-forever/releases) and extract it into the WoW: Forever client's `Interface/AddOns/` folder (`_forever_` on the live client, `_classic_beta_` on the beta), so you end up with `AddOns/TweaksForever/TweaksForever.toc`. Questie features are greyed out until Questie (or QuestieDB) is installed.
