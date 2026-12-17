@@ -23,6 +23,13 @@ UnitLayoutForeverDB = nil
 -- Ground AoE Forever's settings, loaded only while that addon is installed, read once to carry them over.
 ---@type {characters: table<string, {spellID: integer?}>?}?
 GroundAoeForeverDB = nil
+-- The target and focus frames' target-of-target frames, and the Key Bindings section addon bindings sit under.
+---@type Frame
+TargetFrameToT = nil
+---@type Frame
+FocusFrameToT = nil
+---@type string
+ADDONS = nil
 -- SilverDragon's settings: only its scan switch is read, where 0 is off.
 ---@type {profile: {scan: integer?}?}?
 SilverDragon3DB = nil

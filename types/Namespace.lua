@@ -419,6 +419,15 @@ TweaksForeverCharDB = nil
 ---@field DungeonZones table<integer, integer[]> the zone maps each instance sits in, by instance Map ID
 ---@field AtTheDungeon TFAtTheDungeon
 ---@field GroundAoe TFGroundAoe
+---@field RecipeScout TFRecipeScout
+---@field RecipeScoutCard TFRecipeScoutCard
+---@field RecipeScoutRecipes table<integer, [integer, integer, integer, integer]> profession, trainer set, trainer skill and level, by spell
+---@field RecipeScoutPatterns table<integer, integer[][]> item, skill, ability, level, reputation and standing, by spell
+---@field RecipeScoutTrainerSets table<integer, integer[]> trainer NPC IDs by trainer set
+---@field RecipeScoutTrainerAbilities table<integer, integer> the ability a player needs, by trainer NPC
+---@field RecipeScoutNamedDrops table<integer, integer[]> NPCs that drop it, by scroll item
+---@field RecipeScoutReputations table<integer, integer> faction ID by faction template
+---@field RecipeScoutParentSkills table<integer, integer> parent profession by skill line
 ---@field UnitLayoutPlacement ULPlacementModule pure geometry for Prevent unit frame overlap (UI/UnitLayoutPlacement.lua)
 ---@field AtTheDungeonPanel TFAtTheDungeonPanel
 ---@field MapDraw TFMapCanvasModule our own views on the maps (Map/MapDraw.lua)
