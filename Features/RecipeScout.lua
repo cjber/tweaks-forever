@@ -259,19 +259,24 @@ local function Known(spell)
 	return Learned()[spell] or C_SpellBook.IsSpellKnown(spell)
 end
 
--- Some crafts are learned in the profession list without being exposed as spellbook spells.
+-- Some crafts are learned in the profession list without being exposed as spellbook spells. Returns whether the window
+-- reported anything new.
+---@return boolean
 local function ObserveBook()
 	if C_TradeSkillUI.IsTradeSkillLinked() or C_TradeSkillUI.IsTradeSkillGuild() then
-		return
+		return false
 	end
+	local known, changed = Learned(), false
 	-- Some profession windows expose only their visible recipes. Update just those entries.
 	local list = C_TradeSkillUI.GetAllRecipeIDs or C_TradeSkillUI.GetFilteredRecipeIDs
 	for _, spell in ipairs(list and list() or {}) do
 		local info = ns.RecipeScoutRecipes[spell] and C_TradeSkillUI.GetRecipeInfo(spell)
-		if info then
-			Learned()[spell] = info.learned or nil
+		local learned = info and info.learned or nil
+		if info and known[spell] ~= learned then
+			known[spell], changed = learned, true
 		end
 	end
+	return changed
 end
 
 local ticker
@@ -415,10 +420,7 @@ ns.On("NEW_RECIPE_LEARNED", function(spell)
 	end
 end)
 ns.On("TRADE_SKILL_LIST_UPDATE", function()
-	if ns.Active(KEY) then
-		if not InCombatLockdown() then
-			ObserveBook()
-		end
+	if ns.Active(KEY) and not InCombatLockdown() and ObserveBook() then
 		Rebuild()
 	end
 end)

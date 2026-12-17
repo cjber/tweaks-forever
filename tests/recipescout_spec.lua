@@ -355,6 +355,8 @@ c.state.book, c.state.learned = { 1 }, { [1] = true }
 c.fire("TRADE_SKILL_LIST_UPDATE")
 Drain()
 assert(c.char.recipeScoutKnown[1] == true, "the profession window's learned recipes are saved on the character")
+c.fire("TRADE_SKILL_LIST_UPDATE")
+assert(#pending == 0, "a profession window with nothing new builds no index")
 c.char.recipeScoutKnown[1] = nil
 c.fire("NEW_RECIPE_LEARNED", 1)
 assert(c.char.recipeScoutKnown[1] == true, "a new recipe is saved")

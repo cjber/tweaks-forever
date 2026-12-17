@@ -106,13 +106,18 @@ local function NearestSpot(item, placed, screenWidth, screenHeight, gap)
 		return base.left, base.bottom
 	end
 
-	-- Candidate spots sit alongside every rectangle already placed, with the gap, and at the frame's own clamped
-	-- position. The closest to where the frame started wins, so a moved frame stays compact beside the others.
-	local candidates = {}
-	local function Add(left, bottom)
-		candidates[#candidates + 1] = { left = left, bottom = bottom, order = #candidates + 1 }
+	-- Keeps the closest free spot to where the frame started, the first tried on a tie. Nothing is stored or sorted: a
+	-- full screen is searched on every target change.
+	local best, bestLeft, bestBottom
+	local function Try(left, bottom)
+		local distance = (left - base.left) ^ 2 + (bottom - base.bottom) ^ 2
+		if (not best or distance < best) and Fits(item, left, bottom, placed, screenWidth, screenHeight) then
+			best, bestLeft, bestBottom = distance, left, bottom
+		end
 	end
 
+	-- Candidate spots sit alongside every rectangle already placed, with the gap, and at the frame's own clamped
+	-- position, so a moved frame stays compact beside the others.
 	local width, height = base.width, base.height
 	for _, other in ipairs(placed) do
 		for _, rect in ipairs(other.rects) do
@@ -121,59 +126,29 @@ local function NearestSpot(item, placed, screenWidth, screenHeight, gap)
 			local yAligns = { rect.bottom, top - height, rect.bottom + (rect.height - height) / 2 }
 			local xAligns = { rect.left, right - width, rect.left + (rect.width - width) / 2 }
 			for _, y in ipairs(yAligns) do
-				Add(right + gap, y)
-				Add(rect.left - gap - width, y)
+				Try(right + gap, y)
+				Try(rect.left - gap - width, y)
 			end
 			for _, x in ipairs(xAligns) do
-				Add(x, top + gap)
-				Add(x, rect.bottom - gap - height)
+				Try(x, top + gap)
+				Try(x, rect.bottom - gap - height)
 			end
 		end
 	end
-	Add(
-		Clamp(base.left, 0, math.max(0, screenWidth - width)),
-		Clamp(base.bottom, 0, math.max(0, screenHeight - height))
-	)
-
-	local originLeft, originBottom = base.left, base.bottom
-	table.sort(candidates, function(a, b)
-		local da = (a.left - originLeft) ^ 2 + (a.bottom - originBottom) ^ 2
-		local db = (b.left - originLeft) ^ 2 + (b.bottom - originBottom) ^ 2
-		if da ~= db then
-			return da < db
-		end
-		return a.order < b.order
-	end)
-	for _, candidate in ipairs(candidates) do
-		if Fits(item, candidate.left, candidate.bottom, placed, screenWidth, screenHeight) then
-			return candidate.left, candidate.bottom
-		end
-	end
-
-	-- A crowded screen can need a spot no edge lines up with. Search the whole screen on a coarse grid, closest
-	-- first, so a frame still lands somewhere free and on screen.
-	local step = math.max(16, gap + 8)
-	local grid = {}
 	local maxLeft, maxBottom = math.max(0, screenWidth - width), math.max(0, screenHeight - height)
-	for x = 0, maxLeft, step do
-		for y = 0, maxBottom, step do
-			grid[#grid + 1] = { left = x, bottom = y, order = #grid + 1 }
+	Try(Clamp(base.left, 0, maxLeft), Clamp(base.bottom, 0, maxBottom))
+
+	-- A crowded screen can need a spot no edge lines up with. Search the whole screen on a coarse grid, so a frame
+	-- still lands somewhere free and on screen.
+	if not best then
+		local step = math.max(16, gap + 8)
+		for x = 0, maxLeft, step do
+			for y = 0, maxBottom, step do
+				Try(x, y)
+			end
 		end
 	end
-	table.sort(grid, function(a, b)
-		local da = (a.left - originLeft) ^ 2 + (a.bottom - originBottom) ^ 2
-		local db = (b.left - originLeft) ^ 2 + (b.bottom - originBottom) ^ 2
-		if da ~= db then
-			return da < db
-		end
-		return a.order < b.order
-	end)
-	for _, candidate in ipairs(grid) do
-		if Fits(item, candidate.left, candidate.bottom, placed, screenWidth, screenHeight) then
-			return candidate.left, candidate.bottom
-		end
-	end
-	return base.left, base.bottom
+	return bestLeft or base.left, bestBottom or base.bottom
 end
 
 -- Plan a spot for every item in priority order. Fixed items hold their place and every later item avoids them.
