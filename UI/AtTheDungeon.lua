@@ -90,7 +90,10 @@ local function Create()
 	frame:SetToplevel(true)
 	frame:SetFrameStrata("DIALOG")
 	frame:SetTitle(L["At the Dungeon"])
-	frame:SetPortraitToAsset(C_AddOns.GetAddOnMetadata(ADDON, "X-Forever-Icon"))
+	local icon = C_AddOns.GetAddOnMetadata(ADDON, "X-Forever-Icon")
+	if icon then
+		frame:SetPortraitToAsset(icon)
+	end
 	frame.CloseButton:SetScript("OnClick", function()
 		Panel.Hide()
 	end)
@@ -281,7 +284,8 @@ end
 -- Follows the Browse tab: shown beside it while it shows, hidden when the Group Finder closes or another tab opens.
 -- A panel opened on its own by /tweaks dungeon stays while the Group Finder is closed.
 local function Follow()
-	if ns.Active(KEY) and LFGParentFrame:IsShown() and (LFGBrowseFrame == nil or LFGBrowseFrame:IsShown()) then
+	local parent, browse = LFGParentFrame, LFGBrowseFrame
+	if ns.Active(KEY) and parent and parent:IsShown() and (browse == nil or browse:IsShown()) then
 		Panel.Show()
 	else
 		Panel.Hide()
@@ -313,21 +317,22 @@ end
 
 local hooked = false
 local function HookGroupFinder()
-	if hooked or LFGParentFrame == nil then
+	local parent, browse = LFGParentFrame, LFGBrowseFrame
+	if hooked or parent == nil then
 		return
 	end
 	hooked = true
-	LFGParentFrame:HookScript("OnShow", Follow)
-	LFGParentFrame:HookScript("OnHide", Panel.Hide)
-	if LFGBrowseFrame then
-		LFGBrowseFrame:HookScript("OnShow", Follow)
-		LFGBrowseFrame:HookScript("OnHide", function()
-			if LFGParentFrame:IsShown() then
+	parent:HookScript("OnShow", Follow)
+	parent:HookScript("OnHide", Panel.Hide)
+	if browse then
+		browse:HookScript("OnShow", Follow)
+		browse:HookScript("OnHide", function()
+			if parent:IsShown() then
 				Panel.Hide()
 			end
 		end)
 	end
-	if LFGParentFrame:IsShown() then
+	if parent:IsShown() then
 		Follow()
 	end
 end

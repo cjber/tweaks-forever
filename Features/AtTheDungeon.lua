@@ -189,53 +189,53 @@ function AtTheDungeon.Scan()
 	end
 	for _, id in ipairs(results) do
 		local resultID = tonumber(ns.Readable(id))
-		local info = resultID and not seen[resultID] and ns.Readable(C_LFGList.GetSearchResultInfo(resultID))
-		if resultID then
+		if resultID and not seen[resultID] then
 			seen[resultID] = true
-		end
-		if type(info) == "table" and ns.Readable(info.isDelisted) ~= true then
-			scan.total = scan.total + 1
-			local activityIDs = ns.Readable(info.activityIDs)
-			local leaderInfo = ns.Readable(C_LFGList.GetSearchResultLeaderInfo(resultID))
-			if type(leaderInfo) ~= "table" then
-				leaderInfo = ns.Readable(C_LFGList.GetSearchResultPlayerInfo(resultID, 1))
-			end
-			if type(leaderInfo) ~= "table" then
-				leaderInfo = {}
-			end
-			local area = ns.Readable(leaderInfo.areaName)
-			local label, maxPlayers, matches = nil, 0, false
-			if type(activityIDs) == "table" and AtTheDungeon.Normalize(area) then
-				for _, activityID in ipairs(activityIDs) do
-					local aid = tonumber(ns.Readable(activityID))
-					local activity = aid and CachedActivity(aid)
-					if type(activity) == "table" then
-						local inside, zone = AtTheDungeon.AllowedFor(activity, CachedMapName)
-						if AtTheDungeon.Matches(area, inside, zone, includeZone) then
-							matches = true
-							label = label or ActivityLabel(activity)
-							maxPlayers = math.max(maxPlayers, tonumber(ns.Readable(activity.maxNumPlayers)) or 0)
+			local info = ns.Readable(C_LFGList.GetSearchResultInfo(resultID))
+			if type(info) == "table" and ns.Readable(info.isDelisted) ~= true then
+				scan.total = scan.total + 1
+				local activityIDs = ns.Readable(info.activityIDs)
+				local leaderInfo = ns.Readable(C_LFGList.GetSearchResultLeaderInfo(resultID))
+				if type(leaderInfo) ~= "table" then
+					leaderInfo = ns.Readable(C_LFGList.GetSearchResultPlayerInfo(resultID, 1))
+				end
+				if type(leaderInfo) ~= "table" then
+					leaderInfo = {}
+				end
+				local area = ns.Readable(leaderInfo.areaName)
+				local label, maxPlayers, matches = nil, 0, false
+				if type(activityIDs) == "table" and AtTheDungeon.Normalize(area) then
+					for _, activityID in ipairs(activityIDs) do
+						local aid = tonumber(ns.Readable(activityID))
+						local activity = aid and CachedActivity(aid)
+						if type(activity) == "table" then
+							local inside, zone = AtTheDungeon.AllowedFor(activity, CachedMapName)
+							if AtTheDungeon.Matches(area, inside, zone, includeZone) then
+								matches = true
+								label = label or ActivityLabel(activity)
+								maxPlayers = math.max(maxPlayers, tonumber(ns.Readable(activity.maxNumPlayers)) or 0)
+							end
 						end
 					end
 				end
-			end
-			if matches then
-				local numMembers = tonumber(ns.Readable(info.numMembers)) or 1
-				local leaderName = ns.Readable(info.leaderName)
-				local memberName = ns.Readable(leaderInfo.name)
-				scan.entries[#scan.entries + 1] = {
-					id = resultID,
-					name = memberName or leaderName,
-					leader = leaderName or memberName,
-					level = ns.Readable(leaderInfo.level),
-					classFile = ns.Readable(leaderInfo.classFilename),
-					area = area,
-					dungeon = label or "",
-					numMembers = numMembers,
-					maxPlayers = maxPlayers,
-					hasSelf = ns.Readable(info.hasSelf) == true,
-					members = Members(resultID, numMembers),
-				}
+				if matches then
+					local numMembers = tonumber(ns.Readable(info.numMembers)) or 1
+					local leaderName = ns.Readable(info.leaderName)
+					local memberName = ns.Readable(leaderInfo.name)
+					scan.entries[#scan.entries + 1] = {
+						id = resultID,
+						name = memberName or leaderName,
+						leader = leaderName or memberName,
+						level = ns.Readable(leaderInfo.level),
+						classFile = ns.Readable(leaderInfo.classFilename),
+						area = area,
+						dungeon = label or "",
+						numMembers = numMembers,
+						maxPlayers = maxPlayers,
+						hasSelf = ns.Readable(info.hasSelf) == true,
+						members = Members(resultID, numMembers),
+					}
+				end
 			end
 		end
 	end

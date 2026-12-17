@@ -8,6 +8,9 @@ LeaMapsDB = nil
 -- RareScanner's settings: only its switch for scanning rares is read.
 ---@type {profile: {general: {scanRares: boolean?}?}?}?
 RareScannerDB = nil
+-- At the Dungeon Forever's settings, loaded only while that addon is installed, read once to carry them over.
+---@type {showPanel: boolean?, includeZone: boolean?}?
+AtTheDungeonForeverDB = nil
 -- SilverDragon's settings: only its scan switch is read, where 0 is off.
 ---@type {profile: {scan: integer?}?}?
 SilverDragon3DB = nil
@@ -183,6 +186,11 @@ function C_SwingTimer.IsTargetWithinSwingRange(swingType) end
 ---@param enable boolean
 function C_SwingTimer.EnableRangeCheck(swingType, enable) end
 
+-- The Group Finder's window and its Browse tab, absent until Blizzard_GroupFinder_VanillaStyle loads.
+---@type Frame?
+LFGParentFrame = nil
+---@type Frame?
+LFGBrowseFrame = nil
 ---@type Frame
 SwingTimerMainHandFrame = nil
 ---@type Frame
