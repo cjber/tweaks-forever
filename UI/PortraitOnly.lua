@@ -35,6 +35,7 @@ local CLIP_RIGHT = 85
 ---@type table<Texture, MaskTexture>?
 local clips
 local hidden = false
+local hooked = false
 
 ---@return table<Texture, MaskTexture>
 local function Clips()
@@ -66,7 +67,15 @@ end
 -- Hides or shows the bars to match the setting and whether a vehicle has the frame. Only engine calls on Blizzard's
 -- widgets (alpha and masks), which are allowed in combat and leave Blizzard's own code untouched.
 local function Apply()
-	local hide = ns.Active(KEY) and PlayerFrame.state ~= "vehicle"
+	local active = ns.Active(KEY)
+	-- Blizzard swaps the frame's art as a vehicle takes it over and lets it go. The hooks go in the first time this is
+	-- on, so with it off Tweaks leaves the player frame's code alone.
+	if active and not hooked then
+		hooked = true
+		hooksecurefunc("PlayerFrame_ToPlayerArt", Apply)
+		hooksecurefunc("PlayerFrame_ToVehicleArt", Apply)
+	end
+	local hide = active and PlayerFrame.state ~= "vehicle"
 	if hide == hidden then
 		return
 	end
@@ -92,9 +101,6 @@ ns.Init(function()
 		ns.db[KEY] = true
 		ns.db.portraitOnlyMigrated = true
 	end
-	-- Blizzard swaps the frame's art as a vehicle takes it over and lets it go.
-	hooksecurefunc("PlayerFrame_ToPlayerArt", Apply)
-	hooksecurefunc("PlayerFrame_ToVehicleArt", Apply)
 	ns.OnSettingChanged(KEY, Apply)
 	Apply()
 end)

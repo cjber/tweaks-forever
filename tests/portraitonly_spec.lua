@@ -82,6 +82,7 @@ local function Load(opts)
 		},
 		hooksecurefunc = function(target, fn)
 			assert(type(target) == "string", "only Blizzard's global functions are hooked")
+			assert(not hooks[target], "hooked once")
 			hooks[target] = fn
 		end,
 	}, { __index = _G })
@@ -92,6 +93,9 @@ local function Load(opts)
 	local t = { frame = frame, main = main, art = art, db = db, feature = features.portraitOnly }
 	function t.masks()
 		return masks
+	end
+	function t.hooked()
+		return next(hooks) ~= nil
 	end
 	function t.toggle(on)
 		db.portraitOnly = on
@@ -128,6 +132,7 @@ assert(t.feature.default == false, "off until the player turns it on")
 assert(t.feature.conflicts[1].addon == "PortraitOnly", "stands down while the old addon is loaded")
 Bars(t, 1, "off by default leaves the bars")
 assert(t.masks() == 0, "no mask is made while the setting is off")
+assert(not t.hooked(), "the player frame's code is not hooked while the setting is off")
 
 -- Switching on hides the bars and clips the frame art, both flashes included, at the portrait's rim.
 t.toggle(true)
