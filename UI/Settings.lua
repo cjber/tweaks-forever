@@ -36,6 +36,18 @@ local function Secure(fn)
 	return delegate
 end
 
+-- A feature's choices: a fixed list, or a function for a list the character decides (the spells it has learned),
+-- read each time the dropdown opens. Under the gamepad interface the slider takes the list once, as the page is built.
+---@param feature TFFeature
+---@return [string, string][]
+local function Options(feature)
+	local options = feature.options
+	if type(options) == "function" then
+		return options()
+	end
+	return options --[[@as [string, string][] ]]
+end
+
 -- A row that can never carry a note gets its text, not a function. Under the gamepad interface the cursor shows a
 -- row's tooltip and then, in the same call, a dropdown or slider row pushes its footer bindings, so a tooltip function
 -- of ours there taints the binding stack the gamepad action bar reads before a protected call (#168). With the
@@ -59,7 +71,7 @@ local function Tooltip(feature)
 	local gamepad = InputUtil.IsGamepadUIEnabled()
 	if gamepad and feature.options then
 		local labels = {}
-		for _, option in ipairs(feature.options) do
+		for _, option in ipairs(Options(feature)) do
 			labels[#labels + 1] = L[option[2]]
 		end
 		local choices = L["The choices, in order: %s."]:format(table.concat(labels, ", "))
@@ -114,8 +126,10 @@ local function AddSetting(category, feature)
 		)
 		return
 	end
-	local options, slider = feature.options, feature.slider
+	local options, slider = feature.options and Options(feature), feature.slider
 	local gamepadOptions = options and InputUtil.IsGamepadUIEnabled()
+	-- A per-character choice lives in the character's saved table; the rest are account-wide.
+	local store = feature.perCharacter and TweaksForeverCharDB or ns.db
 	-- ns.db keeps the option's string; only the row and its setting speak in indexes, so every reader and
 	-- OnSettingChanged callback sees what it did before.
 	local function IndexOf(value)
@@ -140,10 +154,10 @@ local function AddSetting(category, feature)
 			L[feature.name],
 			defaultIndex,
 			function()
-				return IndexOf(ns.db[feature.key]) or defaultIndex
+				return IndexOf(store[feature.key]) or defaultIndex
 			end,
 			function(value)
-				ns.db[feature.key] = Option(value)[1]
+				store[feature.key] = Option(value)[1]
 			end
 		)
 	else
@@ -151,7 +165,7 @@ local function AddSetting(category, feature)
 			category,
 			ns.SettingVariable(feature.key),
 			feature.key,
-			ns.db,
+			store,
 			options and Settings.VarType.String or slider and Settings.VarType.Number or Settings.VarType.Boolean,
 			L[feature.name],
 			feature.default
@@ -166,22 +180,22 @@ local function AddSetting(category, feature)
 	elseif options then
 		initializer = Secure(Settings.CreateDropdownInitializer)(setting, function()
 			local container = Settings.CreateControlTextContainer()
-			for _, option in ipairs(options) do
+			for _, option in ipairs(Options(feature)) do
 				container:Add(option[1], L[option[2]])
 			end
 			return container:GetData()
 		end, Tooltip(feature))
 	elseif slider then
-		-- A number the player drags, in the stock slider style, shown as a percentage. Under the gamepad interface a
-		-- formatter of ours would run inside Blizzard's row build (#433), so there the client's own label shows the
-		-- number; the mouse and keyboard keep the percentage.
+		-- A number the player drags, in the stock slider style, shown in the feature's format (a percentage unless it
+		-- names another). Under the gamepad interface a formatter of ours would run inside Blizzard's row build (#433),
+		-- so there the client's own label shows the number; the mouse and keyboard keep the format.
 		local sliderOptions = Secure(Settings.CreateSliderOptions)(slider.min, slider.max, slider.step or 1)
 		if not InputUtil.IsGamepadUIEnabled() then
 			Secure(sliderOptions.SetLabelFormatter)(
 				sliderOptions,
 				MinimalSliderWithSteppersMixin.Label.Right,
 				function(value)
-					return string.format("%d%%", math.floor(value + 0.5))
+					return string.format(slider.format or "%d%%", math.floor(value + 0.5))
 				end
 			)
 		end
@@ -200,8 +214,13 @@ local function AddSetting(category, feature)
 	Settings.RegisterInitializer(category, initializer)
 	-- A button opening a panel the feature needs, indented under it and greyed while it is off.
 	if feature.button then
-		local button =
-			Secure(CreateSettingsButtonInitializer)(L["Spells to track"], L["Choose"], feature.button, nil, false)
+		local button = Secure(CreateSettingsButtonInitializer)(
+			L[feature.buttonName],
+			L[feature.buttonText or "Open"],
+			feature.button,
+			nil,
+			false
+		)
 		Nest(button, feature.key)
 		Settings.RegisterInitializer(category, button)
 	end

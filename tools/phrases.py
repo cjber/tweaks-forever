@@ -36,7 +36,10 @@ local L = ns.L
 # 404 page it gets back fails the release. Split so this file doesn't carry it.
 PACKAGER_KEYWORD = "@local" + "ization"
 # Declarations whose English text is translated where it is shown, and the fields that hold it.
-DECLARATIONS = {"Feature": {"category", "section", "name", "tooltip"}, "ClickMode": {"label", "tooltip"}}
+DECLARATIONS = {
+    "Feature": {"category", "section", "name", "tooltip", "buttonName", "buttonText"},
+    "ClickMode": {"label", "tooltip"},
+}
 # UI calls and the argument (from 1) that is shown to the player.
 SINKS = {
     "SetText": 1,
@@ -178,8 +181,13 @@ def declared(path: Path, tokens: list[Token], table: int, fields: set[str]) -> t
                 findings.append(Finding(path, token.line, f"{token.text} must be English text, translated where shown"))
             else:
                 phrases.add(text)
-        elif depth == 0 and token.text == "options" and tokens[position + 1].text == "=":
-            # { { value, label }, ... }: each label.
+        elif (
+            depth == 0
+            and token.text == "options"
+            and tokens[position + 1].text == "="
+            and tokens[position + 2].text == "{"
+        ):
+            # { { value, label }, ... }: each label. A function's list is built at runtime, with L[...] labels.
             for index in range(position + 2, closing(tokens, position + 2)):
                 if tokens[index].text == "{" and tokens[index + 2].text == "," and tokens[index + 3].kind == "string":
                     phrases.add(decode(tokens[index + 3]))

@@ -1,0 +1,366 @@
+---@type string, TFNamespace
+local _, ns = ...
+
+if ns.broken then
+	return
+end
+local L = ns.L
+
+-- Aim and cast at the cursor: one key aims a ground-targeted spell with the camera and casts it where the cursor is.
+-- Holding the key saves the view in camera preset 5, centres the cursor and starts mouse look; releasing casts the
+-- spell at the cursor through a secure button, so it works in combat, and puts the view and cursor settings back.
+-- This feature was the separate addon Ground AoE Forever. The idea of one-key, camera-aimed ground targeting comes
+-- from the Stand and AoE addon; no code was copied from it.
+
+local KEY, SPELL = "groundAoe", "groundAoeSpell"
+local BUTTON = "TweaksForeverGroundAoeButton"
+local OLD_BINDING = "CLICK GroundAoeForeverCastButton:LeftButton"
+local NEW_BINDING = "CLICK " .. BUTTON .. ":LeftButton"
+-- While the old addon is still installed it casts from its own key, so this one stands down.
+local OLD_ADDON = { addon = "GroundAoeForever", title = "Ground AoE Forever" }
+local VIEW = 5
+
+-- Ground-targeted spells a player can learn in WoW: Forever, from the client's Spell and SpellName tables at build
+-- 1.60.1.71346 (wago.tools). The client casts the highest learned rank of the named spell.
+local SPELLS = {
+	10, -- Blizzard (Mage)
+	2120, -- Flamestrike (Mage)
+	5740, -- Rain of Fire (Warlock)
+	16914, -- Hurricane (Druid)
+	1510, -- Volley (Hunter)
+	1543, -- Flare (Hunter)
+}
+
+-- The client's cursor and mouse look settings changed during an aim and restored afterwards. A start with
+-- CursorFreelookCentering on warps the cursor to the screen centre, so the two camera turn speeds are dipped for
+-- that one start to keep the warp from turning the camera.
+local CURSOR = {
+	centering = "CursorFreelookCentering",
+	sticky = "CursorStickyCentering",
+	y = "CursorCenteredYPos",
+	yawSpeed = "cameraYawMoveSpeed",
+	pitchSpeed = "cameraPitchMoveSpeed",
+}
+local AIM = {
+	centering = "1",
+	sticky = "1",
+	y = "0.5",
+	speed = "0.1",
+}
+
+ns.Feature({
+	key = KEY,
+	category = "Interface",
+	section = "Spells and training",
+	name = "Aim and cast at the cursor",
+	tooltip = "Hold one key to aim a ground-targeted spell with the camera, and release it to cast the spell there. "
+		.. "Choose the key with Set key, or under Key Bindings, AddOns, Tweaks Forever. Your view is kept in camera "
+		.. "preset 5 while you aim, replacing anything saved there, and the cursor moves to the screen centre. "
+		.. "Goodie items are not covered.",
+	default = false,
+	conflicts = { OLD_ADDON },
+	buttonName = "Set key",
+	button = function()
+		ForeverCore.OpenSettingsPanel(Settings.KEYBINDINGS_CATEGORY_ID, ADDONS)
+	end,
+})
+
+-- The saved spell is a string: the settings dropdown keeps its choice as text, and "" means none learned yet.
+ns.Feature({
+	key = SPELL,
+	category = "Interface",
+	section = "Spells and training",
+	name = "Spell",
+	tooltip = "The ground-targeted spell cast when you use your key. It casts your highest learned rank.",
+	default = "",
+	parent = KEY,
+	perCharacter = true,
+	conflicts = { OLD_ADDON },
+	options = function()
+		local known = ns.GroundAoe.Known()
+		if #known == 0 then
+			return { { "", L["No ground-targeted spell learned yet"] } }
+		end
+		local options = {}
+		for _, spell in ipairs(known) do
+			options[#options + 1] = { tostring(spell.id), spell.name }
+		end
+		return options
+	end,
+})
+
+---@class TFGroundAoe
+local Model = {}
+ns.GroundAoe = Model
+
+local button
+local aiming
+local saved
+local speedRestore
+local needsApply
+local needsMigration
+
+---@param id integer
+---@return string?
+local function SpellName(id)
+	local info = C_Spell.GetSpellInfo(id)
+	return info and info.name or nil
+end
+
+-- Every supported spell this character has learned. The spellbook name check also catches a higher rank learned
+-- after the base spell, whose base ID may no longer answer IsSpellKnown on its own.
+---@return { id: integer, name: string }[]
+function Model.Known()
+	local names, known = {}, {}
+	for _, id in ipairs(SPELLS) do
+		local name = SpellName(id)
+		if name then
+			names[name] = id
+		end
+	end
+	for _, id in ipairs(SPELLS) do
+		local owned = C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(id)
+		owned = owned or (C_SpellBook.IsSpellKnownOrInSpellBook and C_SpellBook.IsSpellKnownOrInSpellBook(id))
+		if owned then
+			known[id] = true
+		end
+	end
+	if C_SpellBook.GetNumSpellBookSkillLines and C_SpellBook.GetSpellBookSkillLineInfo then
+		local lines = C_SpellBook.GetNumSpellBookSkillLines() or 0
+		local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+		local spellType = Enum and Enum.SpellBookItemType and Enum.SpellBookItemType.Spell
+		for line = 1, lines do
+			local lineInfo = C_SpellBook.GetSpellBookSkillLineInfo(line)
+			if lineInfo and lineInfo.numSpellBookItems then
+				for offset = 0, lineInfo.numSpellBookItems - 1 do
+					local slot = lineInfo.itemIndexOffset + offset + 1
+					local item = C_SpellBook.GetSpellBookItemInfo(slot, bank)
+					if item and item.name and not item.isOffSpec and (not spellType or item.itemType == spellType) then
+						local id = names[item.name]
+						if id then
+							known[id] = true
+						end
+					end
+				end
+			end
+		end
+	end
+	local result = {}
+	for _, id in ipairs(SPELLS) do
+		local name = known[id] and SpellName(id)
+		if name then
+			result[#result + 1] = { id = id, name = name }
+		end
+	end
+	return result
+end
+
+-- The saved choice when it is still learned, otherwise the first learned supported spell, which is then saved. A new
+-- character with one learned spell needs no setup, and a spell learned after login starts working without
+-- choosing it again. With none learned the saved value is left as it is.
+function Model.Normalize()
+	local known = Model.Known()
+	if #known == 0 then
+		return
+	end
+	local char = TweaksForeverCharDB
+	for _, spell in ipairs(known) do
+		if tostring(spell.id) == char[SPELL] then
+			return
+		end
+	end
+	char[SPELL] = tostring(known[1].id)
+end
+
+---@return string?
+function Model.MacroText()
+	local wanted = TweaksForeverCharDB[SPELL]
+	for _, spell in ipairs(Model.Known()) do
+		if tostring(spell.id) == wanted then
+			return "/stopmacro [channeling]\n/cast [@cursor] " .. spell.name
+		end
+	end
+end
+
+-- Put the chosen spell on the secure button while the feature is on, and clear it otherwise, out of combat only:
+-- writing a secure frame's attribute is refused during combat lockdown. A learn or choice made in combat waits for
+-- combat to end.
+function Model.Apply()
+	if not button then
+		return
+	end
+	if InCombatLockdown() then
+		needsApply = true
+		return
+	end
+	needsApply = false
+	button:SetAttribute("macrotext", ns.Active(KEY) and Model.MacroText() or nil)
+end
+
+---@return boolean
+function Model.IsAiming()
+	return aiming == true
+end
+
+-- Put the two camera turn speeds back after the one-frame centring bounce.
+local function RestoreSpeeds()
+	local speeds = speedRestore
+	if not speeds then
+		return
+	end
+	speedRestore = nil
+	if speeds.yaw ~= nil then
+		C_CVar.SetCVar(CURSOR.yawSpeed, speeds.yaw)
+	end
+	if speeds.pitch ~= nil then
+		C_CVar.SetCVar(CURSOR.pitchSpeed, speeds.pitch)
+	end
+end
+
+-- Called on the key press, before the secure button casts on release: save the view in preset 5, move the cursor to
+-- the screen centre for mouse look aiming and hide it. The button's macrotext is the truth of what will cast, so a
+-- spell change made in combat that waits for combat to end, or the feature being off, does not start an aim for a
+-- spell the button cannot cast.
+function Model.Press()
+	if aiming or not button or not button:GetAttribute("macrotext") then
+		return
+	end
+	aiming = true
+	SaveView(VIEW)
+	saved = {
+		centering = C_CVar.GetCVar(CURSOR.centering),
+		sticky = C_CVar.GetCVar(CURSOR.sticky),
+		y = C_CVar.GetCVar(CURSOR.y),
+		yawSpeed = C_CVar.GetCVar(CURSOR.yawSpeed),
+		pitchSpeed = C_CVar.GetCVar(CURSOR.pitchSpeed),
+	}
+	if not IsMouselooking() then
+		saved.mouselook = true
+		C_CVar.SetCVar(CURSOR.y, AIM.y)
+		C_CVar.SetCVar(CURSOR.sticky, AIM.sticky)
+		C_CVar.SetCVar(CURSOR.centering, AIM.centering)
+		C_CVar.SetCVar(CURSOR.yawSpeed, AIM.speed)
+		C_CVar.SetCVar(CURSOR.pitchSpeed, AIM.speed)
+		-- The first start warps the cursor to the centre; stopping leaves it there, then a normal start hides it and
+		-- keeps the centre as the cursor position the release cast uses.
+		MouselookStart()
+		MouselookStop()
+		C_CVar.SetCVar(CURSOR.centering, saved.centering or "0")
+		MouselookStart()
+		speedRestore = { yaw = saved.yawSpeed, pitch = saved.pitchSpeed }
+		C_Timer.After(0, RestoreSpeeds)
+	end
+end
+
+-- Called after the cast has started: put the cursor and camera settings back, stop the mouse look if this press
+-- began it and restore the saved view.
+function Model.Release()
+	if not aiming then
+		return
+	end
+	aiming = false
+	local previous = saved
+	saved = nil
+	if previous and previous.mouselook then
+		RestoreSpeeds()
+		if previous.centering ~= nil then
+			C_CVar.SetCVar(CURSOR.centering, previous.centering)
+		end
+		if previous.sticky ~= nil then
+			C_CVar.SetCVar(CURSOR.sticky, previous.sticky)
+		end
+		if previous.y ~= nil then
+			C_CVar.SetCVar(CURSOR.y, previous.y)
+		end
+		if IsMouselooking() then
+			MouselookStop()
+		end
+	end
+	SetView(VIEW)
+end
+
+-- Carries Ground AoE Forever's saved settings over. They load only while that addon is installed. The account
+-- switch is turned on once; each character, as it first logs in, brings its own spell and moves its key to this
+-- feature's binding, so the old addon is left with no key and the player does not bind it again. Rebinding needs
+-- out of combat, so a login in combat waits for it to end.
+local function Migrate()
+	local old = GroundAoeForeverDB
+	if type(old) ~= "table" then
+		return
+	end
+	if not ns.db.groundAoeMigrated then
+		ns.db[KEY] = true
+		ns.db.groundAoeMigrated = true
+	end
+	local char = TweaksForeverCharDB
+	if char.groundAoeMigrated then
+		return
+	end
+	if InCombatLockdown() then
+		needsMigration = true
+		return
+	end
+	needsMigration = false
+	local entry = type(old.characters) == "table" and old.characters[ForeverCore.CharacterKey() or "default"]
+	local spellID = type(entry) == "table" and tonumber(entry.spellID)
+	if spellID and spellID > 0 then
+		char[SPELL] = tostring(spellID)
+	end
+	local moved = false
+	for _, key in ipairs({ GetBindingKey(OLD_BINDING) }) do
+		SetBinding(key, NEW_BINDING)
+		moved = true
+	end
+	if moved then
+		SaveBindings(GetCurrentBindingSet())
+	end
+	char.groundAoeMigrated = true
+end
+
+_G["BINDING_NAME_CLICK " .. BUTTON .. ":LeftButton"] = L["Aim and cast spell"]
+
+ns.Init(function()
+	Migrate()
+	Model.Normalize()
+	button = CreateFrame("Button", BUTTON, UIParent, "SecureActionButtonTemplate")
+	button:RegisterForClicks("AnyDown", "AnyUp")
+	button:SetAttribute("type", "macro")
+	button:SetAttribute("useOnKeyDown", false)
+	button:SetScript("PreClick", function(_, _, down)
+		if down then
+			ns.core.SafeCall("aim", Model.Press)
+		end
+	end)
+	-- PostClick runs after the secure action casts on release; restore then, not before.
+	button:SetScript("PostClick", function(_, _, down)
+		if not down then
+			ns.core.SafeCall("restore", Model.Release)
+		end
+	end)
+	ns.OnSettingChanged(KEY, Model.Apply)
+	ns.OnSettingChanged(SPELL, Model.Apply)
+	Model.Apply()
+end)
+
+ns.On("SPELLS_CHANGED", function()
+	if button then
+		Model.Normalize()
+		Model.Apply()
+	end
+end)
+
+ns.On("PLAYER_REGEN_ENABLED", function()
+	if needsMigration then
+		Migrate()
+		Model.Normalize()
+		needsApply = true
+	end
+	if needsApply then
+		Model.Apply()
+	end
+end)
+
+-- A loading screen while the key was held would leave the camera aimed; restore it.
+ns.On("PLAYER_LEAVING_WORLD", function()
+	Model.Release()
+end)
