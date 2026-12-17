@@ -22,6 +22,8 @@ read_globals = {
 	"C_LFGList",
 	"LFGBrowseFrame",
 	"LFGParentFrame",
+	-- Portrait only player frame: Blizzard's player frame, read and faded, never written.
+	"PlayerFrame",
 	"C_InputInterfaceStyle",
 	"Lerp",
 	"Mixin",

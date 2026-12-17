@@ -1,4 +1,4 @@
--- Machine translated (2026-10-16, issue-report lines 2026-11-02, At the Dungeon lines 2026-12-17); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
+-- Machine translated (2026-10-16, issue-report lines 2026-11-02, At the Dungeon lines 2026-12-17, Portrait only lines 2026-12-17); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
 ---@type string, TFNamespace
 local _, ns = ...
 if GetLocale() ~= "ruRU" then
@@ -384,3 +384,5 @@ L["Tooltips and nameplates"] = "Подсказки и таблички"
 L["Whispers"] = "Личные сообщения"
 L["World map"] = "Карта мира"
 L["Group Finder"] = "Поиск групп"
+L["Portrait only player frame"] = "Рамка игрока только с портретом"
+L["Your player frame shows your portrait, name and level without its health and power bars. A vehicle still shows its own bars while you drive it."] = "Рамка игрока показывает ваш портрет, имя и уровень без полос здоровья и ресурса. Транспорт по-прежнему показывает свои полосы, пока вы им управляете."

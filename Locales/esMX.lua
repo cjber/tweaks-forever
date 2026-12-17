@@ -1,4 +1,4 @@
--- Machine translated (2026-10-16, issue-report lines 2026-11-02, At the Dungeon lines 2026-12-17); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
+-- Machine translated (2026-10-16, issue-report lines 2026-11-02, At the Dungeon lines 2026-12-17, Portrait only lines 2026-12-17); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
 ---@type string, TFNamespace
 local _, ns = ...
 if GetLocale() ~= "esMX" then
@@ -384,3 +384,5 @@ L["Tooltips and nameplates"] = "Descripciones y placas de nombre"
 L["Whispers"] = "Susurros"
 L["World map"] = "Mapa del mundo"
 L["Group Finder"] = "Buscador de grupos"
+L["Portrait only player frame"] = "Marco de jugador solo con retrato"
+L["Your player frame shows your portrait, name and level without its health and power bars. A vehicle still shows its own bars while you drive it."] = "Tu marco de jugador muestra tu retrato, nombre y nivel sin las barras de salud y poder. Un vehículo sigue mostrando sus propias barras mientras lo conduces."

@@ -4,6 +4,8 @@
 -- run then, and the addon works as it does beside the standalone. The checks read the loader only after the exercise:
 -- a scenario's own call into addon code taints the exercise that follows it (cjber/forever-core#813).
 scenario("embedded ForeverCore boots without the standalone addon", function(sim)
+	-- The client always loads the player frame; the sim's boot skips it, and the exercise turns on Portrait only.
+	sim:loadBlizzard("Blizzard_UnitFrame")
 	sim:login()
 	sim:exercise()
 	local G = sim.G

@@ -1,4 +1,4 @@
--- Machine translated (2026-10-16, issue-report lines 2026-11-02, At the Dungeon lines 2026-12-17); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
+-- Machine translated (2026-10-16, issue-report lines 2026-11-02, At the Dungeon lines 2026-12-17, Portrait only lines 2026-12-17); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
 ---@type string, TFNamespace
 local _, ns = ...
 if GetLocale() ~= "zhCN" then
@@ -384,3 +384,5 @@ L["Tooltips and nameplates"] = "鼠标提示与姓名板"
 L["Whispers"] = "密语"
 L["World map"] = "世界地图"
 L["Group Finder"] = "集合石"
+L["Portrait only player frame"] = "仅头像的玩家框体"
+L["Your player frame shows your portrait, name and level without its health and power bars. A vehicle still shows its own bars while you drive it."] = "玩家框体只显示你的头像、名字和等级，不显示生命条和能量条。驾驶载具时，载具仍显示它自己的条。"
