@@ -7,7 +7,6 @@ are fetched from wago.tools once and cached under ~/.cache/wowmock/<build>/.
 """
 
 import functools
-import io
 import math
 import os
 import re
@@ -15,7 +14,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
-from PIL import Image, ImageChops  # Pillow comes from the uv dev group
+from PIL import Image, ImageChops, ImageEnhance, ImageFilter  # Pillow comes from the uv dev group
 
 FOREVER_CORE = Path(os.environ.get("FOREVER_CORE", Path(__file__).resolve().parents[2] / "forever-core")).expanduser()
 WOWMOCK = FOREVER_CORE / "tools" / "wowmock"
@@ -35,7 +34,6 @@ from wowmock import (  # ty: ignore[import-not-found]
     TooltipLine,
     Ui,
     atlas_markup,
-    backdrop,
     basic_panel,
     close_button,
     colored,
@@ -354,11 +352,6 @@ JUNK_LINE = "Marked as junk. Alt+Right-click to unmark."
 
 
 def junk(ui):
-    junk_layers(ui)[0].save(OUT / "junk.png")
-
-
-def junk_layers(ui):
-    """The junk scene, and the same framing before the pointer reaches the marked ring."""
     marked = {i for i, (_, _, mark) in enumerate(JUNK_BAG) if mark}
     slots = [(item, count) for item, count, _ in JUNK_BAG]
     bag, rects = container_frame(ui, "Backpack", 133633, slots, MONEY, hover=JUNK_HOVERED, junk=marked)
@@ -366,19 +359,7 @@ def junk_layers(ui):
     # Bags/Junk.lua's bag-item tooltip callback (ns.OnTooltip): AddLine(text, 1, 0.82, 0, true).
     tip = tooltip(ui, item_tooltip_lines(ui, item, PLAYER_LEVEL) + [TooltipLine(JUNK_LINE, (1, 0.82, 0))])
     slot_x, slot_y, _, _ = rects["slots"][JUNK_HOVERED]
-    idle, _ = container_frame(ui, "Backpack", 133633, slots, MONEY, junk=marked)
-    return framed(ui, [(bag, 0, 0), (tip, slot_x - tip.width, slot_y - tip.height)], [(idle, 0, 0)])
-
-
-def framed(ui, layers, before):
-    """scene(layers), and `before` drawn over the same backdrop and framing, for the moment before a hover."""
-    shown = scene(ui, layers, MARGIN)
-    left = min(x + canvas.image.getbbox()[0] / ui.scale for canvas, x, _ in layers) - MARGIN
-    top = min(y + canvas.image.getbbox()[1] / ui.scale for canvas, _, y in layers) - MARGIN
-    earlier = backdrop(ui, shown.width, shown.height)
-    for canvas, x, y in before:
-        earlier.paste(canvas, x - left, y - top)
-    return shown, earlier
+    scene(ui, [(bag, 0, 0), (tip, slot_x - tip.width, slot_y - tip.height)], MARGIN).save(OUT / "junk.png")
 
 
 # Map/Campsites.lua's texts, from Data/CampBenefits.lua. Wrapped tooltip lines stop at about spell-tooltip width
@@ -744,28 +725,33 @@ def rangestrip_classes(ui):
 # and a 12 cast bar, name and level 4 above the bar, the target outlined and every other plate's bar darkened by
 # Blizzard's own deselected overlay.
 PLATE_W, PLATE_HEALTH, PLATE_CAST, PLATE_GAP = 166, 16, 12, 2
-QUEST_ICON, QUEST_GAP = 20, 4
-HOSTILE, ROGUE = (1.0, 0.0, 0.0), (1.0, 0.96, 0.41)
-FAIR, EASY = (1.0, 0.82, 0.0), (0.25, 0.75, 0.25)
+HOSTILE = (1.0, 0.0, 0.0)
+FAIR = (1.0, 0.82, 0.0)
 FIREBALL, REND, SUNDER = 135812, 132155, 132363
-# A level 15 warrior in Westfall, targeting a Pillager casting Fireball: (name, level, level colour, health colour,
-# health, target, (spell, icon, progress) or None, [(icon, stacks, remaining)], a quest objective you still need).
-PLATES = [
+# A warrior in the Deadmines targeting a Defias Wizard mid Fireball: Deadmines mobs at their classic-db levels, casting
+# what classic-db gives them. (name, level, level colour, health colour, health, target, (spell, icon, progress) or
+# None, [(icon, stacks, remaining)]), drawn large when near, at (x, y) in pixels.
+LEAD_PLATES = [
+    (("Defias Pirate", 19, FAIR, HOSTILE, 1.0, False, None, []), False, 40, 230),
+    (("Goblin Engineer", 18, FAIR, HOSTILE, 0.84, False, None, []), False, 1130, 390),
     (
-        "Defias Pillager",
-        15,
-        FAIR,
-        HOSTILE,
-        0.62,
+        (
+            "Defias Wizard",
+            18,
+            FAIR,
+            HOSTILE,
+            0.58,
+            True,
+            ("Fireball", FIREBALL, 0.6),
+            [(REND, None, 0.4), (SUNDER, 3, 0.8)],
+        ),
         True,
-        ("Fireball", FIREBALL, 0.55),
-        [(REND, None, 0.4), (SUNDER, 3, 0.8)],
-        True,
+        320,
+        200,
     ),
-    ("Defias Tide Crawler", 12, EASY, HOSTILE, 1.0, False, None, [], False),
-    ("Grimtusk", 16, FAIR, ROGUE, 0.45, False, None, [], False),
 ]
-PLATE_POSITIONS = [(40, 60), (270, 140), (-150, 150)]
+# The Deadmines loading-screen painting inside its frame and below the logo, so only the cave and ship show.
+DEADMINES, LEAD_ART, LEAD_SIZE = 131833, (90, 500, 1960, 1552), (1600, 900)
 
 
 def spell_icon(ui, canvas, fdid, x, y, size, crop=0.08):
@@ -776,7 +762,7 @@ def spell_icon(ui, canvas, fdid, x, y, size, crop=0.08):
     )
 
 
-def nameplate(ui, name, level, level_colour, colour, health, target, cast, debuffs, quest):
+def nameplate(ui, name, level, level_colour, colour, health, target, cast, debuffs):
     """One nameplate as UI/Nameplates.lua lays out Blizzard's, with the Health Percent option on."""
 
     c = ui.canvas(240, 120)
@@ -793,11 +779,6 @@ def nameplate(ui, name, level, level_colour, colour, health, target, cast, debuf
         # Blizzard's own darkening of a bar that is neither the target nor the focus, 1 beyond the bar's top and
         # bottom as its XML anchors it.
         c.draw(ui.atlas("ui-hud-nameplates-deselected-overlay"), x, y - 1, w, PLATE_HEALTH + 2)
-    if quest:
-        # Quests/QuestProgress.lua: the 20-square questobjective atlas 4 right of the health bar, centred on it.
-        c.draw(
-            ui.atlas("questobjective"), x + w + QUEST_GAP, y + (PLATE_HEALTH - QUEST_ICON) / 2, QUEST_ICON, QUEST_ICON
-        )
     c.text(
         x,
         y,
@@ -847,62 +828,14 @@ def nameplate(ui, name, level, level_colour, colour, health, target, cast, debuf
 
 
 def nameplates(ui):
-    nameplates_scene(ui).save(OUT / "nameplates.png")
-
-
-def nameplates_scene(ui):
-    layers = [(nameplate(ui, *plate), px, py) for plate, (px, py) in zip(PLATES, PLATE_POSITIONS, strict=True)]
-    return scene(ui, layers, MARGIN)
-
-
-# The demo: a short tour of nameplates and junk coins, at 10 frames a second.
-DEMO_SIZE = (760, 520)
-DEMO_LIMIT = 3_000_000
-# (scene, tenths of a second held); a cut to a new scene crossfades over DEMO_FADE tenths.
-DEMO_SHOTS = [("nameplates", 20), ("junk idle", 6), ("junk", 19)]
-DEMO_FADE = 5
-DEMO_HOVERS = {("junk idle", "junk")}
-
-
-def fitted(canvas):
-    """A scene scaled to fit the demo frame, centred on the scenes' own backdrop colour."""
-    image = canvas.image.convert("RGB")
-    fit = min(DEMO_SIZE[0] / image.width, DEMO_SIZE[1] / image.height)
-    size = (round(image.width * fit), round(image.height * fit))
-    frame = Image.new("RGB", DEMO_SIZE, image.getpixel((0, 0)))
-    frame.paste(
-        image.resize(size, Image.Resampling.LANCZOS), ((DEMO_SIZE[0] - size[0]) // 2, (DEMO_SIZE[1] - size[1]) // 2)
-    )
-    return frame
-
-
-def demo(ui):
-    junk_shown, junk_idle = junk_layers(ui)
-    shots = {
-        "nameplates": fitted(nameplates_scene(ui)),
-        "junk idle": fitted(junk_idle),
-        "junk": fitted(junk_shown),
-    }
-    frames, previous = [], None
-    for name, tenths in DEMO_SHOTS:
-        # A hover shows at once, as the game draws it; a new scene fades in.
-        if previous and (previous, name) not in DEMO_HOVERS:
-            for step in range(1, DEMO_FADE + 1):
-                frames.append(Image.blend(shots[previous], shots[name], step / (DEMO_FADE + 1)))
-        frames += [shots[name]] * tenths
-        previous = name
-    # One palette for every frame, from each scene, so colours hold still and two runs encode the same bytes.
-    sample = Image.new("RGB", (DEMO_SIZE[0], DEMO_SIZE[1] * 3))
-    for index, name in enumerate(("nameplates", "junk idle", "junk")):
-        sample.paste(shots[name], (0, DEMO_SIZE[1] * index))
-    palette = sample.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
-    indexed = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
-    buffer = io.BytesIO()
-    indexed[0].save(buffer, format="GIF", save_all=True, append_images=indexed[1:], duration=100, loop=0, optimize=True)
-    data = buffer.getvalue()
-    assert len(data) <= DEMO_LIMIT, f"demo.gif is {len(data)} bytes, over {DEMO_LIMIT}"
-    (OUT / "demo.gif").write_bytes(data)
-    return len(frames), len(data)
+    """The store lead: the painting softened and dimmed behind the plates, the target near and large."""
+    near = Ui(build=UI_ART_BUILD, scale=4)
+    art = ui.texture(DEADMINES).crop(LEAD_ART).convert("RGB").resize(LEAD_SIZE, Image.Resampling.LANCZOS)
+    image = ImageEnhance.Brightness(art.filter(ImageFilter.GaussianBlur(3))).enhance(0.55)
+    for plate, large, x, y in LEAD_PLATES:
+        drawn = nameplate(near if large else ui, *plate).image
+        image.paste(drawn, (x, y), drawn)
+    image.save(OUT / "nameplates.png")
 
 
 # UI/Tooltips.lua under Modern tooltips: the nine pieces cut from media/TooltipBorderModern.tga (PIECES, in sixteenths),
@@ -1236,8 +1169,6 @@ def main():
     rangestrip_classes(ui)
     nameplates(ui)
     tooltips(ui)
-    frames, size = demo(ui)
-    print(f"demo.gif: {frames} frames, {size} bytes")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ python3 tools/check_generated.py  # freshness and repeatability in a disposable 
 python3 tools/latest_build.py      # newest Forever build on wago.tools
 python3 tools/changelog.py 0.1.0   # one version's CHANGELOG entry
 python3 tools/changelog.py --check # every v* tag has a CHANGELOG entry and changes/*.md is well formed
-python3 tools/screenshots.py       # docs/screenshots/*.png and demo.gif (Pillow)
+python3 tools/screenshots.py       # docs/screenshots/*.png (Pillow)
 python3 tools/tooltip_border.py    # media/TooltipBorder{Modern,Retail}.tga (stdlib only)
 python3 -m tools.phrases --write     # Locales/phrases.txt, the template translators copy (stdlib only)
 ```
@@ -101,8 +101,7 @@ own UI art, fonts and item icons from wago.tools, laid out as Blizzard's UI code
 the addon's own modules draw them, using the `wowmock` library from the
 [forever-core/tools/wowmock](https://github.com/cjber/forever-core/tree/main/tools/wowmock)
 skill. It looks for the library in `$FOREVER_CORE`, else
-the sibling `forever-core/tools/wowmock` checkout, and needs Pillow. `demo.gif` strings the
-nameplate and junk scenes together, and the script fails if it passes 3 MB.
+the sibling `forever-core/tools/wowmock` checkout, and needs Pillow.
 Two runs give byte-identical images.
 
 `tooltip_border.py` draws `media/TooltipBorderModern.tga` and
