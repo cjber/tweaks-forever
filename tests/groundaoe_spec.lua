@@ -95,10 +95,6 @@ local env = setmetatable({
 			return known[id] == true
 		end,
 	},
-	Enum = {
-		SpellBookSpellBank = { Player = 0 },
-		SpellBookItemType = { Spell = 1 },
-	},
 	C_CVar = {
 		GetCVar = function(name)
 			return cvars[name]
@@ -226,19 +222,9 @@ assert(button.attributes.macrotext == nil)
 db.groundAoe = true
 changed.groundAoe()
 
--- The spellbook name check finds a learned higher rank whose base ID is no longer marked known.
-known[10], known[5740] = false, true
+-- A learned higher rank counts as the spell even when its first rank is no longer marked known.
+known[10], known[11677] = false, true
 char.groundAoeSpell = "5740"
-local skillLines = { [1] = { numSpellBookItems = 1, itemIndexOffset = 0 } }
-env.C_SpellBook.GetNumSpellBookSkillLines = function()
-	return 1
-end
-env.C_SpellBook.GetSpellBookSkillLineInfo = function()
-	return skillLines[1]
-end
-env.C_SpellBook.GetSpellBookItemInfo = function()
-	return { name = "Rain of Fire", itemType = 1 }
-end
 handlers.SPELLS_CHANGED[1]()
 assert(button.attributes.macrotext == "/stopmacro [channeling]\n/cast [@cursor] Rain of Fire")
 
@@ -280,10 +266,7 @@ handlers.PLAYER_LEAVING_WORLD[1]()
 assert(not model.IsAiming() and not camera.mouselook and cvars.CursorCenteredYPos == "0.6")
 
 -- No spell learned: nothing is cast, nothing aims, and the saved value is left alone.
-env.C_SpellBook.GetNumSpellBookSkillLines = function()
-	return 0
-end
-known[5740] = false
+known[11677] = nil
 handlers.SPELLS_CHANGED[1]()
 assert(button.attributes.macrotext == nil and char.groundAoeSpell == "5740")
 local before = camera.started

@@ -42,9 +42,6 @@ local function StubClient(sim, learned)
 	end
 	G.C_SpellBook.IsSpellKnown = Known
 	G.C_SpellBook.IsSpellKnownOrInSpellBook = Known
-	G.C_SpellBook.GetNumSpellBookSkillLines = function()
-		return 0
-	end
 end
 
 local function Press(sim, button, down)
