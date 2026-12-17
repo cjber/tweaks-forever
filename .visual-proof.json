@@ -1,10 +1,10 @@
 {
-  "input_digest": "874c1153fb7fc6630e498e73c668de4ca7823324eb895c41c74f5d1fb54840d3",
-  "runtime_sha256": "874c1153fb7fc6630e498e73c668de4ca7823324eb895c41c74f5d1fb54840d3",
-  "candidate": "8feeb8ccaa4080da73a1e73c8c3d8a92189d799e269b184fa0ada1796a775537",
+  "input_digest": "b47db4a20692a7cce7db6316db8d8fed1e261a9f329382462d3ea19ab043e1c0",
+  "runtime_sha256": "b47db4a20692a7cce7db6316db8d8fed1e261a9f329382462d3ea19ab043e1c0",
+  "candidate": "bb690bfc3f000ab49c697fbe63644089963de661651fdf06eda1991f9e108b37",
   "client_build": "1.60.1.71427 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "5ebbf5280cb02a44592792b175bd4e41cdd68d7b",
+  "source_commit": "63010c6b71beef2f4a243e6609c6664728ea39ea",
   "flows": [
     {
       "name": "at-the-dungeon",
@@ -60,8 +60,8 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/79dc8e0f572f058c6ae64a09d01d077d/raw/af099d47c1093aa6798d64062d6652f4205e15a3/1-at-the-dungeon.png",
-      "sha256": "37267d183979c045e1eb6102eb7346813b2d2132072c64f97503cbeecedf4240"
+      "url": "https://gist.githubusercontent.com/cjber/117c44230a6d0d018c64d7c20d99763a/raw/5b3267a05908a660ad120970e09849b1b75b9890/1-at-the-dungeon.png",
+      "sha256": "babb79d9f5fc19c6ca78c1cf336452a106764e57acb601f61a0c4dd7b8008409"
     }
   ]
 }
