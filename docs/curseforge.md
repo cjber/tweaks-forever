@@ -55,6 +55,7 @@ These images are generated previews of the Tweaks UI.
 Everything is under Options → AddOns → Tweaks Forever, or type `/tweaks`.
 
 For a bug report, paste `/tweaks report`. Type `/tweaks issue` to show a filled-in GitHub issue link, selected for copying, for a bug or feature request.
+
 Translated into German, French, Spanish, Brazilian Portuguese, Russian, Korean and Chinese (machine translated; corrections welcome through the [translation form](https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml)).
 
 <!-- forever-family:start -->
