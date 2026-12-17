@@ -99,6 +99,12 @@ Every feature has its own setting; [docs/features.md](docs/features.md) has the 
 <p align="center">Every class gets its own strip, from melee out to its longest reach.</p>
 
 <p align="center">
+<img src="https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/portraitonly.png" width="528" alt="The player frame with Portrait only on, beside the stock frame">
+</p>
+
+<p align="center">Portrait only on the left: portrait, name and level, with no bars. The stock frame is on the right.</p>
+
+<p align="center">
 <img src="https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/atthedungeon.png" width="768" alt="The Group Finder's Browse tab with the At the Dungeon list beside it, showing Deadmines listings whose leaders are in Westfall">
 </p>
 
