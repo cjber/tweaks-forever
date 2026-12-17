@@ -200,7 +200,7 @@ local options = spell.options()
 assert(#options == 1 and options[1][1] == "10" and options[1][2] == "Blizzard")
 known[10] = false
 options = spell.options()
-assert(#options == 1 and options[1][1] == "" and options[1][2] == "No ground-targeted spell learned yet")
+assert(#options == 1 and options[1][1] == "" and options[1][2] == "None learned yet")
 known[10] = true
 
 -- Nothing to carry over, so the feature stays off: the button exists with no macro, and a press does nothing.

@@ -41,6 +41,8 @@ local quests = {
 }
 local NPC_FIELD = { spawns = "spawns", questStarts = "starts", questEnds = "ends" }
 local indexBuilt, indexSync, indexAsync, indexRows
+-- The client's CPU clock, and what decoding one NPC's name adds to it.
+local clock, readMs = 0, 0.06
 local function Entity(rows, fieldOf)
 	return {
 		GetAll = function(id, keys)
@@ -68,7 +70,7 @@ local function Entity(rows, fieldOf)
 		BuildNameIndex = function()
 			indexBuilt, indexSync = true, true
 		end,
-		-- QuestieDB's yielding build: a batch of names, then a frame for the rest.
+		-- QuestieDB's yielding build: hands back to its caller after each batch of names.
 		BuildNameIndexAsync = function(iterationsPerCycle)
 			indexAsync = true
 			local ids = {}
@@ -78,6 +80,7 @@ local function Entity(rows, fieldOf)
 			table.sort(ids)
 			for i = 1, #ids do
 				indexRows = indexRows + 1
+				clock = clock + readMs
 				if i % iterationsPerCycle == 0 and i < #ids then
 					coroutine.yield()
 				end
@@ -125,6 +128,9 @@ local function Vector(x, y)
 	}
 end
 local env = setmetatable({
+	debugprofilestop = function()
+		return clock
+	end,
 	C_Texture = {
 		GetAtlasInfo = function()
 			return { width = 16, height = 18 }
@@ -341,7 +347,7 @@ player.x = nil
 assert(#Model.TooltipLines({ "Ada" }) == 0, "no map position, as in an instance")
 player.x = 0.5
 
--- Wired up: the name index is built a batch a frame after login, and the minimap tooltip gains the lines.
+-- Wired up: the name index is built a slice a frame after login, and the minimap tooltip gains the lines.
 ns.db = { giverTooltips = true }
 ns.Active = function(key)
 	return ns.db[key]
@@ -362,17 +368,6 @@ initializers[#initializers]() -- QuestGivers.lua's, after QuestieSource.lua's
 assert(not indexBuilt and not indexAsync and #timers == 0, "no index work without the yielding call")
 env.GetLibQuestieDB = Getter(library)
 assert(Model.Attach())
-indexBuilt, indexSync, indexAsync, indexRows = false, false, false, 0
-timers = {}
-initializers[#initializers]()
-assert(not indexBuilt and not indexSync, "login does not build the whole name index")
-assert(#timers == 1, "the name index is built a batch a frame")
-Frame()
-assert(indexAsync and indexRows == 250 and not indexBuilt, "the first frame reads one batch: " .. indexRows)
-while #timers > 0 do
-	Frame()
-end
-assert(indexBuilt and indexRows == 606, "every NPC is read once across frames: " .. indexRows)
 local added, shown = {}, false
 local tooltip = {
 	AddLine = function(_, text)
@@ -383,6 +378,25 @@ local tooltip = {
 	end,
 }
 env.GameTooltip = tooltip
+-- The build holds a frame for a millisecond whatever an NPC costs to read, so a slow machine takes more frames and
+-- never a longer one; one build is ever booked, and pointing at a giver meanwhile does not finish it on the spot.
+for _, cost in ipairs({ 0.06, 0.4 }) do
+	readMs = cost
+	indexBuilt, indexSync, indexAsync, indexRows = false, false, false, 0
+	timers = {}
+	initializers[#initializers]()
+	assert(not indexBuilt and not indexSync and indexRows == 0, "login reads no names")
+	repeat
+		assert(#timers == 1, "one build is booked a frame: " .. #timers)
+		postCalls[21](tooltip, { lines = { { leftText = "Ada" } } })
+		assert(#added == 0 and not shown, "no lines until the names are read")
+		local before = clock
+		Frame()
+		assert(clock - before < 1 + cost, "a frame's slice ends within one NPC of a millisecond: " .. clock - before)
+	until indexBuilt
+	assert(indexAsync and indexRows == 606, "every NPC is read once across frames: " .. indexRows)
+	assert(#timers == 0, "nothing is booked once the names are read")
+end
 postCalls[21](tooltip, { lines = { { leftText = "Ada" } } })
 assert(#added == 3 and shown)
 ns.db.giverTooltips = false

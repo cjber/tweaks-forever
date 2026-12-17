@@ -75,7 +75,7 @@ ns.Feature({
 	options = function()
 		local known = ns.GroundAoe.Known()
 		if #known == 0 then
-			return { { "", L["No ground-targeted spell learned yet"] } }
+			return { { "", L["None learned yet"] } }
 		end
 		local options = {}
 		for _, spell in ipairs(known) do

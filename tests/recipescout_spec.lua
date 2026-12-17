@@ -460,12 +460,13 @@ do
 	end
 	local entry = { point = { x = 0.3, y = 0.4, source = { id = 5, name = "Trainer", offers = { Trainer = offers } } } }
 	card.Show(18, { entry })
-	assert(lines[1] == "Trainer" and #lines == 1 + 5 + 2, "a name, five recipes, the page and the waypoint line")
-	assert(lines[7] == "Scroll for more (1/2)" and lines[8] == "Click to set a waypoint")
+	assert(lines[1] == "Trainer" and lines[2] == "Recipes you can learn", "the card says its lines are recipes")
+	assert(#lines == 2 + 5 + 2, "two headings, five recipes, the page and the waypoint line")
+	assert(lines[8] == "Scroll for more (1/2)" and lines[9] == "Click to set a waypoint")
 	scripts.OnMouseWheel(tooltip, -1)
-	assert(#lines == 1 + 2 + 2 and lines[4] == "Scroll for more (2/2)", "the wheel turns to the second page")
+	assert(#lines == 2 + 2 + 2 and lines[5] == "Scroll for more (2/2)", "the wheel turns to the second page")
 	card.Show(18, { entry })
-	assert(lines[4] == "Scroll for more (2/2)", "the same page stays across a redraw")
+	assert(lines[5] == "Scroll for more (2/2)", "the same page stays across a redraw")
 	scripts.OnMouseUp(tooltip, "LeftButton")
 	assert(waypoint.map == 18 and waypoint.x == 0.3 and waypoint.y == 0.4 and tracked, "a click sets the waypoint")
 	card.Show(nil, {})
