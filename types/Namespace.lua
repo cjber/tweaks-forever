@@ -222,6 +222,7 @@
 ---@field chatClassColorSaved? string the chatClassColorOverride CVar before this addon forced it on
 ---@field chatWhisperModeSaved? string the whisperMode CVar before this addon forced popout
 ---@field lastVersion? string the addon version last logged in with
+---@field atTheDungeonMigrated? boolean At the Dungeon Forever's saved settings have been carried over
 ---@field windowLayouts? table<string, table<string, TFPosition>>
 ---@field [string] boolean|number|string|TFMarks|table<string, string>|table<string, table<string, TFPosition>>|table<string, TFChatPlayer>|ForeverCaughtError[]|ForeverDebugLogStore
 
@@ -273,6 +274,43 @@ TweaksForeverCharDB = nil
 ---@class TFNeed
 ---@field title string
 ---@field check fun(): any
+
+-- One Group Finder listing whose leader is at the dungeon (Features/AtTheDungeon.lua).
+---@class TFAtTheDungeonListing
+---@field id integer
+---@field name? string the leader's name, shown in the list
+---@field leader? string the leader's full name, for inviting and whispering
+---@field level? integer
+---@field classFile? string
+---@field area string the leader's area: the dungeon or its zone
+---@field dungeon string the dungeon the listing is for
+---@field numMembers integer
+---@field maxPlayers integer
+---@field hasSelf boolean
+---@field members TFAtTheDungeonMember[]
+
+---@class TFAtTheDungeonMember
+---@field name? string
+---@field area? string
+---@field classFile? string
+---@field level? integer
+
+---@class TFAtTheDungeonScan
+---@field total integer how many live results the Group Finder search returned
+---@field searched boolean whether the search returned any result, live or expired
+---@field entries TFAtTheDungeonListing[] the listings at the dungeon
+
+---@class TFAtTheDungeonRow : Button
+---@field classIcon FontString
+---@field name FontString
+---@field info FontString
+---@field selected Texture
+---@field entry? TFAtTheDungeonListing
+
+---@class TFAtTheDungeonFrame : Frame
+---@field SetTitle fun(self: TFAtTheDungeonFrame, title: string)
+---@field SetPortraitToAsset fun(self: TFAtTheDungeonFrame, asset: string)
+---@field CloseButton Button
 
 -- A saved chat line: the rendered text, its colour and when it arrived (Chat/History.lua).
 ---@class TFChatHistoryLine
@@ -368,6 +406,9 @@ TweaksForeverCharDB = nil
 ---@field DungeonEntrances table<integer, TFEntrance[]>
 ---@field InstanceEntrances table<integer, TFDungeonEntrance> by instance Map.ID, before entry clustering
 ---@field RaidInstances table<integer, boolean>
+---@field DungeonZones table<integer, integer[]> the zone maps each instance sits in, by instance Map ID
+---@field AtTheDungeon TFAtTheDungeon
+---@field AtTheDungeonPanel TFAtTheDungeonPanel
 ---@field MapDraw TFMapCanvasModule our own views on the maps (Map/MapDraw.lua)
 ---@field DungeonMaps TFDungeonMaps
 ---@field DungeonMapArt table<integer, TFInteriorMap[]>

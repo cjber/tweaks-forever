@@ -17,6 +17,11 @@ globals = {
 }
 read_globals = {
 	"C_CVar",
+	-- At the Dungeon: the Group Finder, and the separate addon's saved settings, read once to carry them over.
+	"AtTheDungeonForeverDB",
+	"C_LFGList",
+	"LFGBrowseFrame",
+	"LFGParentFrame",
 	"C_InputInterfaceStyle",
 	"Lerp",
 	"Mixin",

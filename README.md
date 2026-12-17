@@ -55,6 +55,7 @@ Every feature has its own setting; [docs/features.md](docs/features.md) has the 
 - **Train all.** A button beside the class trainer's Train button buys every spell you can afford. Off until you turn it on.
 - **Pet trainer hint.** At a pet trainer, names the abilities you know that your pet hasn't learned, with a button that opens Beast Training. It says when the trainer's filter hides the ranks you already know.
 - **Known ranks in Beast Training.** Ranks your pet already knows, or has replaced with a higher rank, are dimmed and marked as known instead of looking learnable.
+- **At the Dungeon list.** Beside the Group Finder's Browse tab, the listings whose leader is already at the dungeon or in its zone, with Invite and Whisper buttons. Turn off **Include the dungeon's zone** to keep only players inside. It replaces At the Dungeon Forever, whose settings carry over.
 - **Fishing.** Double right-click to cast, apply the best lure you have, and a warning when you have none.
 - **Chat.** Optional chat fixes, all off until you turn them on: short channel names, class colours with levels when the game knows them, item icons in links, repeated lines folded into a grey count, a marker when someone mentions you, clickable web links that open a copy box, whisper tabs with an unread count and a line saying when you last grouped with the player, a card on hover with what the game knows about them, a bag item picker when you type [ and a few letters (Enter puts the link in and sends the line; a click puts it in so you can keep typing), and the last 200 lines after a reload. Nothing is sent to other players beyond the line you send. The Chat page also opens the game's own Chat Timestamps setting.
 - **Quest item sparkles.** The game's own sparkles on lootable quest objects, as in [Forever Loot Sparkles](https://github.com/svengabr/ForeverLootSparkles). Off by default. Outlines are off while it's on and come back after; removing sparkles needs a game restart.
@@ -96,6 +97,12 @@ Every feature has its own setting; [docs/features.md](docs/features.md) has the 
 
 <p align="center">Every class gets its own strip, from melee out to its longest reach.</p>
 
+<p align="center">
+<img src="https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/atthedungeon.png" width="768" alt="The Group Finder's Browse tab with the At the Dungeon list beside it, showing Deadmines listings whose leaders are in Westfall">
+</p>
+
+<p align="center">The At the Dungeon list beside a Deadmines search: 30 of 47 listings have their leader at the dungeon or in Westfall.</p>
+
 ## Install
 
 Download the zip from [Releases](https://github.com/cjber/tweaks-forever/releases) and extract it into the WoW: Forever client's `Interface/AddOns/` folder (`_forever_` on the live client, `_classic_beta_` on the beta), so you end up with `AddOns/TweaksForever/TweaksForever.toc`. Questie features are greyed out until Questie (or QuestieDB) is installed.
@@ -105,6 +112,7 @@ Download the zip from [Releases](https://github.com/cjber/tweaks-forever/release
 - `/tweaks` or `/tweaksforever` opens the settings, also under **Options → AddOns → Tweaks Forever** or from the addon compartment on the minimap.
 - `/tweaks report` shows a report to copy into a bug report: versions, what you changed, what stands down for another addon, and any errors Tweaks caught.
 - `/tweaks issue` shows a filled-in GitHub issue link, selected for copying, to report a bug or request a feature.
+- `/tweaks dungeon` shows who is at the dungeon from your last Group Finder search.
 - `/rl` reloads the interface.
 
 Repairs, selling junk and faster auto loot start on; everything else that acts for you starts off.
@@ -162,11 +170,11 @@ The addon is free and stays GPL-3.0. If it saves you time, you can [sponsor me o
 
 ## Credits
 
-Game data comes from [wago.tools](https://wago.tools), [CMaNGOS classic-db](https://github.com/cmangos/classic-db) (GPL-3.0) and [Warcraft Wiki](https://warcraft.wiki.gg/wiki/Zones_by_level_(original)). Quest sparkles use the same settings as [Forever Loot Sparkles](https://github.com/svengabr/ForeverLootSparkles) by Ashtar Senior. Some features were inspired by [Polestar](https://github.com/fitzforge/polestar) by Fitz, such as rare alerts, and the rare waypoint by [RareScanner](https://www.curseforge.com/wow/addons/rarescanner); no code was copied. Fitz is welcome to use our code.
+Game data comes from [wago.tools](https://wago.tools), [CMaNGOS classic-db](https://github.com/cmangos/classic-db) (GPL-3.0) and [Warcraft Wiki](https://warcraft.wiki.gg/wiki/Zones_by_level_(original)). Quest sparkles use the same settings as [Forever Loot Sparkles](https://github.com/svengabr/ForeverLootSparkles) by Ashtar Senior. Some features were inspired by [Polestar](https://github.com/fitzforge/polestar) by Fitz, such as rare alerts, the rare waypoint by [RareScanner](https://www.curseforge.com/wow/addons/rarescanner) and the At the Dungeon list by [AKForeverLFGRadar](https://www.curseforge.com/wow/addons/akforeverlfgradar) by Purrdee; no code was copied. Fitz is welcome to use our code.
 
 <!-- forever-credits:start -->
 
-Thanks to Mouchoir, Sojiro84, SirGooie, NightIsolation, Tinter, jixxor, KiraAkashiya, Danescalis, TechnoHunter, t0mj4nk1ns and everyone who reported a bug or asked for a feature.
+Thanks to Mouchoir, Sojiro84, SirGooie, NightIsolation, Tinter, jixxor, KiraAkashiya, Danescalis, TechnoHunter, t0mj4nk1ns, Taedas and everyone who reported a bug or asked for a feature.
 
 <!-- forever-credits:end -->
 

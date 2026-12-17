@@ -62,8 +62,9 @@ class GenerateTest(unittest.TestCase):
         pin = pins[1428][0]
         self.assertEqual((pin.x, pin.y, pin.area), (0.5, 0.6, 25))
         self.assertEqual(unplaced, [])
-        lua = render(entrances, pins, raids, names, ui_maps, {25: "Blackrock Mountain"})
+        lua = render(entrances, pins, raids, names, ui_maps, {25: "Blackrock Mountain"}, {229: [1428, 1427]})
         self.assertIn("ns.InstanceEntrances = {", lua)
+        self.assertIn("ns.DungeonZones = {\n\t[229] = { 1428, 1427 },", lua)
         self.assertIn("[229] = { map = 1428, x = 0.7, y = 0.8 }", lua)
         self.assertIn("[230] = { map = 1428, x = 0.3, y = 0.4 }", lua)
         self.assertIn("x = 0.5, y = 0.6, instances = { 229, 230 }, area = 25", lua)

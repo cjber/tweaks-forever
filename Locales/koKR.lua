@@ -1,4 +1,4 @@
--- Machine translated (2026-10-16, issue-report lines 2026-11-02); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
+-- Machine translated (2026-10-16, issue-report lines 2026-11-02, At the Dungeon lines 2026-12-17); corrections welcome: https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml
 ---@type string, TFNamespace
 local _, ns = ...
 if GetLocale() ~= "koKR" then
@@ -309,6 +309,22 @@ L["updated to %s. %s"] = "%s 버전으로 업데이트되었습니다. %s"
 L["Inside a dungeon or raid, the world map shows its painted map, with a floor picker and a Back to map button."] = "Inside a dungeon or raid, the world map shows its painted map, with a floor picker and a Back to map button." -- mt
 L["/tw issue - report a bug or request a feature with a ready-made GitHub issue link"] = "/tw issue - 미리 채워진 GitHub 이슈 링크로 버그를 신고하거나 기능을 요청합니다"
 L["/tw report - show a report to copy into a bug report"] = "/tw report - 버그 신고에 붙여 넣을 보고서를 표시합니다"
+L["%d of %d listings at the dungeon"] = "던전에 있는 모집 %d/%d"
+L["(%d players)"] = "(%d명)"
+L["At the Dungeon"] = "던전에서"
+L["At the Dungeon list"] = "던전 목록"
+L["Beside the Group Finder's Browse tab, list only the listings whose players are at the dungeon or in its zone."] = "그룹 찾기의 둘러보기 탭 옆에, 플레이어가 던전 또는 그 지역에 있는 모집만 표시합니다."
+L["Include players in the dungeon's outdoor zone too. Players with no shown location are left out."] = "인스턴스 안뿐 아니라 던전의 야외 지역에 있는 플레이어도 포함합니다. 게임이 위치를 표시하지 않는 플레이어는 제외합니다."
+L["Everyone in this search is elsewhere, or the game does not show where they are."] = "이 검색의 모두가 다른 곳에 있거나 게임이 위치를 표시하지 않습니다."
+L["Include the dungeon's zone"] = "던전 지역 포함"
+L["Invite"] = "초대"
+L["Location unknown"] = "위치 불명"
+L["Members"] = "구성원"
+L["No Group Finder results yet."] = "아직 그룹 찾기 결과가 없습니다."
+L["No one in this search is at the dungeon."] = "이 검색에서 던전에 있는 사람이 없습니다."
+L["Search the Group Finder on the Browse tab to see who is at the dungeon."] = "둘러보기 탭에서 그룹 찾기를 검색하여 던전에 있는 사람을 확인하세요."
+L["Whisper"] = "귓속말"
+L["/tw dungeon - show who is at the dungeon from your last Group Finder search"] = "/tw dungeon - 마지막 그룹 찾기 검색에서 던전에 있는 사람을 표시합니다"
 
 L["Graveyard"] = "묘지" -- mt
 L["Library"] = "도서관" -- mt
@@ -367,3 +383,4 @@ L["Summons and deaths"] = "소환과 죽음"
 L["Tooltips and nameplates"] = "툴팁과 이름표"
 L["Whispers"] = "귓속말"
 L["World map"] = "세계 지도"
+L["Group Finder"] = "그룹 찾기"

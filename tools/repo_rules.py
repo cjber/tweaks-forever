@@ -63,6 +63,7 @@ CHAT_REPLIES = {
     "UI/Settings.lua": (
         "the slash command's help",
         (
+            'L["/tw dungeon - show who is at the dungeon from your last Group Finder search"]',
             'L["/tw report - show a report to copy into a bug report"]',
             'L["/tw issue - report a bug or request a feature with a ready-made GitHub issue link"]',
         ),
@@ -216,7 +217,7 @@ def feature_headings(files: dict[str, str]) -> list[str]:
         return ["UI/Settings.lua: feature-heading-unlisted: LAYOUT not found"]
     listed = {
         (page, section)
-        for page, sections in re.findall(r'\{ "([^"]+)", \{([^}]*)\} \}', layout.group(1))
+        for page, sections in re.findall(r'\{\s*"([^"]+)",\s*\{([^}]*)\},?\s*\}', layout.group(1))
         for section in re.findall(r'"([^"]+)"', sections)
     }
     used, hits = set(), []

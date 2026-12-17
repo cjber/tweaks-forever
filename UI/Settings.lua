@@ -213,7 +213,10 @@ local LAYOUT = {
 	{ "Automation", { "Dialogue and loot", "Groups and duels", "Summons and deaths", "Fishing" } },
 	{ "Bags and vendors", { "Vendors", "Bags", "Gear groups" } },
 	{ "Quests and maps", { "Quests", "Quest markers", "World map" } },
-	{ "Interface", { "Tooltips and nameplates", "Bars and alerts", "Spells and training", "Small things" } },
+	{
+		"Interface",
+		{ "Tooltips and nameplates", "Bars and alerts", "Spells and training", "Group Finder", "Small things" },
+	},
 	{ "Chat", { "Names and links", "Messages", "Whispers" } },
 }
 
@@ -267,12 +270,18 @@ ns.Init(function()
 	end
 	SLASH_TWEAKSFOREVER1 = "/tweaks"
 	SLASH_TWEAKSFOREVER2 = "/tweaksforever"
-	-- `/tweaks report` shows the report to copy into a bug report; anything else opens the settings.
+	-- `/tweaks report` shows the report to copy into a bug report, `/tweaks dungeon` the At the Dungeon list (the
+	-- settings while it is off); anything else opens the settings.
 	local function Slash(message)
 		local command = strtrim(message or ""):lower()
 		if ns.core.Report.Command(command) then
 			return
+		elseif command == "dungeon" then
+			if not ns.AtTheDungeonPanel.Show() then
+				Open()
+			end
 		elseif command == "help" then
+			ns.Print(L["/tw dungeon - show who is at the dungeon from your last Group Finder search"])
 			ns.Print(L["/tw report - show a report to copy into a bug report"])
 			ns.Print(L["/tw issue - report a bug or request a feature with a ready-made GitHub issue link"])
 		else
