@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Tweaks Forever
-## Notes: Options to accept and turn in quests (standing down for Polestar), name rares near you, and repair and sell junk at merchants.
+## Notes: Adds optional settings for quest automation, rare alerts, repairs and junk selling, chat, maps, nameplates, unit frame overlap, ground spell aiming, nearby recipes and more.
 ## Author: cjber
 ## Version: @project-version@
 ## Category: Quality of Life
