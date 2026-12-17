@@ -41,7 +41,10 @@ local function Widget(kind, name, parent, template)
 	function widget.SetSize() end
 	function widget.SetFrameStrata() end
 	function widget.SetClampedToScreen() end
-	function widget.SetPoint() end
+	function widget:SetPoint(point)
+		self.points = (self.points or 0) + 1
+		self.anchor = self.anchor or point
+	end
 	function widget.SetHeight() end
 	function widget.SetAutoFocus() end
 	function widget:HighlightText()
@@ -707,6 +710,7 @@ end
 assert(editBox and editBox.text == "https://example.com", "the copy box shows the address")
 assert(editBox.highlighted and editBox.focused, "the address is selected and focused")
 assert(box and box.shown and env.escaped == box, "the box is shown and Escape closes it")
+assert(box.points and box.points > 0, "the copy box is anchored, so it draws")
 -- The template's own close button hides the box directly, never through HideUIPanel.
 assert(box.CloseButton, "the copy box owns the template's close button")
 box.CloseButton.scripts.OnClick(box.CloseButton)
