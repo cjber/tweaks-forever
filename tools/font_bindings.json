@@ -630,7 +630,7 @@
     },
     {
       "source": "UI/Settings.lua",
-      "sha256": "a734d351aedb811f9fc4e670bb6f70c14c5925bc757528a6aa585bc16bbb958f",
+      "sha256": "a8401819f9da5f493f420bf2221516eb3bf9fc640f799f8279703d9e5b15e267",
       "review": "Read AddSetting, Tooltip, Nest, registration and slash callers. Localized feature/category/button/option labels are handed to Blizzard secure settings initializers rather than an explicitly owned FontString. No font contract is inferred from those helper arguments. Tooltip descriptions, dropdown menus, addon compartment callbacks and chat output are excluded.",
       "bindings": []
     },

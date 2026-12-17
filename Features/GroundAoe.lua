@@ -16,8 +16,6 @@ local KEY, SPELL = "groundAoe", "groundAoeSpell"
 local BUTTON = "TweaksForeverGroundAoeButton"
 local OLD_BINDING = "CLICK GroundAoeForeverCastButton:LeftButton"
 local NEW_BINDING = "CLICK " .. BUTTON .. ":LeftButton"
--- While the old addon is still installed it casts from its own key, so this one stands down.
-local OLD_ADDON = { addon = "GroundAoeForever", title = "Ground AoE Forever" }
 local VIEW = 5
 
 -- Ground-targeted spells a player can learn in WoW: Forever, from the client's Spell and SpellName tables at build
@@ -58,7 +56,6 @@ ns.Feature({
 		.. "preset 5 while you aim, replacing anything saved there, and the cursor moves to the screen centre. "
 		.. "Goodie items are not covered.",
 	default = false,
-	conflicts = { OLD_ADDON },
 	buttonName = "Set key",
 	button = function()
 		ForeverCore.OpenSettingsPanel(Settings.KEYBINDINGS_CATEGORY_ID, ADDONS)
@@ -75,7 +72,6 @@ ns.Feature({
 	default = "",
 	parent = KEY,
 	perCharacter = true,
-	conflicts = { OLD_ADDON },
 	options = function()
 		local known = ns.GroundAoe.Known()
 		if #known == 0 then

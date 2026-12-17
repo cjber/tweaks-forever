@@ -133,7 +133,7 @@ local function AddSetting(category, feature)
 	-- ns.db keeps the option's string; only the row and its setting speak in indexes, so every reader and
 	-- OnSettingChanged callback sees what it did before.
 	local function IndexOf(value)
-		for index, option in ipairs(options or {}) do
+		for index, option in ipairs(options and Options(feature) or {}) do
 			if option[1] == value then
 				return index
 			end
@@ -141,8 +141,10 @@ local function AddSetting(category, feature)
 	end
 	local function Option(value)
 		assert(options, "a choice feature needs options")
-		local index = math.max(1, math.min(#options, math.floor((value or 1) + 0.5)))
-		return options[index]
+		-- Read again: a function's list can grow after the page is built (a spell learned since login).
+		local current = Options(feature)
+		local index = math.max(1, math.min(#current, math.floor((value or 1) + 0.5)))
+		return current[index]
 	end
 	local defaultIndex = IndexOf(feature.default) or 1
 	local setting

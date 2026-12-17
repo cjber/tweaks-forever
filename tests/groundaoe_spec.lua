@@ -18,7 +18,7 @@ ns = {
 		inits[#inits + 1] = fn
 	end,
 	Active = function(key)
-		return not not db[key] and not ns.conflict
+		return not not db[key]
 	end,
 	OnSettingChanged = function(key, fn)
 		changed[key] = fn
@@ -179,9 +179,10 @@ local model = ns.GroundAoe
 local macro = features.groundAoe
 local spell = features.groundAoeSpell
 
--- Registered off by default, standing down for the old addon, with the key button and a per-character spell list.
+-- Registered off by default, with no conflict (the migration moves the old addon's key here), the key button and a
+-- per-character spell list.
 assert(macro.default == false and macro.category == "Interface" and macro.section == "Spells and training")
-assert(macro.conflicts[1].addon == "GroundAoeForever" and spell.conflicts[1].addon == "GroundAoeForever")
+assert(macro.conflicts == nil and spell.conflicts == nil)
 assert(macro.buttonName == "Set key")
 assert(macro.tooltip:find("Tweaks Forever", 1, true), "the tooltip says where the key is")
 macro.button()
@@ -223,12 +224,6 @@ db.groundAoe = false
 changed.groundAoe()
 assert(button.attributes.macrotext == nil)
 db.groundAoe = true
-changed.groundAoe()
--- The old addon being loaded stands the feature down.
-ns.conflict = true
-changed.groundAoe()
-assert(button.attributes.macrotext == nil, "stands down for the old addon")
-ns.conflict = nil
 changed.groundAoe()
 
 -- The spellbook name check finds a learned higher rank whose base ID is no longer marked known.
