@@ -10,6 +10,13 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [2.9.39] - 2026-12-17
+
+### Added
+
+- **At the Dungeon list in the Group Finder.** Beside the Browse tab, a list of the listings whose leader is already at the dungeon or in its zone, so you can join a group that is ready to start. Invite a solo player or whisper a leader from the list, turn off **Include the dungeon's zone** to keep only players inside, or type `/tweaks dungeon`. Thanks to Taedas for the idea.
+- **At the Dungeon Forever is now part of Tweaks.** Its settings carry over the first time you log in with Tweaks. Remove the old addon once you have updated; while it is installed, Tweaks' list stays greyed out.
+
 ## [2.9.38] - 2026-12-17
 
 ### Fixed
