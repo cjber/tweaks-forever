@@ -1,50 +1,34 @@
 {
-  "input_digest": "3f10488ab32d52de684a69c1b7f83f4cf232e82d23932438aa549aa28e0df657",
-  "runtime_sha256": "3f10488ab32d52de684a69c1b7f83f4cf232e82d23932438aa549aa28e0df657",
-  "candidate": "fddedb693f1d6ed131a7c7a6beb16885de7fca56acba95d8a4a42c47d28ae558",
+  "input_digest": "af1cb0fe05490b6f40dd3830a48ce2e52e0f6d06de4428d11f81ba52977e604b",
+  "runtime_sha256": "af1cb0fe05490b6f40dd3830a48ce2e52e0f6d06de4428d11f81ba52977e604b",
+  "candidate": "6e0532567924b014aa2bb35b8a203a71fec881448ce27ccd99081773c3fa5f1b",
   "client_build": "1.60.1.71542 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "8b56723e8a525ae6668d5d90de09fb754b585a2e",
+  "source_commit": "6affd61334932e7dd060964f2e28638025227155",
   "flows": [
     {
-      "name": "unit-layout",
+      "name": "portrait",
       "steps": [
-        "sha256:f7f52f3bf79ef3985277dbc1a9095d0105c212eccd73f2863ae68a3d12786963 fx-unit-layout.lua"
-      ],
-      "inputs": [
-        {
-          "type": "/target player"
-        }
+        "sha256:12b65bbc9e651bdb300b3ae9cd2d6faa122efb2e8a79f6438d61e49d58e432d7 portrait-only.lua"
       ],
       "result": "pass"
     },
     {
-      "name": "ground-aoe",
+      "name": "portrait-off",
       "steps": [
-        "sha256:9773c2ee1512b0da33aca87b0aca6c77eb47c0f5b0c5c0a42db54ab9b192d15c fx-ground-aoe.lua"
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "recipe-scout",
-      "steps": [
-        "sha256:241e77902ffdde425ab0006dcb9a25667500a6ce0f971d642f4382646f7a348b fx-recipe-scout.lua"
+        "sha256:4c769da54fb3a3361e5fe3c5072b8c143c963410277141ad579277ce0ec86857 portrait-only-off.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/8e37ec44ab05b100bf2b7f2f5346753c/raw/b24605694463400ecb3d1a46dec42cf8c95eb917/1-unit-layout.png",
-      "sha256": "b8842d72feb7542f40c0d24721c4fcd9b1d8b7f0fa1fe500c36e48b63acc3032"
+      "url": "https://gist.githubusercontent.com/cjber/22b2b6fe68795b8d60885fc0e04f1b52/raw/aadaf0d754dc6a9e6ef0c402527173a2279b14b2/1-portrait.png",
+      "sha256": "53d85293a15ed7e5ddd3207f314de0d0bad59ab423687b2a60150b7c7fdfe2e8"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/8e37ec44ab05b100bf2b7f2f5346753c/raw/b24605694463400ecb3d1a46dec42cf8c95eb917/2-ground-aoe.png",
-      "sha256": "a391a4806fb842b26a898c7b0eb4f3b244524e965c0c079547aa89c0b0361d1c"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/8e37ec44ab05b100bf2b7f2f5346753c/raw/b24605694463400ecb3d1a46dec42cf8c95eb917/3-recipe-scout.png",
-      "sha256": "1235036a33d78e0b684d5651009a6a92fe4960f3c980b9fd4a81d5399a48487a"
+      "url": "https://gist.githubusercontent.com/cjber/22b2b6fe68795b8d60885fc0e04f1b52/raw/aadaf0d754dc6a9e6ef0c402527173a2279b14b2/2-portrait-off.png",
+      "sha256": "9c5f25620ac716f39566eebfb082df4d9a679d46d12048ec3e3708d37b688386"
     }
   ]
 }
