@@ -6,7 +6,8 @@ if ns.broken then
 end
 
 -- The card Recipe Scout shows: a tooltip below the top edge naming the nearest source and the recipes it offers, five
--- lines to a page. The mouse wheel turns the pages and a click sets a map waypoint at the source.
+-- lines to a page. The mouse wheel turns the pages and a click sets a map waypoint at the source. It stays hidden while
+-- the settings panel is open, since it would sit on top of the options being read.
 
 local L = ns.L
 local PAGE = 5
@@ -20,6 +21,10 @@ local card
 local pages, page, active, activeMap
 
 local function Draw()
+	if SettingsPanel:IsShown() then
+		card:Hide()
+		return
+	end
 	local data = pages[page]
 	active = data.point
 	card:SetOwner(UIParent, "ANCHOR_NONE")
@@ -54,6 +59,14 @@ local function Create()
 			C_SuperTrack.SetSuperTrackedUserWaypoint(true)
 		end
 	end)
+	SettingsPanel:HookScript("OnShow", function()
+		card:Hide()
+	end)
+	SettingsPanel:HookScript("OnHide", function()
+		if pages and pages[page] then
+			Draw()
+		end
+	end)
 end
 
 -- Show the nearby sources, nearest first, or hide the card when there are none. A page stays put when the same
@@ -65,7 +78,7 @@ function Card.Show(map, found)
 		if card then
 			card:Hide()
 		end
-		active = nil
+		active, pages = nil, nil
 		return
 	end
 	if not card then
@@ -104,7 +117,7 @@ function Card.Show(map, found)
 	if #pages > 0 then
 		Draw()
 	else
-		active = nil
+		active, pages = nil, nil
 		card:Hide()
 	end
 end

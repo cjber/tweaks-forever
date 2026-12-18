@@ -529,6 +529,13 @@ do
 	function tooltip:SetScript(name, fn)
 		scripts[name] = fn
 	end
+	local panel = { open = false, hooks = {} }
+	function panel:IsShown()
+		return self.open
+	end
+	function panel:HookScript(name, fn)
+		self.hooks[name] = fn
+	end
 	local cns = {
 		L = setmetatable({}, {
 			__index = function(_, phrase)
@@ -538,6 +545,7 @@ do
 		RecipeScout = { KindLabel = tostring },
 	}
 	local cenv = setmetatable({
+		SettingsPanel = panel,
 		UIParent = {},
 		UiMapPoint = {
 			CreateFromCoordinates = function(map, x, y)
@@ -584,7 +592,17 @@ do
 	assert(lines[5] == "Scroll for more (2/2)", "the same page stays across a redraw")
 	scripts.OnMouseUp(tooltip, "LeftButton")
 	assert(waypoint.map == 18 and waypoint.x == 0.3 and waypoint.y == 0.4 and tracked, "a click sets the waypoint")
+	panel.open = true
+	panel.hooks.OnShow()
+	assert(not shown, "opening the settings panel hides the card")
+	card.Show(18, { entry })
+	assert(not shown, "a redraw while the panel is open keeps the card hidden")
+	panel.open = false
+	panel.hooks.OnHide()
+	assert(shown and lines[1] == "Trainer", "closing the panel brings the card back")
 	card.Show(nil, {})
 	assert(not shown, "no sources hides the card")
+	panel.hooks.OnHide()
+	assert(not shown, "closing the panel with no source in range shows nothing")
 end
 print("recipescout: ok")
