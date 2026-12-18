@@ -22,10 +22,10 @@ When another addon already does one of these jobs, that feature is greyed out an
 - Moving windows in Edit Mode is switched off while the gamepad UI is on.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/demo.gif" width="760" alt="Nameplates and a junk coin">
+<img src="https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/nameplates.png" width="760" alt="A preview of three Defias nameplates in the Deadmines, the targeted Defias Wizard casting Fireball">
 </p>
 
-<p align="center">The junk coin marks what sells with your greys at a merchant. Also nameplates.</p>
+<p align="center">A preview of the nameplates in the Deadmines: your target outlined in white, with its cast bar and your debuffs, the other plates darker behind it.</p>
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/dungeonmap.png" width="768" alt="The world map inside Blackfathom Deeps, showing the client's painted dungeon floor">
@@ -70,12 +70,6 @@ Every feature has its own setting; [docs/features.md](docs/features.md) has the 
 </p>
 
 <p align="center">Chat options on: short headers, class colours and levels, an item icon, a folded repeat, a mention, a web link and the lines that survived a reload.</p>
-
-<p align="center">
-<img src="https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/nameplates.png" width="644" alt="Three enemy nameplates, the target outlined with a Fireball cast">
-</p>
-
-<p align="center">Nameplates in retail's own frame, with your target outlined and a quest icon on what you still need.</p>
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/tooltips.png" width="394" alt="An enemy's and a shaman's tooltip with health bars">

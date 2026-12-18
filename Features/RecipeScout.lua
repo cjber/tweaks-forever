@@ -259,23 +259,9 @@ local function Known(spell)
 	return Learned()[spell] or C_SpellBook.IsSpellKnown(spell)
 end
 
--- Some crafts are learned in the profession list without being exposed as spellbook spells.
-local function ObserveBook()
-	if C_TradeSkillUI.IsTradeSkillLinked() or C_TradeSkillUI.IsTradeSkillGuild() then
-		return
-	end
-	-- Some profession windows expose only their visible recipes. Update just those entries.
-	local list = C_TradeSkillUI.GetAllRecipeIDs or C_TradeSkillUI.GetFilteredRecipeIDs
-	for _, spell in ipairs(list and list() or {}) do
-		local info = ns.RecipeScoutRecipes[spell] and C_TradeSkillUI.GetRecipeInfo(spell)
-		if info then
-			Learned()[spell] = info.learned or nil
-		end
-	end
-end
-
 local ticker
 local maps, generation, pending, dirty, sawProfessions = nil, 0, false, false, false
+local reading -- the read of the profession window in progress, a fresh table for each one
 local lastMap, lastX, lastY
 
 local function Update()
@@ -306,10 +292,10 @@ local function Update()
 	card.Show(map, Scout.Nearby(maps[map], x, y, width, height))
 end
 
--- Drop the index and any build in flight, and hide the card.
+-- Drop the index, any build and any read of the profession window in flight, and hide the card.
 local function Clear()
 	generation = generation + 1
-	maps, pending, dirty = nil, false, false
+	maps, pending, dirty, reading = nil, false, false, nil
 	Update()
 end
 
@@ -353,6 +339,58 @@ local function Rebuild()
 			end
 		end)
 	end)
+end
+
+-- Some crafts are learned in the profession list without being exposed as spellbook spells. Read the open window's
+-- recipes in 1 ms slices and save them only once the whole list has been read, so a read that is replaced or
+-- stopped leaves the saved recipes as they were.
+local function ReadBook()
+	local token, seen, index = {}, {}, 0
+	local ids
+	reading = token
+	local function step()
+		if token ~= reading then
+			return
+		end
+		-- While the window moves to another profession its list is not settled; the list update that follows reads it.
+		if
+			C_TradeSkillUI.IsTradeSkillLinked()
+			or C_TradeSkillUI.IsTradeSkillGuild()
+			or C_TradeSkillUI.IsDataSourceChanging()
+		then
+			reading = nil
+			return
+		end
+		local start = debugprofilestop()
+		-- Some profession windows expose only their visible recipes. Update just those entries.
+		ids = ids or (C_TradeSkillUI.GetAllRecipeIDs or C_TradeSkillUI.GetFilteredRecipeIDs)() or {}
+		while index < #ids do
+			index = index + 1
+			local spell = ids[index]
+			local info = ns.RecipeScoutRecipes[spell] and C_TradeSkillUI.GetRecipeInfo(spell)
+			if info then
+				seen[spell] = info.learned or false
+			end
+			if debugprofilestop() - start >= 1 then
+				break
+			end
+		end
+		if index < #ids then
+			C_Timer.After(0, step)
+			return
+		end
+		reading = nil
+		local known, changed = Learned(), false
+		for spell, learned in pairs(seen) do
+			if (known[spell] or false) ~= learned then
+				known[spell], changed = learned or nil, true
+			end
+		end
+		if changed then
+			Rebuild()
+		end
+	end
+	C_Timer.After(0, step)
 end
 
 -- The ticker exists only while the feature is on.
@@ -411,16 +449,22 @@ ns.On("NEW_RECIPE_LEARNED", function(spell)
 		if ns.RecipeScoutRecipes[spell] then
 			Learned()[spell] = true
 		end
-		Rebuild()
-	end
-end)
-ns.On("TRADE_SKILL_LIST_UPDATE", function()
-	if ns.Active(KEY) then
-		if not InCombatLockdown() then
-			ObserveBook()
+		-- A read in progress may have passed this recipe before it was learned.
+		if reading then
+			ReadBook()
 		end
 		Rebuild()
 	end
+end)
+for _, event in ipairs({ "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_DATA_SOURCE_CHANGED" }) do
+	ns.On(event, function()
+		if ns.Active(KEY) and not InCombatLockdown() then
+			ReadBook()
+		end
+	end)
+end
+ns.On("TRADE_SKILL_CLOSE", function()
+	reading = nil
 end)
 
 ns.Init(function()

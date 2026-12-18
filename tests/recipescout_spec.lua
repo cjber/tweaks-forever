@@ -26,6 +26,7 @@ local function Load(opts)
 	local db = opts.db or {}
 	local char = opts.char or {}
 	local state = { combat = false, reaction = 4, conflict = false, library = true, shown = {}, tickers = {} }
+	state.clock, state.reads, state.lists, state.indexes = 0, 0, 0, 0
 	local handlers, inits, features, hooks, changed = {}, {}, {}, {}, nil
 	local reaction = function()
 		return { reaction = state.reaction }
@@ -96,7 +97,7 @@ local function Load(opts)
 		RecipeScoutForeverDB = opts.old,
 		RecipeScoutKnown = opts.oldKnown,
 		debugprofilestop = function()
-			return 0
+			return state.clock
 		end,
 		C_Timer = {
 			After = function(_, callback)
@@ -120,15 +121,21 @@ local function Load(opts)
 		},
 		C_TradeSkillUI = {
 			IsTradeSkillLinked = function()
-				return false
+				return state.linked == true
+			end,
+			IsDataSourceChanging = function()
+				return state.changing == true
 			end,
 			IsTradeSkillGuild = function()
 				return false
 			end,
 			GetAllRecipeIDs = function()
+				state.lists = state.lists + 1
 				return state.book or {}
 			end,
+			-- 0.06 ms a recipe, about what the client took in game.
 			GetRecipeInfo = function(spell)
+				state.clock, state.reads = state.clock + 0.06, state.reads + 1
 				return { learned = state.learned and state.learned[spell] }
 			end,
 		},
@@ -148,6 +155,7 @@ local function Load(opts)
 			end,
 		},
 		GetProfessions = function()
+			state.indexes = state.indexes + 1
 			return state.professions and 1 or nil
 		end,
 		GetProfessionInfo = function()
@@ -365,6 +373,113 @@ c.fire("SKILL_LINES_CHANGED")
 Drain()
 assert(c.char.recipeScoutKnown[1] == nil, "dropping the last profession forgets its recipes")
 
+-- The profession window is read in 1 ms slices and saved in one go at the end.
+do
+	local COUNT = 400
+	local book, learned, rows = {}, {}, { [1001] = { 185, 0, 0, 0 } }
+	for spell = 1, COUNT do
+		book[spell], learned[spell], rows[spell] = spell, spell % 2 == 1, { 165, 0, 0, 0 }
+	end
+	local large = { data = { RecipeScoutRecipes = rows, RecipeScoutPatterns = {} } }
+	-- A character with the feature on, recipe 2 saved earlier and the window just opened.
+	local function Open()
+		local w = Live(large)
+		w.toggle(true)
+		Drain()
+		w.char.recipeScoutKnown = { [2] = true }
+		w.state.book, w.state.learned = book, learned
+		w.state.reads, w.state.lists, w.state.indexes = 0, 0, 0
+		w.fire("TRADE_SKILL_LIST_UPDATE")
+		assert(w.state.lists == 0 and w.state.reads == 0, "the event itself reads nothing")
+		return w
+	end
+	local function Step()
+		table.remove(pending, 1)()
+	end
+	local function Untouched(w)
+		local saved = w.char.recipeScoutKnown
+		return next(saved) == 2 and saved[2] == true and next(saved, 2) == nil
+	end
+
+	local w = Open()
+	local slices = 0
+	while w.state.reads < COUNT do
+		assert(Untouched(w), "nothing is saved before the whole list has been read")
+		local reads, clock = w.state.reads, w.state.clock
+		Step()
+		slices = slices + 1
+		assert(w.state.reads - reads <= 17 and w.state.clock - clock < 1.06, "a slice ends at 1 ms")
+	end
+	assert(slices == 24 and w.state.lists == 1, "a large profession takes many slices and one list")
+	assert(w.char.recipeScoutKnown[1] and w.char.recipeScoutKnown[399], "the learned recipes are saved")
+	assert(w.char.recipeScoutKnown[2] == nil, "a recipe the window says is not learned is dropped")
+	Drain()
+	assert(w.state.indexes == 1, "the index is rebuilt once")
+	w.fire("TRADE_SKILL_LIST_UPDATE")
+	Drain()
+	assert(w.state.reads == 2 * COUNT and w.state.indexes == 1, "nothing new in the window: no rebuild")
+
+	-- A newer list update replaces the read.
+	w = Open()
+	Step()
+	w.state.book = { 1, 3 }
+	w.fire("TRADE_SKILL_LIST_UPDATE")
+	Drain()
+	assert(w.state.lists == 2 and w.state.reads == 17 + 2, "the old read stops and the new list is read")
+	assert(w.char.recipeScoutKnown[3] and w.char.recipeScoutKnown[5] == nil, "only the new list is saved")
+	assert(w.char.recipeScoutKnown[2] == true, "a saved recipe outside the list stays saved")
+	assert(w.state.indexes == 1)
+
+	-- Another profession mid-read: the old one's recipes are dropped unsaved and the new one's are read when ready.
+	w = Open()
+	Step()
+	w.state.changing = true
+	Step()
+	assert(#pending == 0 and w.state.reads == 17, "the read stops while the window changes profession")
+	w.fire("TRADE_SKILL_DATA_SOURCE_CHANGED")
+	Drain()
+	assert(w.state.lists == 1 and Untouched(w), "an unsettled list is not read")
+	w.state.changing, w.state.book, w.state.learned = false, { 1001 }, { [1001] = true }
+	w.fire("TRADE_SKILL_LIST_UPDATE")
+	w.fire("TRADE_SKILL_DATA_SOURCE_CHANGED")
+	Step()
+	Step()
+	assert(w.state.lists == 2, "two events in a frame read the list once")
+	assert(w.char.recipeScoutKnown[1001] and w.char.recipeScoutKnown[1] == nil and w.char.recipeScoutKnown[2])
+	Drain()
+
+	-- Anything else that ends a read leaves the saved recipes alone.
+	for reason, stop in pairs({
+		["the window closes"] = function()
+			w.fire("TRADE_SKILL_CLOSE")
+		end,
+		["the feature is turned off"] = function()
+			w.toggle(false)
+		end,
+		["combat starts"] = function()
+			w.state.combat = true
+			w.fire("PLAYER_REGEN_DISABLED")
+		end,
+		["another player's profession opens"] = function()
+			w.state.linked = true
+		end,
+	}) do
+		w = Open()
+		Step()
+		stop()
+		Drain()
+		assert(w.state.reads == 17 and w.state.indexes == 0 and Untouched(w), reason)
+	end
+
+	-- A recipe learned after the read passed it is not undone.
+	w = Open()
+	Step()
+	w.state.learned = setmetatable({ [2] = false, [4] = true }, { __index = learned })
+	w.fire("NEW_RECIPE_LEARNED", 4)
+	Drain()
+	assert(w.char.recipeScoutKnown[4] == true and w.char.recipeScoutKnown[1] == true, "the new recipe stays saved")
+end
+
 -- The carry-over from Recipe Scout Forever: its switch once, its learned recipes once per character, nothing without it.
 local fresh = Load({ db = {}, char = {} })
 fresh.init()
@@ -460,12 +575,13 @@ do
 	end
 	local entry = { point = { x = 0.3, y = 0.4, source = { id = 5, name = "Trainer", offers = { Trainer = offers } } } }
 	card.Show(18, { entry })
-	assert(lines[1] == "Trainer" and #lines == 1 + 5 + 2, "a name, five recipes, the page and the waypoint line")
-	assert(lines[7] == "Scroll for more (1/2)" and lines[8] == "Click to set a waypoint")
+	assert(lines[1] == "Trainer" and lines[2] == "Recipes you can learn", "the card says its lines are recipes")
+	assert(#lines == 2 + 5 + 2, "two headings, five recipes, the page and the waypoint line")
+	assert(lines[8] == "Scroll for more (1/2)" and lines[9] == "Click to set a waypoint")
 	scripts.OnMouseWheel(tooltip, -1)
-	assert(#lines == 1 + 2 + 2 and lines[4] == "Scroll for more (2/2)", "the wheel turns to the second page")
+	assert(#lines == 2 + 2 + 2 and lines[5] == "Scroll for more (2/2)", "the wheel turns to the second page")
 	card.Show(18, { entry })
-	assert(lines[4] == "Scroll for more (2/2)", "the same page stays across a redraw")
+	assert(lines[5] == "Scroll for more (2/2)", "the same page stays across a redraw")
 	scripts.OnMouseUp(tooltip, "LeftButton")
 	assert(waypoint.map == 18 and waypoint.x == 0.3 and waypoint.y == 0.4 and tracked, "a click sets the waypoint")
 	card.Show(nil, {})

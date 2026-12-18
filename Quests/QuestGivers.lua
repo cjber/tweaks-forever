@@ -61,8 +61,11 @@ local raceMasks ---@type table<integer, integer>?
 ---@type table<string, TFGiverCandidate[]>
 local candidates = {}
 -- QuestieDB builds its name index in one pass over every NPC, which is a frame well over the addon's budget on a
--- cold login (#411). Build it in the library's own yielding form, one batch a frame, after login has finished.
-local NAME_BATCH = 250
+-- cold login (#411). Build it in the library's own yielding form, an NPC at a time, for this many milliseconds a frame
+-- after login: what an NPC costs to decode varies by machine, so a fixed count a frame has no bound.
+local SLICE_MS = 1
+-- True until that build ends. A name asked for before then would make QuestieDB finish the whole pass on the spot.
+local warming = false
 
 -- Warm the NPC name index without holding the login frame. A library without the yielding call leaves its lazy build
 -- to the first hover.
@@ -73,18 +76,26 @@ local function WarmNameIndex(npc)
 		return
 	end
 	local thread = coroutine.create(function()
-		build(NAME_BATCH)
+		build(1)
 	end)
 	local function Step()
-		local ok, err = coroutine.resume(thread)
-		if not ok then
-			ns.core.SafeCall("QuestieDB name index", function()
-				error(err, 0)
-			end)
-		elseif coroutine.status(thread) ~= "dead" then
+		local started = debugprofilestop()
+		repeat
+			local ok, err = coroutine.resume(thread)
+			if not ok then
+				warming = false
+				ns.core.SafeCall("QuestieDB name index", function()
+					error(err, 0)
+				end)
+				return
+			end
+			warming = coroutine.status(thread) ~= "dead"
+		until not warming or debugprofilestop() - started >= SLICE_MS
+		if warming then
 			C_Timer.After(0, Step)
 		end
 	end
+	warming = true
 	C_Timer.After(0, Step)
 end
 
@@ -414,7 +425,7 @@ ns.Init(function()
 	if not Model.Attach() then
 		return
 	end
-	-- The name index is one pass over every NPC: build it a batch a frame after login, not on the first hover.
+	-- The name index is one pass over every NPC: build it a slice a frame after login, not on the first hover.
 	if ns.Active(KEY) then
 		WarmNameIndex(lib.Npc)
 	end
@@ -430,7 +441,7 @@ ns.Init(function()
 	ns.On("PLAYER_LEVEL_UP", Stale)
 
 	TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.MinimapMouseover, function(tooltip, data)
-		if tooltip ~= GameTooltip or not ns.Usable(tooltip) or not ns.Active(KEY) then
+		if warming or tooltip ~= GameTooltip or not ns.Usable(tooltip) or not ns.Active(KEY) then
 			return
 		end
 		local names = Model.Names(data)

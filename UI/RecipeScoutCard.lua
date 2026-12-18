@@ -5,8 +5,8 @@ if ns.broken then
 	return
 end
 
--- The card Recipe Scout shows: a tooltip below the top edge naming the nearest source and what it offers, five lines
--- to a page. The mouse wheel turns the pages and a click sets a map waypoint at the source.
+-- The card Recipe Scout shows: a tooltip below the top edge naming the nearest source and the recipes it offers, five
+-- lines to a page. The mouse wheel turns the pages and a click sets a map waypoint at the source.
 
 local L = ns.L
 local PAGE = 5
@@ -27,6 +27,7 @@ local function Draw()
 	card:SetPoint("TOP", UIParent, "TOP", 0, -110)
 	card:ClearLines()
 	card:AddLine(active.source.name)
+	card:AddLine(L["Recipes you can learn"])
 	for _, line in ipairs(data.lines) do
 		card:AddLine(line, 1, 1, 1)
 	end
