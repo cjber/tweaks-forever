@@ -49,7 +49,6 @@ from wowmock import (  # ty: ignore[import-not-found]
     map_overlays,
     minimal_scrollbar,
     minimal_slider,
-    painting,
     panel_tabs,
     scene,
     tooltip,
@@ -1168,7 +1167,11 @@ RECIPE_CARD = [
 def recipescout(ui):
     """The recipe card over the world."""
     width, height = RECIPE_SIZE
-    canvas = painting(ui, EASTERN_KINGDOMS, RECIPE_ART, width, height)
+    canvas = ui.canvas(width, height)
+    art = (
+        ui.texture(EASTERN_KINGDOMS).crop(RECIPE_ART).convert("RGB").resize(canvas.image.size, Image.Resampling.LANCZOS)
+    )
+    canvas.image = ImageEnhance.Brightness(art.filter(ImageFilter.GaussianBlur(3))).enhance(0.55).convert("RGBA")
     card = tooltip(ui, RECIPE_CARD)
     canvas.paste(card, (width - card.width) // 2, (height - card.height) // 2)
     canvas.image.save(OUT / "recipescout.png")

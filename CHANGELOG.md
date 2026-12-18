@@ -21,6 +21,10 @@ optional `### For addon authors` subsection after a version's player bullets.
 - **Prevent unit frame overlap moves overlapping unit frames apart.** Turn it on at /tweaks > Interface > Bars and alerts, with a Gap slider from 0 to 40 pixels. The target, focus, party and boss frames move clear of each other and of the player and pet frames, and go back when you turn it off. It replaces Unit Layout Forever, whose settings carry over once.
 - **Patch notes in Addon Gazette.** With Addon Gazette installed, Tweaks Forever's release notes show in game after each update. Without it nothing changes.
 
+### Changed
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
 ## [2.9.39] - 2026-12-17
 
 ### Added
