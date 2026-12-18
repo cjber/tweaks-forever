@@ -46,7 +46,7 @@ Every feature has its own setting; [docs/features.md](docs/features.md) has the 
 - **Dungeon maps.** Inside a dungeon or raid the world map shows the client's own painted map, with its area names and boss rooms, a button for the floor and a Back to map button. The maps come with WoW: Forever; no extra addon is needed.
 - **Movable windows.** A **Windows** tab in Edit Mode moves and scales 21 Blizzard windows, per layout (not with the gamepad UI).
 - **Nameplates.** A taller bar in retail's own frame, name and level above, your target outlined, and cast bars with the spell's icon.
-- **Range strip.** See which attacks reach your target, from melee to your longest reach, with a dead zone where a minimum range leaves a gap. The strip sits below visible swing timers. With the timers hidden, it sits near the lower center and moves above the game's cooldown rows if they overlap. Off by default. Turn it on at /tweaks > Interface > Bars and alerts. When the game cannot tell bands apart, the strip lights each one faintly and names none.
+- **Range strip.** See which attacks reach your target, from melee to your longest reach, with a dead zone where a minimum range leaves a gap. The strip sits below visible swing timers. With the timers hidden, it sits near the lower center and moves above the game's cooldown rows if they overlap. Off by default. Turn it on at /tweaks > Interface > Bars and alerts. When the game cannot tell bands apart, the strip lights each one faintly and names none. [HUD Forever](https://github.com/cjber/hud-forever) puts swing bars and this strip in one combat HUD; with it installed, Tweaks' strip steps aside.
 - **Portrait only player frame.** Your player frame keeps its portrait, name and level without the health and power bars, their numbers and empty outlines. A vehicle's own bars still show while you drive it. Off by default. Turn it on at /tweaks > Interface > Bars and alerts. It replaces Portrait Only, which turns it on for you.
 - **Prevent unit frame overlap.** Moves your target, focus, party and boss frames apart when they overlap, with a gap you choose from 0 to 40 pixels. The player and pet frames stay where the game puts them. Off by default. It replaces Unit Layout Forever, whose settings carry over.
 - **Tooltips.** A thin rounded border over charcoal, class-coloured names and a health bar inside. The style is charcoal, retail's navy, or the game's own border.
@@ -106,6 +106,12 @@ Every feature has its own setting; [docs/features.md](docs/features.md) has the 
 </p>
 
 <p align="center">The At the Dungeon list beside a Deadmines search: 30 of 47 listings have their leader at the dungeon or in Westfall.</p>
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/cjber/tweaks-forever/main/docs/screenshots/recipescout.png" width="600" alt="The nearby recipes card naming a vendor's Longjaw Mud Snapper recipe">
+</p>
+
+<p align="center">A preview of the nearby recipes card: Tharynn Bouden sells a recipe you can learn, scroll for the next source and click to set a waypoint.</p>
 
 ## Install
 
