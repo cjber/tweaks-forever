@@ -1,10 +1,10 @@
 {
-  "input_digest": "e3eb1716dcf1ce3c576b07dec42a84e8d9dcb2095370b56a15562577399e20e9",
-  "runtime_sha256": "e3eb1716dcf1ce3c576b07dec42a84e8d9dcb2095370b56a15562577399e20e9",
-  "candidate": "66ecc330778e5a96f3e478b42169a444cc6d48f2ccd7fc759e80b18a367dad03",
+  "input_digest": "c988cc2c8e0fd64fa5e9bcb629fadc0b89892946fbfbb72ad61ca93d9573731f",
+  "runtime_sha256": "c988cc2c8e0fd64fa5e9bcb629fadc0b89892946fbfbb72ad61ca93d9573731f",
+  "candidate": "d526cf1354c4f8f7a7e3009e9ba0ea4f73fc674f8bee8aff0157f915640a89c7",
   "client_build": "1.60.1.71542 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "a5aa1e23a3dcb6f0ddf67fa4a6fad29066772262",
+  "source_commit": "fca6893fb3afaa36ade6db4034d02da310a830b9",
   "flows": [
     {
       "name": "card-visible",
@@ -30,16 +30,16 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/5761eb990f3790e7578d3bf0b502462d/raw/03e2a658e7c17dca79ed27748b188f36b7322f46/1-card-visible.png",
-      "sha256": "49569d84a93af2714c31c19a4c0a67f6cb93aebf4f602d6d3c9c2dad6967a906"
+      "url": "https://gist.githubusercontent.com/cjber/b4c1ea63639070a7c0c7c72466a3442d/raw/f9756667b760e714611250b2de921ea9c698a7dc/1-card-visible.png",
+      "sha256": "b5ec4056f6c2e2f7279da6438eb31e02ab5c6b38b6c0b14a73ebf9991b59187b"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/5761eb990f3790e7578d3bf0b502462d/raw/03e2a658e7c17dca79ed27748b188f36b7322f46/2-settings-hides-card.png",
-      "sha256": "76dad4586ff68519ddfd9b52c9c184cc812feee383bcc9d5fe6594efea64b46f"
+      "url": "https://gist.githubusercontent.com/cjber/b4c1ea63639070a7c0c7c72466a3442d/raw/f9756667b760e714611250b2de921ea9c698a7dc/2-settings-hides-card.png",
+      "sha256": "75db9693e8c2970b6fd98d1a9f135b0b13fcd1c3c17ef060b40d4fb1242d3da7"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/5761eb990f3790e7578d3bf0b502462d/raw/03e2a658e7c17dca79ed27748b188f36b7322f46/3-card-returns-on-close.png",
-      "sha256": "d395f1dada6f741f7330146360a121ce6283960c4b5e9e0eff0c0ce4586c2641"
+      "url": "https://gist.githubusercontent.com/cjber/b4c1ea63639070a7c0c7c72466a3442d/raw/f9756667b760e714611250b2de921ea9c698a7dc/3-card-returns-on-close.png",
+      "sha256": "34c037bc6a8548d43871a683dc8864442a3e0d9d4ba306b4b986ea2bae2cac2b"
     }
   ]
 }
