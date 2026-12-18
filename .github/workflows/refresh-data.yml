@@ -51,7 +51,7 @@ jobs:
         with:
           tools: lua stylua
       - if: steps.build.outputs.new == 'true'
-        run: python3 tools/gen_overlays.py && python3 tools/gen_camp.py && python3 tools/gen_zonelevels.py && python3 tools/gen_dungeons.py && python3 tools/gen_classspells.py && python3 tools/gen_foreverquests.py
+        run: python3 tools/gen_overlays.py && python3 tools/gen_camp.py && python3 tools/gen_zonelevels.py && python3 tools/gen_dungeons.py && python3 tools/gen_classspells.py && python3 tools/gen_foreverquests.py && python3 tools/gen_recipescout.py
       - if: steps.build.outputs.new == 'true'
         run: python3 tools/check_generated.py --offline
       - if: steps.build.outputs.new == 'true'
@@ -90,7 +90,7 @@ jobs:
           commit-message: "data: game data for Forever ${{ steps.build.outputs.version }}"
           sign-commits: true
           body: |
-            Regenerated `Data/Overlays.lua` (world map overlays), `Data/CampBenefits.lua` (camp benefit texts), `Data/ZoneLevels.lua` (zone level ranges), `Data/DungeonEntrances.lua` (dungeon and raid entrances), `Data/ClassSpells.lua` (class trainer spells) and `Data/ForeverQuests.lua` (quests added in Forever) for Forever build ${{ steps.build.outputs.version }}; `tools/README.md` names each file's sources.
+            Regenerated `Data/RecipeScoutRecipes.lua` and `Data/RecipeScoutPatterns.lua` (Recipe Scout's recipe tables), `Data/Overlays.lua` (world map overlays), `Data/CampBenefits.lua` (camp benefit texts), `Data/ZoneLevels.lua` (zone level ranges), `Data/DungeonEntrances.lua` (dungeon and raid entrances), `Data/ClassSpells.lua` (class trainer spells) and `Data/ForeverQuests.lua` (quests added in Forever) for Forever build ${{ steps.build.outputs.version }}; `tools/README.md` names each file's sources.
 
             ${{ steps.report.outputs.markdown }}
 
