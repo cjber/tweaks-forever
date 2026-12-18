@@ -42,9 +42,6 @@ local function StubClient(sim, learned)
 	end
 	G.C_SpellBook.IsSpellKnown = Known
 	G.C_SpellBook.IsSpellKnownOrInSpellBook = Known
-	G.C_SpellBook.GetNumSpellBookSkillLines = function()
-		return 0
-	end
 end
 
 local function Press(sim, button, down)
@@ -157,5 +154,52 @@ scenario("Ground AoE Forever's spell and key carry over once", function(sim)
 	sim = sim:reload()
 	ns = Namespace(sim)
 	assert(ns.db.groundAoe == false and saves == 1, "carried over once")
+	sim:expectNoErrors(ADDON)
+end)
+
+scenario("with no ground spell learned, the Spell row's text fits its dropdown in every language", function(sim)
+	dofile("tests/sim/forever_core.lua").install(sim)
+	local G = sim.G
+	StubClient(sim, {})
+	sim.impl["C_SettingsUtil.OpenSettingsPanel"] = function(categoryID, scrollTo)
+		G.SettingsPanel:OpenToCategory(categoryID, scrollTo)
+	end
+	sim:login({ savedVariables = { TweaksForeverDB = { groundAoe = true } } })
+	local page
+	for _, category in ipairs(G.SettingsPanel:GetAllCategories()) do
+		for _, sub in ipairs(category:GetName() == "Tweaks Forever" and category:GetSubcategories() or {}) do
+			page = sub:GetName() == "Interface" and sub or page
+		end
+	end
+	sim:input(function()
+		G.ForeverCore.OpenSettingsPanel(assert(page, "the Interface page").ID)
+	end)
+	sim:advance(0.2)
+	local box = G.SettingsPanel:GetSettingsList().ScrollBox
+	local text
+	for index = 1, box:GetDataProvider():GetSize() do
+		sim:input(function()
+			box:ScrollToElementDataIndex(index, nil, nil, true)
+		end)
+		sim:advance(0.05)
+		local row = box:FindFrame(box:GetDataProvider():Find(index))
+		if row and row.Text and row.Text:GetText() == "Spell" then
+			text = row.Control.Dropdown.Text
+			break
+		end
+	end
+	assert(text and text:GetText() == "None learned yet", "the Spell row says no spell is learned")
+	assert(not text:IsTruncated(), "the English text fits")
+	for _, code in ipairs({ "deDE", "esES", "esMX", "frFR", "koKR", "ptBR", "ruRU", "zhCN", "zhTW" }) do
+		local ns = { L = {} }
+		local chunk = assert(loadfile("Locales/" .. code .. ".lua"))
+		setfenv(chunk, {
+			GetLocale = function()
+				return code
+			end,
+		})(ADDON, ns)
+		text:SetText(assert(ns.L["None learned yet"], code))
+		assert(not text:IsTruncated(), code .. " does not fit: " .. text:GetText())
+	end
 	sim:expectNoErrors(ADDON)
 end)

@@ -18,15 +18,16 @@ local OLD_BINDING = "CLICK GroundAoeForeverCastButton:LeftButton"
 local NEW_BINDING = "CLICK " .. BUTTON .. ":LeftButton"
 local VIEW = 5
 
--- Ground-targeted spells a player can learn in WoW: Forever, from the client's Spell and SpellName tables at build
--- 1.60.1.71346 (wago.tools). The client casts the highest learned rank of the named spell.
+-- Every rank of the ground-targeted spells a player can learn in WoW: Forever, lowest first, from the client's
+-- SkillLineAbility and SpellName tables at build 1.60.1.71427 (wago.tools). The first rank stands for the spell in the
+-- saved setting; the client casts the highest learned rank of the named spell.
 local SPELLS = {
-	10, -- Blizzard (Mage)
-	2120, -- Flamestrike (Mage)
-	5740, -- Rain of Fire (Warlock)
-	16914, -- Hurricane (Druid)
-	1510, -- Volley (Hunter)
-	1543, -- Flare (Hunter)
+	{ 10, 6141, 8427, 10185, 10186, 10187 }, -- Blizzard (Mage)
+	{ 2120, 2121, 8422, 8423, 10215, 10216 }, -- Flamestrike (Mage)
+	{ 5740, 6219, 11677, 11678 }, -- Rain of Fire (Warlock)
+	{ 16914, 17401, 17402 }, -- Hurricane (Druid)
+	{ 1510, 14294, 14295 }, -- Volley (Hunter)
+	{ 1543 }, -- Flare (Hunter)
 }
 
 -- The client's cursor and mouse look settings changed during an aim and restored afterwards. A start with
@@ -75,7 +76,7 @@ ns.Feature({
 	options = function()
 		local known = ns.GroundAoe.Known()
 		if #known == 0 then
-			return { { "", L["No ground-targeted spell learned yet"] } }
+			return { { "", L["None learned yet"] } }
 		end
 		local options = {}
 		for _, spell in ipairs(known) do
@@ -103,49 +104,20 @@ local function SpellName(id)
 	return info and info.name or nil
 end
 
--- Every supported spell this character has learned. The spellbook name check also catches a higher rank learned
--- after the base spell, whose base ID may no longer answer IsSpellKnown on its own.
+-- Every supported spell this character has learned. Each rank is asked for, because a lower rank may no longer count
+-- as known once a higher one replaces it.
 ---@return { id: integer, name: string }[]
 function Model.Known()
-	local names, known = {}, {}
-	for _, id in ipairs(SPELLS) do
-		local name = SpellName(id)
-		if name then
-			names[name] = id
-		end
-	end
-	for _, id in ipairs(SPELLS) do
-		local owned = C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(id)
-		owned = owned or (C_SpellBook.IsSpellKnownOrInSpellBook and C_SpellBook.IsSpellKnownOrInSpellBook(id))
-		if owned then
-			known[id] = true
-		end
-	end
-	if C_SpellBook.GetNumSpellBookSkillLines and C_SpellBook.GetSpellBookSkillLineInfo then
-		local lines = C_SpellBook.GetNumSpellBookSkillLines() or 0
-		local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
-		local spellType = Enum and Enum.SpellBookItemType and Enum.SpellBookItemType.Spell
-		for line = 1, lines do
-			local lineInfo = C_SpellBook.GetSpellBookSkillLineInfo(line)
-			if lineInfo and lineInfo.numSpellBookItems then
-				for offset = 0, lineInfo.numSpellBookItems - 1 do
-					local slot = lineInfo.itemIndexOffset + offset + 1
-					local item = C_SpellBook.GetSpellBookItemInfo(slot, bank)
-					if item and item.name and not item.isOffSpec and (not spellType or item.itemType == spellType) then
-						local id = names[item.name]
-						if id then
-							known[id] = true
-						end
-					end
-				end
-			end
-		end
-	end
 	local result = {}
-	for _, id in ipairs(SPELLS) do
-		local name = known[id] and SpellName(id)
-		if name then
-			result[#result + 1] = { id = id, name = name }
+	for _, ranks in ipairs(SPELLS) do
+		for _, rank in ipairs(ranks) do
+			if C_SpellBook.IsSpellKnown(rank) or C_SpellBook.IsSpellKnownOrInSpellBook(rank) then
+				local name = SpellName(ranks[1])
+				if name then
+					result[#result + 1] = { id = ranks[1], name = name }
+				end
+				break
+			end
 		end
 	end
 	return result
