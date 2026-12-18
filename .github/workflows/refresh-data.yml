@@ -43,16 +43,17 @@ jobs:
           fi
           echo "new=true" >> "$GITHUB_OUTPUT"
           sed -i -E "s/^BUILD = \".*\"/BUILD = \"$build\"/" tools/gen_overlays.py tools/gen_camp.py tools/gen_zonelevels.py tools/gen_dungeons.py tools/gen_classspells.py tools/gen_foreverquests.py
-      - if: steps.build.outputs.new == 'true'
-        run: python3 tools/gen_overlays.py && python3 tools/gen_camp.py && python3 tools/gen_zonelevels.py && python3 tools/gen_dungeons.py && python3 tools/gen_classspells.py && python3 tools/gen_foreverquests.py
-      - if: steps.build.outputs.new == 'true'
-        run: python3 tools/check_generated.py --offline
       # Every Lua tool version lives in this checkout's tools/toolchain.json; the action installs and verifies the pins.
+      # gen_recipescout.py (run by check_generated) calls luajit, so it installs before the generators run.
       - name: Install LuaJIT, luacheck and StyLua
         if: steps.build.outputs.new == 'true'
         uses: cjber/forever-core/.github/actions/toolchain@3776350a0b7bd71448ac7a8db8bf58d60303b4d3 # main
         with:
           tools: lua stylua
+      - if: steps.build.outputs.new == 'true'
+        run: python3 tools/gen_overlays.py && python3 tools/gen_camp.py && python3 tools/gen_zonelevels.py && python3 tools/gen_dungeons.py && python3 tools/gen_classspells.py && python3 tools/gen_foreverquests.py
+      - if: steps.build.outputs.new == 'true'
+        run: python3 tools/check_generated.py --offline
       - if: steps.build.outputs.new == 'true'
         name: Read the ForeverCore ref
         id: forever-core
