@@ -1149,6 +1149,34 @@ def chat(ui):
     scene(ui, [(chat_frame(ui, rows, ("General", "Combat Log")), 0, 0)], MARGIN).save(OUT / "chat.png")
 
 
+# Features/RecipeScout.lua's card, UI/RecipeScoutCard.lua: a GameTooltip anchored TOP to UIParent, 110 below the top
+# edge, naming the nearest source, then "Recipes you can learn" and each recipe line in white. Its text is a live
+# capture's in Goldshire: Tharynn Bouden sells Recipe: Longjaw Mud Snapper (spell 7753 in Data/RecipeScoutRecipes.lua),
+# and a second source in range gives the card a second page. The world behind it is the Eastern Kingdoms loading
+# screen, Map 0's LoadingScreens row 4, cropped inside its frame at the map's 2:1.
+EASTERN_KINGDOMS, RECIPE_ART, RECIPE_SIZE = 7963776, (300, 300, 2500, 1400), (300, 150)
+RECIPE_CARD = [
+    TooltipLine("Tharynn Bouden", NORMAL),
+    TooltipLine("Recipes you can learn", NORMAL),
+    TooltipLine("Vendor - Longjaw Mud Snapper"),
+    TooltipLine("Scroll for more (1/2)", NORMAL),
+    TooltipLine("Click to set a waypoint", NORMAL),
+]
+
+
+def recipescout(ui):
+    """The recipe card over the world."""
+    width, height = RECIPE_SIZE
+    canvas = ui.canvas(width, height)
+    art = (
+        ui.texture(EASTERN_KINGDOMS).crop(RECIPE_ART).convert("RGB").resize(canvas.image.size, Image.Resampling.LANCZOS)
+    )
+    canvas.image = ImageEnhance.Brightness(art.filter(ImageFilter.GaussianBlur(3))).enhance(0.55).convert("RGBA")
+    card = tooltip(ui, RECIPE_CARD)
+    canvas.paste(card, (width - card.width) // 2, (height - card.height) // 2)
+    canvas.image.save(OUT / "recipescout.png")
+
+
 UI_ART_BUILD = "1.60.1.70124"
 
 
@@ -1169,6 +1197,7 @@ def main():
     rangestrip_classes(ui)
     nameplates(ui)
     tooltips(ui)
+    recipescout(ui)
 
 
 if __name__ == "__main__":

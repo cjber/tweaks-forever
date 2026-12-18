@@ -10,6 +10,21 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [2.10.0] - 2026-12-18
+
+<!-- discord-image: docs/screenshots/recipescout.png -->
+
+### Added
+
+- **A card names the recipes you can learn nearby.** Turn on Show nearby recipes at /tweaks > Interface > Spells and training: near a trainer, vendor or creature that teaches, sells or drops a recipe you can still learn, a card lists it, and a click sets a waypoint. Needs Questie or QuestieDB. It replaces Recipe Scout Forever, which turns it on for you.
+- **Aim and cast ground-targeted spells from one key.** Turn on Aim and cast at the cursor at /tweaks > Interface > Spells and training, then hold your key to aim Blizzard, Flamestrike, Rain of Fire, Hurricane, Volley or Flare with the camera and release it to cast there. It replaces Ground AoE Forever: your spell and key carry over.
+- **Prevent unit frame overlap moves overlapping unit frames apart.** Turn it on at /tweaks > Interface > Bars and alerts, with a Gap slider from 0 to 40 pixels. The target, focus, party and boss frames move clear of each other and of the player and pet frames, and go back when you turn it off. It replaces Unit Layout Forever, whose settings carry over once.
+- **Patch notes in Addon Gazette.** With Addon Gazette installed, Tweaks Forever's release notes show in game after each update. Without it nothing changes.
+
+### Changed
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
 ## [2.9.39] - 2026-12-17
 
 ### Added
