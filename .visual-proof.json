@@ -1,34 +1,34 @@
 {
-  "input_digest": "af1cb0fe05490b6f40dd3830a48ce2e52e0f6d06de4428d11f81ba52977e604b",
-  "runtime_sha256": "af1cb0fe05490b6f40dd3830a48ce2e52e0f6d06de4428d11f81ba52977e604b",
-  "candidate": "6e0532567924b014aa2bb35b8a203a71fec881448ce27ccd99081773c3fa5f1b",
+  "input_digest": "2470f3c7e965a96a720d0838f081fd63e9f7c1e48da438e5e17a9fc596515196",
+  "runtime_sha256": "2470f3c7e965a96a720d0838f081fd63e9f7c1e48da438e5e17a9fc596515196",
+  "candidate": "c3aadebbe5f87a6c42e90d70fb1a5080fabc9feca5d3efe93060b8b50ca94091",
   "client_build": "1.60.1.71542 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "6affd61334932e7dd060964f2e28638025227155",
+  "source_commit": "c6d6a0a0ff1fab74f18f5ee45d5f29c5c86917c6",
   "flows": [
     {
-      "name": "portrait",
+      "name": "settings",
       "steps": [
-        "sha256:12b65bbc9e651bdb300b3ae9cd2d6faa122efb2e8a79f6438d61e49d58e432d7 portrait-only.lua"
+        "/tweaks"
       ],
       "result": "pass"
     },
     {
-      "name": "portrait-off",
+      "name": "spells",
       "steps": [
-        "sha256:4c769da54fb3a3361e5fe3c5072b8c143c963410277141ad579277ce0ec86857 portrait-only-off.lua"
+        "sha256:460399782ad3cdd9349fd3808bc67ca36b883d6e77d4b7a0390b346740b90168 tw-spells.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/22b2b6fe68795b8d60885fc0e04f1b52/raw/aadaf0d754dc6a9e6ef0c402527173a2279b14b2/1-portrait.png",
-      "sha256": "53d85293a15ed7e5ddd3207f314de0d0bad59ab423687b2a60150b7c7fdfe2e8"
+      "url": "https://gist.githubusercontent.com/cjber/90c45d947d17a3e86750fd69be9dae0d/raw/d6a6da239b311b96ea22fe11ad36c96a90a2baaf/1-settings.png",
+      "sha256": "e56fbf7ec554eb22e236ad4eeb316e2b271a9967670d2a5d2d6916eec1780e50"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/22b2b6fe68795b8d60885fc0e04f1b52/raw/aadaf0d754dc6a9e6ef0c402527173a2279b14b2/2-portrait-off.png",
-      "sha256": "9c5f25620ac716f39566eebfb082df4d9a679d46d12048ec3e3708d37b688386"
+      "url": "https://gist.githubusercontent.com/cjber/90c45d947d17a3e86750fd69be9dae0d/raw/d6a6da239b311b96ea22fe11ad36c96a90a2baaf/2-spells.png",
+      "sha256": "bac50c34f42e953766dde083397560a68a39af390d58231d55ffead72a588bc1"
     }
   ]
 }
