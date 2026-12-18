@@ -1,34 +1,45 @@
 {
-  "input_digest": "9f4ef2411a54c40683b8352bd6ab6d2815ad4834bd637d502044043a6267340c",
-  "runtime_sha256": "9f4ef2411a54c40683b8352bd6ab6d2815ad4834bd637d502044043a6267340c",
-  "candidate": "f2bcc20097715ba6ba472bc5c162c91258dd1882c676429a8051a4ae03228b72",
+  "input_digest": "c988cc2c8e0fd64fa5e9bcb629fadc0b89892946fbfbb72ad61ca93d9573731f",
+  "runtime_sha256": "c988cc2c8e0fd64fa5e9bcb629fadc0b89892946fbfbb72ad61ca93d9573731f",
+  "candidate": "d526cf1354c4f8f7a7e3009e9ba0ea4f73fc674f8bee8aff0157f915640a89c7",
   "client_build": "1.60.1.71542 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "1fc1b69e6ea4d185279b06de9bf90ab090a05645",
+  "source_commit": "fca6893fb3afaa36ade6db4034d02da310a830b9",
   "flows": [
     {
-      "name": "settings",
+      "name": "card-visible",
+      "steps": [
+        "sha256:9b3b48e498c38f62c1c5613956865642b3b859ddbb5bdc80ce5acbb57a56863d tw-recipe-card-visible.lua"
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "settings-hides-card",
       "steps": [
         "/tweaks"
       ],
       "result": "pass"
     },
     {
-      "name": "spells",
+      "name": "card-returns-on-close",
       "steps": [
-        "sha256:460399782ad3cdd9349fd3808bc67ca36b883d6e77d4b7a0390b346740b90168 tw-spells.lua"
+        "sha256:47ee822b4cda7bacf6620bbbef75440e300e5a0a48f4172b74cdf73e80df652c tw-recipe-card-close.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/8d5fdb19931b26fe6acae1978e5ee640/raw/f948a1b51e82119ab9cb27b7b2bae2dcfdfcec50/1-settings.png",
-      "sha256": "037930c084b6f95a7d631816baa2a814ed880a23a1baf95841de07a8a7a87508"
+      "url": "https://gist.githubusercontent.com/cjber/b4c1ea63639070a7c0c7c72466a3442d/raw/f9756667b760e714611250b2de921ea9c698a7dc/1-card-visible.png",
+      "sha256": "b5ec4056f6c2e2f7279da6438eb31e02ab5c6b38b6c0b14a73ebf9991b59187b"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/8d5fdb19931b26fe6acae1978e5ee640/raw/f948a1b51e82119ab9cb27b7b2bae2dcfdfcec50/2-spells.png",
-      "sha256": "cb56b40cbb38676f9ba956ece98019911fde5f542c2a9c1998b0a46c6f339747"
+      "url": "https://gist.githubusercontent.com/cjber/b4c1ea63639070a7c0c7c72466a3442d/raw/f9756667b760e714611250b2de921ea9c698a7dc/2-settings-hides-card.png",
+      "sha256": "75db9693e8c2970b6fd98d1a9f135b0b13fcd1c3c17ef060b40d4fb1242d3da7"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/b4c1ea63639070a7c0c7c72466a3442d/raw/f9756667b760e714611250b2de921ea9c698a7dc/3-card-returns-on-close.png",
+      "sha256": "34c037bc6a8548d43871a683dc8864442a3e0d9d4ba306b4b986ea2bae2cac2b"
     }
   ]
 }
