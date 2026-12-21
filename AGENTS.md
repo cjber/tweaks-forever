@@ -36,8 +36,7 @@ A change's player-facing notes go in `changes/<issue>.md`; only the release comm
 - On a map, draw only through `Map/MapDraw.lua`: frames of our own, made with no parent and then set on the canvas.
   Never `AddDataProvider`, `AcquirePin`, `AddOverlayFrame` or a `MapCanvasPinMixin`: the gamepad interface walks the
   map's providers from secure code (#168). `tests/map_canvas_spec.lua` enforces it.
-- Register tracker sections after `PLAYER_ENTERING_WORLD` and `VARIABLES_LOADED`, deferred one frame, so Blizzard
-  finishes its own initialization. This supersedes WFA-5's AddContainer hook guidance. Test event ordering and reuse.
+- Tracker sections follow WFA-5. Test event ordering and reuse.
 - Player-visible text goes through `L["whole sentence"]`, or a Blizzard GlobalString that says exactly the same;
   `ns.Feature`/`ns.ClickMode` text stays plain English.
 - A feature another loaded addon already provides is greyed out with that addon named, never run alongside it. Repairs,
@@ -53,8 +52,7 @@ A change's player-facing notes go in `changes/<issue>.md`; only the release comm
 
 ## Core flows
 
-The flows players rely on, each walked by a scenario that must stay green (WFA-41). A change to
-how one behaves ships as a CurseForge beta first.
+The flows players rely on; WFA-41 says how a change to one ships.
 
 - Opening a merchant repairs your gear and sells your marked junk, and Shift held skips both: `tests/sim/merchant_scenario.lua`
 - Talking to a quest giver accepts the quest and hands in a finished one, leaving a choice of rewards to you: `tests/sim/automation_scenario.lua`
