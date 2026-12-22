@@ -1,45 +1,23 @@
 {
-  "input_digest": "c988cc2c8e0fd64fa5e9bcb629fadc0b89892946fbfbb72ad61ca93d9573731f",
-  "runtime_sha256": "c988cc2c8e0fd64fa5e9bcb629fadc0b89892946fbfbb72ad61ca93d9573731f",
-  "candidate": "d526cf1354c4f8f7a7e3009e9ba0ea4f73fc674f8bee8aff0157f915640a89c7",
+  "input_digest": "aa8098d5171baddfea682b0669b428b01dbde6f7c232bfc58db6d600abb6b003",
+  "runtime_sha256": "aa8098d5171baddfea682b0669b428b01dbde6f7c232bfc58db6d600abb6b003",
+  "candidate": "5752a13df419795323c63cd51ce577ce24729abc576cb19f94281ee861c4c5ca",
   "client_build": "1.60.1.71542 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "fca6893fb3afaa36ade6db4034d02da310a830b9",
+  "source_commit": "74a0581aa5ac94ee2a7e0787a04548396b9f13d3",
   "flows": [
     {
-      "name": "card-visible",
+      "name": "saved-chat",
       "steps": [
-        "sha256:9b3b48e498c38f62c1c5613956865642b3b859ddbb5bdc80ce5acbb57a56863d tw-recipe-card-visible.lua"
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "settings-hides-card",
-      "steps": [
-        "/tweaks"
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "card-returns-on-close",
-      "steps": [
-        "sha256:47ee822b4cda7bacf6620bbbef75440e300e5a0a48f4172b74cdf73e80df652c tw-recipe-card-close.lua"
+        "sha256:71a0fb4609c043461540c32de2c68670c7962ed1d1e87b37e94441c114a3158b nt-hist.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/b4c1ea63639070a7c0c7c72466a3442d/raw/f9756667b760e714611250b2de921ea9c698a7dc/1-card-visible.png",
-      "sha256": "b5ec4056f6c2e2f7279da6438eb31e02ab5c6b38b6c0b14a73ebf9991b59187b"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/b4c1ea63639070a7c0c7c72466a3442d/raw/f9756667b760e714611250b2de921ea9c698a7dc/2-settings-hides-card.png",
-      "sha256": "75db9693e8c2970b6fd98d1a9f135b0b13fcd1c3c17ef060b40d4fb1242d3da7"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/b4c1ea63639070a7c0c7c72466a3442d/raw/f9756667b760e714611250b2de921ea9c698a7dc/3-card-returns-on-close.png",
-      "sha256": "34c037bc6a8548d43871a683dc8864442a3e0d9d4ba306b4b986ea2bae2cac2b"
+      "url": "https://gist.githubusercontent.com/cjber/fbf6001ba8464beb0ed78625d2017f90/raw/7ba2bce8e47dd0be90aa0c5143eaccbac483e9e6/1-saved-chat.png",
+      "sha256": "873f0f00c5bfb9880c27927d75f9f5929d803cb55ba7f205b513c7ce58788b85"
     }
   ]
 }
