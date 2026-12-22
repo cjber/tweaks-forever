@@ -141,10 +141,13 @@ function Model.Replay()
 	end
 	replayed = true
 	local db = type(TweaksForeverCharDB) == "table" and TweaksForeverCharDB.chatHistory
-	if not ns.Active(KEY) then
+	if not ns.db[KEY] then
 		if type(TweaksForeverCharDB) == "table" then
 			TweaksForeverCharDB.chatHistory = nil
 		end
+		return
+	end
+	if not ns.Active(KEY) then
 		return
 	end
 	if type(db) ~= "table" then
@@ -183,7 +186,7 @@ ns.On("PLAYER_ENTERING_WORLD", function()
 	end
 end)
 ns.OnSettingChanged(KEY, function()
-	if not ns.Active(KEY) and type(TweaksForeverCharDB) == "table" then
+	if not ns.db[KEY] and type(TweaksForeverCharDB) == "table" then
 		TweaksForeverCharDB.chatHistory = nil
 	end
 end)
