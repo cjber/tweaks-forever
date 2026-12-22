@@ -790,6 +790,19 @@ ns.ChatHistory.Replay()
 assert(#offFrame.messages == 0, "history off replays nothing")
 assert(env.TweaksForeverCharDB.chatHistory == nil, "history off clears the saved lines")
 
+-- History on with another chat addon loaded: the setting is still on, so Replay keeps the saved lines and replays
+-- nothing.
+db.chatHistory = true
+loaded.NatterForever = true
+local conflictFrame = Frame("ChatFrame4")
+docked = { conflictFrame }
+env.TweaksForeverCharDB.chatHistory = { ChatFrame4 = { { text = "older", r = 1, g = 0, b = 0, time = 1 } } }
+setfenv(assert(loadfile("Chat/History.lua")), env)("TweaksForever", ns)
+ns.ChatHistory.Replay()
+assert(#conflictFrame.messages == 0, "a conflict replays nothing")
+assert(env.TweaksForeverCharDB.chatHistory ~= nil, "a conflict keeps the saved lines")
+loaded.NatterForever = nil
+
 -- Before PLAYER_LOGIN the client fires ADDON_LOADED for every addon that loads after this one, while ns.db is still
 -- nil and ns.Init holds its startup functions (Core/Core.lua). Class colours read no saved setting then; login
 -- applies the option, and an addon loading after login syncs it again.
