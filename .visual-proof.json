@@ -1,23 +1,67 @@
 {
-  "input_digest": "aa8098d5171baddfea682b0669b428b01dbde6f7c232bfc58db6d600abb6b003",
-  "runtime_sha256": "aa8098d5171baddfea682b0669b428b01dbde6f7c232bfc58db6d600abb6b003",
-  "candidate": "5752a13df419795323c63cd51ce577ce24729abc576cb19f94281ee861c4c5ca",
-  "client_build": "1.60.1.71542 (Interface 16001)",
+  "input_digest": "201269e8e07b2cbd42cd9c5850791052f85d63d2872cd605c806523d1dd96f5f",
+  "runtime_sha256": "201269e8e07b2cbd42cd9c5850791052f85d63d2872cd605c806523d1dd96f5f",
+  "candidate": "aa937c1ee217a5e57ba51afad1a1d26017f4f7e906bcb57fbd53d12eada60121",
+  "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "74a0581aa5ac94ee2a7e0787a04548396b9f13d3",
+  "source_commit": "5d06fb1c91ea83bc9c9e9883e7ac4850342c3c7c",
   "flows": [
     {
-      "name": "saved-chat",
+      "name": "automation",
       "steps": [
-        "sha256:71a0fb4609c043461540c32de2c68670c7962ed1d1e87b37e94441c114a3158b nt-hist.lua"
+        "sha256:e5afb73e5e454a71be3ba5f8b2ce7ba0a072b92de78f9bef352ffe99d5ad4fd6 automation.lua"
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "bags",
+      "steps": [
+        "sha256:5248ebf1c2f9b57acee562d8cd805e84a5a1d6ca46fa19d8a1e4aeaf9960c48b bags.lua"
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "quests",
+      "steps": [
+        "sha256:dc2a9956fee9deb136c255f4d0832fd45728ed7f9982f79e6cfae95a8c0e60f1 quests.lua"
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "interface-bars",
+      "steps": [
+        "sha256:589d007789e1def23c594291078580643c47d81b20d350db22b576fdf4fbd35d interface-bars.lua"
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "interface-group-finder",
+      "steps": [
+        "sha256:8aef3366d41285dee278142ec913762052409b0ba80e3974c6e2558d39645dfb interface-group-finder.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/fbf6001ba8464beb0ed78625d2017f90/raw/7ba2bce8e47dd0be90aa0c5143eaccbac483e9e6/1-saved-chat.png",
-      "sha256": "873f0f00c5bfb9880c27927d75f9f5929d803cb55ba7f205b513c7ce58788b85"
+      "url": "https://gist.githubusercontent.com/cjber/d0bee792565b46cfb897eb24edd13810/raw/1daedc07a79fa093496b3c548eeb200bbc85bf69/1-automation.png",
+      "sha256": "5995b7362d0b6e994fb424ab3d6ccbb01241def86d69e4cedf3e37b06c672f7c"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/d0bee792565b46cfb897eb24edd13810/raw/1daedc07a79fa093496b3c548eeb200bbc85bf69/2-bags.png",
+      "sha256": "3a3de339dfeafd751b71d5549fd432c540fb2deaa44c35af252832c31c6b1014"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/d0bee792565b46cfb897eb24edd13810/raw/1daedc07a79fa093496b3c548eeb200bbc85bf69/3-quests.png",
+      "sha256": "89e509bf27f93b88df8e2cbf35b1bc3334c2a74329b20d03f8189a4c43c2c8d5"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/d0bee792565b46cfb897eb24edd13810/raw/1daedc07a79fa093496b3c548eeb200bbc85bf69/4-interface-bars.png",
+      "sha256": "8f988e363c193b1d69fcb3c3cda0964dcf344e005b2995eb5cdf7cfb2b1c11fc"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/d0bee792565b46cfb897eb24edd13810/raw/1daedc07a79fa093496b3c548eeb200bbc85bf69/5-interface-group-finder.png",
+      "sha256": "cfd9079c1bae12355273dbd30c9ed89d49cb9dc3defff34806f47bb5f970ca45"
     }
   ]
 }
