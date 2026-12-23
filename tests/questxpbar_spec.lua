@@ -1,4 +1,4 @@
--- Quest XP on the experience bar (UI/QuestXPBar.lua): the XP of the quests ready to hand in from the current fill,
+-- Quest XP on XP bar (UI/QuestXPBar.lua): the XP of the quests ready to hand in from the current fill,
 -- then the rest of the log fainter, clamped at the end of the bar, and both totals in the bar's tooltip.
 local features, initializers, handlers, db = {}, {}, {}, {}
 local changed

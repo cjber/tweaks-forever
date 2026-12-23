@@ -128,7 +128,7 @@ are not in it, for the same reason as `IsJunk`. The not-ready reasons are the sa
 
 The index, among the quest reward choices on the panel now on screen, of the choice that sells to a merchant for
 strictly the most. It is the choice the gold coin marks, and it is not chosen for the player. It answers whether or
-not Mark the best-selling quest reward is on.
+not Mark best-selling reward is on.
 
 It returns `nil, "loading"` while a choice's price is unknown, and `nil, "none"` when no reward panel is open, the
 quest offers fewer than two choices, or the top value is a tie or nothing worth selling.
@@ -149,7 +149,7 @@ bar's tooltip shows. `toLevel` is the seconds to the next level at that pace, an
 zero.
 
 It returns `nil, "loading"` before login and in the first five minutes of a session, and `nil, "disabled"` while XP
-per hour on the experience bar is off: XP is only counted while that feature runs.
+per hour on XP bar is off: XP is only counted while that feature runs.
 
 ## `LastRare() -> TFAPIRare?, TFAPIReason?`
 

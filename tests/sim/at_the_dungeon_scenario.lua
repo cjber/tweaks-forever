@@ -1,6 +1,6 @@
 -- luacheck: read globals scenario ADDON
 -- Core flows: beside the Group Finder's Browse tab, the At the Dungeon list shows only the players at the dungeon or
--- in its zone; turning off Include the dungeon's zone keeps only players inside; a solo player can be invited and a
+-- in its zone; turning off Include outdoor zone keeps only players inside; a solo player can be invited and a
 -- group's leader whispered; /tweaks dungeon opens the list on its own. Walked with the gamepad interface off and on,
 -- and from an old At the Dungeon Forever save, whose settings carry over.
 

@@ -110,9 +110,9 @@ ns.Feature({
 	key = "partyFriends",
 	category = "Automation",
 	section = "Groups and duels",
-	name = "Accept party invites from friends",
-	tooltip = "From your friends, Battle.net friends and guild. Not while you are queued for a battleground, since "
-		.. "joining could take you out of the queue. Hold Shift to answer it yourself.",
+	name = "Accept invites from friends",
+	tooltip = "Party invites from your friends, Battle.net friends and guild. Not while you are queued for a "
+		.. "battleground, since joining could take you out of the queue. Hold Shift to answer it yourself.",
 	default = false,
 	conflicts = { Leatrix("AcceptPartyFriends"), { polestar = "qol.acceptPartyFriends" } },
 })
@@ -121,9 +121,9 @@ ns.Feature({
 	key = "partyStrangers",
 	category = "Automation",
 	section = "Groups and duels",
-	name = "Decline party invites from strangers",
-	tooltip = "Invites from anyone who isn't your friend, Battle.net friend or in your guild are declined. Hold "
-		.. "Shift to answer one yourself.",
+	name = "Decline stranger invites",
+	tooltip = "Party invites from anyone who isn't your friend, Battle.net friend or in your guild are declined. "
+		.. "Hold Shift to answer one yourself.",
 	default = false,
 	conflicts = { Leatrix("NoPartyInvites"), { polestar = "qol.declinePartyStrangers" } },
 })

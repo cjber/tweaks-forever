@@ -1,4 +1,4 @@
--- XP per hour on the experience bar (UI/XPRate.lua): the rate over the last 15 minutes, the time to level at that
+-- XP per hour on XP bar (UI/XPRate.lua): the rate over the last 15 minutes, the time to level at that
 -- pace, and about how many kills or quests that is, added after Blizzard's own experience tooltip.
 local features, initializers, handlers, db, settingChanged = {}, {}, {}, {}, nil
 local ns = {

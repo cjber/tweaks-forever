@@ -12,7 +12,7 @@ ns.Feature({
 	key = KEY,
 	category = "Interface",
 	section = "Bars and alerts",
-	name = "Quest XP on the experience bar",
+	name = "Quest XP on XP bar",
 	tooltip = "Draws the XP of the quests in your log on the experience bar: the quests ready to hand in from "
 		.. "where your XP is now, then the rest of the log fainter after them. Pointing at the bar adds both "
 		.. "totals and the level they reach.",
