@@ -63,9 +63,9 @@ CHAT_REPLIES = {
     "UI/Settings.lua": (
         "the slash command's help",
         (
-            'L["/tw dungeon - show who is at the dungeon from your last Group Finder search"]',
-            'L["/tw report - show a report to copy into a bug report"]',
-            'L["/tw issue - report a bug or request a feature with a ready-made GitHub issue link"]',
+            'L["/tweaks dungeon - show who is at the dungeon from your last Group Finder search"]',
+            'L["/tweaks report - show a report to copy into a bug report"]',
+            'L["/tweaks issue - report a bug or request a feature with a ready-made GitHub issue link"]',
         ),
     ),
     # Model.Message's one-line update note.
