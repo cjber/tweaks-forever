@@ -348,7 +348,7 @@ assert(reported == "report: own line" and opened == nil, "/tweaks report shows t
 env.SlashCmdList.TWEAKSFOREVER("anything")
 assert(opened == "Tweaks Forever", "anything else opens the settings")
 
--- /tweaks help lists only commands this addon registers.
+-- /tweaks help prints its three lines and each starts with a command this addon registers.
 local printed = {}
 ns.Print = function(message)
 	printed[#printed + 1] = message
@@ -362,7 +362,16 @@ for index = 1, 10 do
 	end
 end
 assert(next(commands) ~= nil, "the addon registers slash commands")
-assert(#printed > 0, "/tweaks help prints command lines")
+assert(#printed == 3, "/tweaks help prints three lines, got " .. #printed)
+for _, prefix in ipairs({ "/tweaks dungeon", "/tweaks report", "/tweaks issue" }) do
+	local count = 0
+	for _, line in ipairs(printed) do
+		if line:sub(1, #prefix) == prefix then
+			count = count + 1
+		end
+	end
+	assert(count == 1, "one help line for " .. prefix .. ", got " .. count)
+end
 for _, line in ipairs(printed) do
 	local word = line:match("^(%S+)")
 	assert(word and commands[word], "help line starts with a registered command: " .. line)
