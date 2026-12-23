@@ -67,7 +67,7 @@ local function Highlight(frame)
 	border:SetVertexColor(1, 1, 1)
 	border:Show()
 	overlay:Show()
-	if not (canaccessvalue(target) and canaccessvalue(focus)) then
+	if not canaccessvalue(target) or not canaccessvalue(focus) then
 		if not focusBorder then
 			-- The selected border is on OVERLAY at sublevel 0. White draws over gold when both are visible.
 			focusBorder = bar:CreateTexture(nil, "OVERLAY", nil, -1)
