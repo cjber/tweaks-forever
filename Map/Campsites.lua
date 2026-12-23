@@ -255,6 +255,7 @@ local function Remaining(aura)
 	if not info then
 		return nil
 	end
+	-- wowlua-ok: every caller checks AurasSecret() first
 	return (info.expirationTime > 0 and info.expirationTime - GetTime() or 0), info.points
 end
 
