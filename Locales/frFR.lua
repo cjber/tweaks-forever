@@ -108,7 +108,7 @@ L["From your group, and not from someone in combat, so a battle resurrection is 
 L["Future Spells"] = "Sorts à venir"
 L["Future spells in spellbook"] = "Sorts à venir dans le grimoire"
 L["Game menu"] = "Menu de jeu"
-L["Keep gear groups together"] = "Regrouper l'équipement"
+L["Keep gear groups together"] = "Garder les groupes d'objets"
 L["Gear groups"] = "Groupes d'équipement"
 L["Gear: %s"] = "Équipement : %s"
 L["Goes straight to the only thing an NPC offers, or a flight master's flight map. Hold Shift to see it."] = "Va directement à la seule option d'un PNJ, ou à la carte des trajets aériens d'un maître de vol. Maintenez Maj pour la voir."

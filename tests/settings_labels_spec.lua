@@ -1,5 +1,5 @@
 -- Settings labels (UI/Settings.lua): every feature's shipped enUS name, and any buttonName, fits the settings row.
--- The row's text is one line, cut with an ellipsis. Live captures cut a 178.7 wide label and show a 170.7 wide one
+-- The row's text is one line, cut with an ellipsis. Live captures cut a 178.7 wide label and show a 171.2 wide one
 -- ("Coordinates on the world map") in full, so 172 is the limit. The client's SettingsListElementMixin indents a
 -- child row by 15, leaving 157 for a row with a parent or a buttonName.
 local WIDTHS = {}
@@ -33,18 +33,31 @@ for line in io.lines("TweaksForever.toc") do
 		local file = assert(io.open(line:gsub("\\", "/"), "r"))
 		local text = "\n" .. file:read("*a")
 		file:close()
+		local declared, matched = 0, 0
+		for _ in text:gmatch("ns%.Feature%(%s*{") do
+			declared = declared + 1
+		end
 		for block in text:gmatch("\nns%.Feature%((%b{})%)") do
-			local feature = { name = block:match('\n\tname = "(.-)"') }
-			assert(feature.name, "feature without a name in " .. line)
+			matched = matched + 1
+			local feature = { name = block:match('\n\tname = "(.-)",\n') }
+			assert(feature.name, "feature without a full name in " .. line)
 			if block:match("\n\tparent = ") then
 				feature.parent = true
 			end
-			feature.buttonName = block:match('\n\tbuttonName = "(.-)"')
+			local hasButtonName = block:match("\n\tbuttonName%s*=")
+			feature.buttonName = block:match('\n\tbuttonName = "(.-)",\n')
+			if hasButtonName then
+				assert(feature.buttonName, "feature buttonName without a full value in " .. line)
+			end
 			features[#features + 1] = feature
 		end
+		assert(
+			declared == matched,
+			("%s: %d ns.Feature declarations but %d blocks matched"):format(line, declared, matched)
+		)
 	end
 end
-assert(#features > 60, ("expected over 60 features, found %d"):format(#features))
+assert(#features > 0)
 
 local over = {}
 local function Check(label, indented)
