@@ -347,6 +347,27 @@ env.SlashCmdList.TWEAKSFOREVER("  Report ")
 assert(reported == "report: own line" and opened == nil, "/tweaks report shows the report")
 env.SlashCmdList.TWEAKSFOREVER("anything")
 assert(opened == "Tweaks Forever", "anything else opens the settings")
+
+-- /tweaks help lists only commands this addon registers.
+local printed = {}
+ns.Print = function(message)
+	printed[#printed + 1] = message
+end
+env.SlashCmdList.TWEAKSFOREVER("help")
+local commands = {}
+for index = 1, 10 do
+	local word = rawget(env, "SLASH_TWEAKSFOREVER" .. index)
+	if type(word) == "string" then
+		commands[word] = true
+	end
+end
+assert(next(commands) ~= nil, "the addon registers slash commands")
+assert(#printed > 0, "/tweaks help prints command lines")
+for _, line in ipairs(printed) do
+	local word = line:match("^(%S+)")
+	assert(word and commands[word], "help line starts with a registered command: " .. line)
+end
+
 ns.ReportLines = function()
 	error("lines broke", 0)
 end

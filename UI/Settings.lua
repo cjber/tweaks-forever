@@ -302,9 +302,9 @@ ns.Init(function()
 				Open()
 			end
 		elseif command == "help" then
-			ns.Print(L["/tw dungeon - show who is at the dungeon from your last Group Finder search"])
-			ns.Print(L["/tw report - show a report to copy into a bug report"])
-			ns.Print(L["/tw issue - report a bug or request a feature with a ready-made GitHub issue link"])
+			ns.Print(L["/tweaks dungeon - show who is at the dungeon from your last Group Finder search"])
+			ns.Print(L["/tweaks report - show a report to copy into a bug report"])
+			ns.Print(L["/tweaks issue - report a bug or request a feature with a ready-made GitHub issue link"])
 		else
 			Open()
 		end
