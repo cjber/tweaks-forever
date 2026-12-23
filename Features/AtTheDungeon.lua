@@ -32,7 +32,7 @@ ns.Feature({
 	key = ZONE,
 	category = "Interface",
 	section = "Group Finder",
-	name = "Include the dungeon's zone",
+	name = "Include outdoor zone",
 	tooltip = "Include players in the dungeon's outdoor zone too. Players with no shown location are left out.",
 	default = true,
 	parent = KEY,

@@ -11,7 +11,7 @@ ns.Feature({
 	key = KEY,
 	category = "Quests and maps",
 	section = "Quests",
-	name = "Mark the best-selling quest reward",
+	name = "Mark best-selling reward",
 	tooltip = "When a quest lets you choose a reward, a gold coin marks the one that sells to a merchant for the most."
 		.. " Nothing is chosen for you.",
 	default = true,
