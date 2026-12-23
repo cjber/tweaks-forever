@@ -26,12 +26,14 @@ local function Width(label)
 end
 assert(math.abs(Width("Quest XP on the experience bar") - 178.7) < 0.1, "the old long label measures about 178.7")
 
--- Read the Lua files the TOC lists and collect each top-level ns.Feature({ ... }) declaration.
+-- Read the Lua files the TOC lists and collect each top-level ns.Feature({ ... }) declaration. The packager ships
+-- CRLF line endings, and the package check runs this spec on its files.
 local features = {}
 for line in io.lines("TweaksForever.toc") do
-	if not line:match("^#") and line:match("%.lua%s*$") then
-		local file = assert(io.open(line:gsub("\\", "/"), "r"))
-		local text = "\n" .. file:read("*a")
+	local path = not line:match("^#") and line:match("^(.-%.lua)%s*$")
+	if path then
+		local file = assert(io.open(path:gsub("\\", "/"), "r"))
+		local text = "\n" .. file:read("*a"):gsub("\r\n", "\n")
 		file:close()
 		local declared, matched = 0, 0
 		for _ in text:gmatch("ns%.Feature%(%s*{") do
