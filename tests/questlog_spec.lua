@@ -94,13 +94,13 @@ assert(not cvar)
 local model = ns.QuestLog
 assert(#model.Entries() == 3, "headers and hidden quests never offered")
 local ids = model.Selection({ [101] = true, [102] = true, [103] = true, [104] = true, [999] = true })
-assert(table.concat(ids, ",") == "101,104", "only current visible abandonable selections")
+assert(table.concat(ids, ",") == "104,101", "only current visible abandonable selections")
 combat = true
 model.Abandon(ids)
 assert(#abandoned == 0, "no changes in combat")
 combat = false
 model.Abandon(ids)
-assert(table.concat(abandoned, ",") == "101,104", "stable IDs survive shrinking log indices")
+assert(table.concat(abandoned, ",") == "104,101", "stable IDs survive shrinking log indices")
 assert(selected == 102, "previous quest selection restored")
 model.Abandon(ids)
 assert(#abandoned == 2, "stale confirmed IDs never abandon a different quest")
@@ -217,7 +217,28 @@ env.QuestFrame:Hide()
 env.hooksecurefunc = function() end
 env.PAGE_NUMBER_WITH_MAX = "%d / %d"
 ns.On = function() end
-log = { { title = "First", questID = 101 }, { title = "Last", questID = 104 } }
+env.GRAY_FONT_COLOR = {
+	WrapTextInColorCode = function(_, text)
+		return "<" .. text .. ">"
+	end,
+}
+log = {
+	{ isHeader = true, title = "Westfall", questID = 0 },
+	{ title = "First", questID = 101 },
+	{ title = "Last", questID = 104 },
+	{ isHeader = true, title = "Duskwood", questID = 0 },
+	{ title = "Same", questID = 106 },
+	{ title = "Same", questID = 105 },
+}
+local order = {}
+for index, entry in ipairs(model.Entries()) do
+	order[index] = entry.questID .. " " .. entry.zone
+end
+assert(
+	table.concat(order, ", ") == "105 Duskwood, 106 Duskwood, 104 Westfall, 101 Westfall",
+	"lowest level first, then zone, title and ID"
+)
+log = { log[1], log[2], log[3] }
 init[2]()
 local open = Button("Abandon quests")
 -- The world map hides the quest list and shows one quest's details in its place; the button belongs to the list
@@ -250,6 +271,7 @@ assert(panel.CloseButton, "the checklist owns the template's close button")
 panel.CloseButton.scripts.OnClick(panel.CloseButton)
 assert(not panel.shown, "the close button hides the checklist")
 Click(open)
+assert(Button("Last\n<Westfall>") and Button("First\n<Westfall>"), "each quest names its zone")
 Click(selectAll)
 Click(Button("Abandon selected (2)"))
 assert(Button("Confirm abandon (2)") and #abandoned == 2, "first click only requests confirmation")
