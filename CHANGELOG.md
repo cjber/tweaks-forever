@@ -10,6 +10,15 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [2.10.1] - 2026-12-24
+
+### Fixed
+
+- **The nearby recipes card no longer covers the settings.** It hides while the settings panel is open and returns when you close it.
+- **Setting names are no longer cut off.** Eight long ones, such as Hide crafting bar and Quest XP on XP bar, are shorter, and their tooltips keep the detail.
+- Saved chat history is no longer deleted when Natter Forever, Prat or Chattynator takes over chat history.
+- **/tweaks help lists the right commands.** Typing `/tweaks help` prints `/tweaks dungeon`, `/tweaks report` and `/tweaks issue`.
+
 ## [2.10.0] - 2026-12-18
 
 <!-- discord-image: docs/screenshots/recipescout.png -->
