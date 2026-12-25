@@ -47,7 +47,7 @@ jobs:
       # gen_recipescout.py (run by check_generated) calls luajit, so it installs before the generators run.
       - name: Install LuaJIT, luacheck and StyLua
         if: steps.build.outputs.new == 'true'
-        uses: cjber/forever-core/.github/actions/toolchain@b83f67a81f789e3bd07734f348ad71e4f9bc8b7b # main
+        uses: cjber/forever-core/.github/actions/toolchain@9701fc4bdbaeed03240c831ff4e7f78f2c4511ae # main
         with:
           tools: lua stylua
       - if: steps.build.outputs.new == 'true'
