@@ -113,6 +113,8 @@ for _, name in ipairs({
 	"SetFrameStrata",
 	"SetJustifyH",
 	"SetWidth",
+	"SetHeight",
+	"EnableMouse",
 	"SetHitRectInsets",
 	"SetFontString",
 	"HookScript",
@@ -143,6 +145,12 @@ function methods:SetShown(shown)
 end
 function methods:Hide()
 	self:SetShown(false)
+end
+function methods:Show()
+	self:SetShown(true)
+end
+function methods:GetStringHeight()
+	return 40
 end
 function methods:IsShown()
 	return self.shown
@@ -216,7 +224,10 @@ env.QuestFrame = Frame()
 env.QuestFrame:Hide()
 env.hooksecurefunc = function() end
 env.PAGE_NUMBER_WITH_MAX = "%d / %d"
-ns.On = function() end
+local events = {}
+ns.On = function(event, fn)
+	events[event] = fn
+end
 log = { { title = "First", questID = 101 }, { title = "Last", questID = 104 } }
 init[2]()
 local open = Button("Abandon quests")
@@ -252,14 +263,34 @@ assert(not panel.shown, "the close button hides the checklist")
 Click(open)
 Click(selectAll)
 Click(Button("Abandon selected (2)"))
-assert(Button("Confirm abandon (2)") and #abandoned == 2, "first click only requests confirmation")
+local accept = Button("Confirm abandon (2)")
+local confirm = accept.parent
+assert(confirm.shown and #abandoned == 2, "the first click only opens the confirmation")
+events.QUEST_LOG_UPDATE()
+assert(confirm.shown, "a quest log update leaves the confirmation open")
+confirm.CloseButton.scripts.OnClick(confirm.CloseButton)
+assert(not confirm.shown and panel.shown and #abandoned == 2, "closing the confirmation never abandons quests")
+Click(Button("Abandon selected (2)"))
+assert(confirm.shown, "closing the confirmation keeps the selection")
+combat = true
+events.PLAYER_REGEN_DISABLED()
+assert(not confirm.shown and #abandoned == 2, "combat closes the confirmation")
+combat = false
+events.PLAYER_REGEN_ENABLED()
+assert(not confirm.shown, "the confirmation stays closed after combat")
+Click(Button("Abandon selected (2)"))
 Click(Button("Cancel"))
-assert(not panel.shown and #abandoned == 2, "cancel never abandons quests")
+assert(not panel.shown and not confirm.shown and #abandoned == 2, "cancel never abandons quests")
 Click(open)
 assert(
 	Button("Abandon selected (0)").enabled == false and Button("Abandon selected (0)").fitted == 210,
 	"reopening clears the selection and pending confirmation"
 )
+Click(selectAll)
+Click(Button("Abandon selected (2)"))
+Click(accept)
+assert(table.concat(abandoned, ",", 3) == "101,104", "confirming abandons the chosen quests")
+assert(not confirm.shown and panel.shown, "confirming returns to the checklist")
 -- With the feature off, the list keeps the game's own size and the button leaves with the footer.
 features.bulkAbandon.default = false
 settings.bulkAbandon()

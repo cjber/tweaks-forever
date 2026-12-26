@@ -174,12 +174,7 @@ ns.Init(function()
 	note:SetSize(344, 42)
 	note:SetJustifyH("LEFT")
 	local abandon = Button(L["Abandon selected"], 16, -420, 210, function()
-		if pending then
-			Model.Abandon(pending)
-			selected, pending = {}, nil
-		else
-			pending = Model.Selection(selected)
-		end
+		pending = Model.Selection(selected)
 		Refresh()
 	end)
 	Button(L["Cancel"], 242, -420, 120, function()
@@ -215,6 +210,65 @@ ns.Init(function()
 		end)
 		rows[index] = row
 	end
+	-- The confirmation is a dialog of its own over the checklist. It keeps the IDs chosen when it opened, so the quest
+	-- log updating behind it doesn't take it away.
+	local confirm = CreateFrame("Frame", nil, panel, "BasicFrameTemplateWithInset")
+	confirm:SetFrameStrata("FULLSCREEN_DIALOG")
+	confirm:SetPoint("CENTER")
+	confirm:SetWidth(380)
+	confirm:EnableMouse(true)
+	confirm:Hide()
+	local heading = confirm:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	heading:SetPoint("TOP", 0, -7)
+	heading:SetText(L["Abandon quests"])
+	local list = confirm:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	list:SetPoint("TOPLEFT", 18, -36)
+	list:SetWidth(344)
+	list:SetJustifyH("LEFT")
+	local function Dismiss()
+		pending = nil
+		Refresh()
+	end
+	confirm.CloseButton:SetScript("OnClick", Dismiss)
+	local accept = CreateFrame("Button", nil, confirm, "SharedButtonSmallTemplate")
+	accept:SetSize(210, 24)
+	accept:SetPoint("BOTTOMLEFT", 16, 14)
+	accept:SetScript("OnClick", function()
+		local ids = pending
+		selected, pending = {}, nil
+		if ids then
+			Model.Abandon(ids)
+		end
+		Refresh()
+	end)
+	local decline = CreateFrame("Button", nil, confirm, "SharedButtonSmallTemplate")
+	decline:SetSize(120, 24)
+	decline:SetPoint("BOTTOMRIGHT", -16, 14)
+	decline:SetText(L["Cancel"])
+	ns.FitButton(decline, 120)
+	decline:SetScript("OnClick", Dismiss)
+	local function RefreshConfirm()
+		if not pending or #pending == 0 or InCombatLockdown() then
+			pending = nil
+			confirm:Hide()
+			return
+		end
+		local lines = { L["Abandon these quests? Their progress and associated quest items will be lost."], "" }
+		local chosen = {} ---@type table<integer, boolean>
+		for _, id in ipairs(pending) do
+			chosen[id] = true
+		end
+		for _, info in ipairs(Model.Entries()) do
+			if chosen[info.questID] then
+				lines[#lines + 1] = ns.QuestTitle(info.questID, info.title)
+			end
+		end
+		list:SetText(table.concat(lines, "\n"))
+		accept:SetText(L["Confirm abandon (%d)"]:format(#pending))
+		ns.FitButton(accept, 210)
+		confirm:SetHeight(list:GetStringHeight() + 90)
+		confirm:Show()
+	end
 	Refresh = function()
 		local entries = Model.Entries()
 		local count = math.max(1, math.ceil(#entries / PAGE_SIZE))
@@ -232,17 +286,14 @@ ns.Init(function()
 		end
 		local ids = Model.Selection(selected)
 		abandon:SetEnabled(#ids > 0 and not InCombatLockdown())
-		abandon:SetText(
-			pending and L["Confirm abandon (%d)"]:format(#pending) or L["Abandon selected (%d)"]:format(#ids)
-		)
+		abandon:SetText(L["Abandon selected (%d)"]:format(#ids))
 		ns.FitButton(abandon, 210)
-		note:SetText(
-			pending and L["Abandon these quests? Their progress and associated quest items will be lost."]
-				or L["Choose quests to abandon. Nothing is removed until you confirm."]
-		)
+		note:SetText(L["Choose quests to abandon. Nothing is removed until you confirm."])
+		RefreshConfirm()
 	end
 	panel:SetScript("OnHide", function()
 		selected, pending, page = {}, nil, 1
+		confirm:Hide()
 	end)
 	panel:SetScript("OnShow", Refresh)
 	-- The quest log puts its search box above the list, in a header band it keeps clear. Reserve a matching footer
@@ -281,7 +332,6 @@ ns.Init(function()
 	ns.OnSettingChanged("bulkAbandon", Setting)
 	for _, event in ipairs({ "QUEST_LOG_UPDATE", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
 		ns.On(event, function()
-			pending = nil
 			if panel:IsShown() then
 				Refresh()
 			end
