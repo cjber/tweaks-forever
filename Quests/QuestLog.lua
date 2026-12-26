@@ -28,15 +28,44 @@ ns.Feature({
 local Model = {}
 ns.QuestLog = Model
 
----@return QuestInfo[]
+---@class TFQuestLogEntry
+---@field questID integer
+---@field title string
+---@field level number
+---@field zone string
+
+---@param a TFQuestLogEntry
+---@param b TFQuestLogEntry
+---@return boolean
+local function LowestLevelFirst(a, b)
+	if a.level ~= b.level then
+		return a.level < b.level
+	elseif a.zone ~= b.zone then
+		return a.zone < b.zone
+	elseif a.title ~= b.title then
+		return a.title < b.title
+	end
+	return a.questID < b.questID
+end
+
+---@return TFQuestLogEntry[]
 function Model.Entries()
-	local entries = {}
+	local entries = {} ---@type TFQuestLogEntry[]
+	local zone = "" -- the log lists each zone's header before its quests
 	for index = 1, C_QuestLog.GetNumQuestLogEntries() do
 		local info = C_QuestLog.GetInfo(index)
-		if info and not info.isHeader and not info.isHidden and info.questID > 0 then
-			entries[#entries + 1] = info
+		if info and info.isHeader then
+			zone = info.title or ""
+		elseif info and not info.isHidden and info.questID > 0 then
+			entries[#entries + 1] = {
+				questID = info.questID,
+				title = info.title,
+				level = C_QuestLog.GetQuestDifficultyLevel(info.questID) or 0,
+				zone = zone,
+			}
 		end
 	end
+	table.sort(entries, LowestLevelFirst)
 	return entries
 end
 
@@ -224,7 +253,11 @@ ns.Init(function()
 			local info = entries[(page - 1) * PAGE_SIZE + index]
 			row:SetShown(info ~= nil)
 			if info then
-				row:SetText(ns.QuestTitle(info.questID, info.title))
+				local text = ns.QuestTitle(info.questID, info.title)
+				if info.zone ~= "" then
+					text = text .. "\n" .. GRAY_FONT_COLOR:WrapTextInColorCode(info.zone)
+				end
+				row:SetText(text)
 				row:SetChecked(not not selected[info.questID])
 				row:SetEnabled(not InCombatLockdown() and Model.CanAbandon(info.questID))
 				Tint(row, info.questID)
