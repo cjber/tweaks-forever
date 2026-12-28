@@ -203,6 +203,12 @@ assert(
 	learnedConflagrate[1293818] and learnedConflagrate[1293818].cost == 430,
 	"the talent offers saved Conflagrate at its fee"
 )
+local warlock = Model.Spells(ns.ClassSpells.WARLOCK, nil, 1, Describe, SetKnown(conflagrateTalent))
+assert(not warlock[18930], "Conflagrate rank 4 waits for ranks 2 and 3")
+local conflagrateRanks = { [1293818] = true, [17962] = true, [18930] = true }
+for _, entry in ipairs(Model.Choose(warlock, 593, 48, SetKnown(conflagrateTalent))) do
+	assert(not conflagrateRanks[entry.id], "no Conflagrate rank is offered at 48")
+end
 
 local mage = ns.ClassSpells.MAGE
 assert(Model.Spells(mage, nil, DWARF, Describe, Known)[3561], "Teleport: Stormwind for a Dwarf")

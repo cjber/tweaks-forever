@@ -92,17 +92,31 @@ class GenerateTest(unittest.TestCase):
         taught = teachings([learn(8057, 8056), learn(1324, 529)], [learn(8057, 1), learn(20609, 20608)])
         self.assertEqual(taught[8057], {8056}, "Classic Era's teaching spell wins over Forever's")
         forever = {
-            "Spell": [{"ID": "403", "NameSubtext_lang": "Rank 1"}, {"ID": "529", "NameSubtext_lang": "Rank 2"}],
+            "Spell": [
+                {"ID": "403", "NameSubtext_lang": "Rank 1"},
+                {"ID": "529", "NameSubtext_lang": "Rank 2"},
+                {"ID": "801", "NameSubtext_lang": "Rank 1"},
+                {"ID": "802", "NameSubtext_lang": "Rank 2"},
+            ],
             "SpellName": [
                 {"ID": "8056", "Name_lang": "Frost Shock"},
                 {"ID": "403", "Name_lang": "Lightning Bolt"},
                 {"ID": "529", "Name_lang": "Lightning Bolt"},
+                {"ID": "801", "Name_lang": "Healing Wave"},
+                {"ID": "802", "Name_lang": "Healing Wave"},
             ],
             "SkillLine": [
                 {"ID": "375", "DisplayName_lang": "Elemental Combat", "CategoryID": "7"},
+                {"ID": "374", "DisplayName_lang": "Restoration", "CategoryID": "7"},
                 {"ID": "208", "DisplayName_lang": "Pet - Wolf", "CategoryID": "7"},
             ],
-            "SkillLineAbility": [ability(8056, 375, low=0b100), ability(403, 375), ability(529, 375)],
+            "SkillLineAbility": [
+                ability(8056, 375, low=0b100),
+                ability(403, 375),
+                ability(529, 375),
+                ability(801, 374),
+                ability(802, 374),
+            ],
             "ChrRaces": RACES,
         }
         result, stats = generate(tables, taught, forever)
@@ -156,8 +170,21 @@ class RankNeedsTest(unittest.TestCase):
         }
         self.assertEqual(
             rank_needs({30}, by_rank),
-            {20: [10], 21: [10], 30: [10, 20, 21]},
+            {20: [10], 21: [10], 30: [20, 21]},
             "the untrained rank's spells and its trained successor",
+        )
+
+    def test_untrained_ranks_restart_the_chain(self):
+        by_rank = {
+            (574, "Spell", 1): {10},
+            (574, "Spell", 2): {20},
+            (574, "Spell", 3): {30},
+            (574, "Spell", 4): {40},
+            (574, "Spell", 5): {50},
+        }
+        self.assertEqual(
+            rank_needs({40, 50}, by_rank),
+            {20: [10], 30: [20], 40: [30], 50: [30, 40]},
         )
 
     def test_a_rank_above_an_untrained_middle_rank_needs_only_that_rank(self):

@@ -10,9 +10,10 @@ spells, so its own SpellEffect only fills in the rest. Forever's SkillLineAbilit
 on its class skill line (the spellbook tab), kept by SkillLine ID as the tab's name is in the client's locale,
 and names the races it is for. Where a spell follows a rank (by its "Rank N" subtext) that no trainer
 teaches, such as a talent, a quest reward or a starting spell, the class's needs table names that rank for the
-spell: it has to be known first. Every later rank carries the need on, naming that rank and each rank before it,
-because the client can stop counting a lower rank as known once a higher one replaces it. A rank no trainer teaches
-still gets its entry, so a spell only a trainer visit records is gated too.
+spell: it has to be known first. A later trained rank carries the need on through the trained ranks before it,
+because the client can stop counting a lower rank as known once a higher one replaces it, while an untrained rank
+starts the chain again with the rank before it. A rank no trainer teaches still gets its entry, so a spell only a
+trainer visit records is gated too.
 
 A learned spell Forever's client doesn't know, or that sits on no class skill line, is left out and counted;
 so are rows gated on a skill rank (rogue poisons). A trainer visit in game records the server's own list,
@@ -223,7 +224,7 @@ def for_class(row, bit):
 
 
 def rank_needs(trained, by_rank):
-    """Spell ID -> sorted earlier ranks that must be known first, resolved in rank order."""
+    """Spell ID -> sorted earlier ranks that must be known first, with untrained ranks restarting the chain."""
     chains = defaultdict(dict)
     for (line, name, rank), spells in by_rank.items():
         chains[(line, name)][rank] = spells
@@ -232,9 +233,9 @@ def rank_needs(trained, by_rank):
         needs = {}
         for rank in sorted(ranks):
             previous = ranks.get(rank - 1, set())
-            earlier = previous & trained or previous
+            taught = previous & trained
             inherited = needs.get(rank - 1, set())
-            needed = inherited | earlier if inherited or not previous & trained else set()
+            needed = (inherited and inherited | taught) if taught else previous
             needs[rank] = needed
             if needed:
                 for spell in ranks[rank] & trained or ranks[rank]:
@@ -268,7 +269,6 @@ def generate(tables, taught, forever):
         bit = 1 << (klass - 1)
         by_rank = ranks(abilities, names, subtexts, bit)
         trained = {spell for k, spell in learned if k == klass}
-        needs = rank_needs(trained, by_rank)
         rows = []
         for spell in sorted(trained):
             if spell not in names:
@@ -286,6 +286,7 @@ def generate(tables, taught, forever):
             races = race_ids([(int(r["RaceMasks_0"]), int(r["RaceMasks_1"])) for r in own], forever["ChrRaces"])
             rows.append((spell, level, cost, line_ids[0], races))
         used = sorted({line for _, _, _, line, _ in rows})
+        needs = rank_needs(trained, {key: spells for key, spells in by_rank.items() if key[0] in used})
         class_trainers, unused = trainers(trainer_class, klass)
         stats["unused"] += unused
         stats["kept"] += len(class_trainers)
