@@ -87,7 +87,7 @@ talent) you lack is left out, also after a trainer visit.
 
 It answers whether or not the spellbook shows Future Spells: a caller such as Adventure Guide Forever plans a
 trainer visit from it, and turning the display off shouldn't hide the visit. Trainer rows are recorded only while
-the feature is on, so with it off the answer is the baked list's.
+the feature is on. With it off, rows from earlier visits still count, and the baked list answers for the rest.
 
 It returns `nil, "loading"` before login, while the spellbook isn't known yet, and in combat, when the work waits.
 A class with nothing to learn returns `{}`.
