@@ -82,7 +82,8 @@ end)
 The class trainer spells your level allows that you haven't learned, next rank only, without weapon skills or riding,
 as fresh `{spellID, name, level, cost, line, lineID, general}` tables. `line` is the spellbook tab's localised name,
 `lineID` its SkillLine ID. A General tab spell (Dual Wield, Parry, Plate Mail) has `general` set and its own skill
-line as `lineID`. `cost` is missing when the fee isn't known.
+line as `lineID`. `cost` is missing when the fee isn't known. A rank whose earlier, untrained rank (such as a
+talent) you lack is left out, also after a trainer visit.
 
 It answers whether or not the spellbook shows Future Spells: a caller such as Adventure Guide Forever plans a
 trainer visit from it, and turning the display off shouldn't hide the visit. Trainer rows are recorded only while

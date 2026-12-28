@@ -114,10 +114,12 @@ local function AnyKnown(ids, Known)
 	return false
 end
 
--- What your class trainer teaches: your class's baked list, less other races' spells and ranks whose untrained
--- earlier rank you lack, with the rows a trainer visit recorded laid over it, as the server has the last word on
--- level and fee. A baked spell the client can't describe is left out, never guessed at; one on a line that is not
--- a class line goes on the General tab.
+-- What your class trainer teaches: your class's baked list without other races' spells or ranks whose prerequisite
+-- in baked.needs you lack, with a trainer visit's rows laid over it, since the server has the last word on level
+-- and fee. A saved row whose spell is in baked.needs faces the same check at call time, without changing the row,
+-- so its fee returns with the talent. A spell not in baked.needs stays offered. A known spell stays so Choose can
+-- hide lower ranks. A baked spell the client can't describe is left out, never guessed at; one on a line that is
+-- not a class line goes on the General tab.
 ---@param baked TFClassSpells?
 ---@param live table<integer, TFTrainerSpell>?
 ---@param race integer
@@ -128,8 +130,11 @@ function Model.Spells(baked, live, race, Describe, Known)
 	---@type table<integer, TFTrainerSpell>
 	local spells = {}
 	local lines = baked and baked.lines or {}
+	local function Allowed(id)
+		return Known(id) or AnyKnown(baked and baked.needs[id], Known)
+	end
 	for _, row in ipairs(baked and baked.spells or {}) do
-		local facts = (not row.races or tContains(row.races, race)) and AnyKnown(row.needs, Known) and Describe(row[1])
+		local facts = (not row.races or tContains(row.races, race)) and Allowed(row[1]) and Describe(row[1])
 		if facts then
 			spells[row[1]] = {
 				name = facts.name,
@@ -143,7 +148,9 @@ function Model.Spells(baked, live, race, Describe, Known)
 		end
 	end
 	for id, spell in pairs(live or {}) do
-		spells[id] = spell
+		if Allowed(id) then
+			spells[id] = spell
+		end
 	end
 	return spells
 end

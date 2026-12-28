@@ -14,7 +14,24 @@ local ns = {
 		table.insert(handlers[event], fn)
 	end,
 }
-local NAMES = { [403] = "Lightning Bolt", [529] = "Lightning Bolt", [548] = "Lightning Bolt", [915] = "Lightning Bolt" }
+local NAMES = {
+	[403] = "Lightning Bolt",
+	[529] = "Lightning Bolt",
+	[548] = "Lightning Bolt",
+	[915] = "Lightning Bolt",
+	[5570] = "Insect Swarm",
+	[24974] = "Insect Swarm",
+	[24975] = "Insect Swarm",
+	[24976] = "Insect Swarm",
+	[24977] = "Insect Swarm",
+}
+local RANKS = {
+	[5570] = "Rank 1",
+	[24974] = "Rank 2",
+	[24975] = "Rank 3",
+	[24976] = "Rank 4",
+	[24977] = "Rank 5",
+}
 local known, level, class, combat = { [403] = true, [529] = true }, 18, "SHAMAN", false
 local tabName = "Elemental Combat"
 -- A synthetic QuestieDB: made-up names and spawns for two of the Shaman trainers the data lists, on a made-up area 10
@@ -117,8 +134,8 @@ local env = setmetatable({
 		GetSpellInfo = function(id)
 			return { name = NAMES[id] or tostring(id), iconID = id }
 		end,
-		GetSpellSubtext = function()
-			return ""
+		GetSpellSubtext = function(id)
+			return RANKS[id] or ""
 		end,
 	},
 	C_SpellBook = {
@@ -532,6 +549,52 @@ assert(Find(API.TrainableSpells(), 915).general == false, "and a class tab's is 
 class = "DEATHKNIGHT"
 env.TweaksForeverCharDB = nil
 assert(#API.TrainableSpells() == 0, "no list, no answer")
+
+-- A Druid's Insect Swarm ranks inherit the need for talent 5570, in baked and saved rows alike.
+class = "DRUID"
+level = 30
+known = {}
+local function Insect(list)
+	for _, spell in ipairs(list or {}) do
+		if spell.name == "Insect Swarm" then
+			return spell
+		end
+	end
+end
+assert(not Insect(API.TrainableSpells()), "Insect Swarm waits for the talent, unsaved")
+level = 40
+assert(not Insect(API.TrainableSpells()), "and its later ranks inherit the need")
+env.TweaksForeverCharDB = {
+	trainer = {
+		[24974] = { name = "Insect Swarm", rank = "Rank 2", level = 30, cost = 250, icon = 1, lineID = 574 },
+		[24975] = { name = "Insect Swarm", rank = "Rank 3", level = 40, cost = 650, icon = 1, lineID = 574 },
+	},
+}
+assert(not Insect(API.TrainableSpells()), "saved rows wait for the talent too")
+known = { [5570] = true }
+level = 30
+env.TweaksForeverCharDB = nil
+local insect = Insect(API.TrainableSpells())
+assert(insect and insect.spellID == 24974 and insect.cost == 300, "the talent unlocks rank 2 at its baked fee")
+env.TweaksForeverCharDB = {
+	trainer = { [24974] = { name = "Insect Swarm", rank = "Rank 2", level = 30, cost = 250, icon = 1, lineID = 574 } },
+}
+insect = Insect(API.TrainableSpells())
+assert(insect and insect.spellID == 24974 and insect.cost == 250, "a saved fee returns with the talent")
+known = {}
+assert(not Insect(API.TrainableSpells()), "dropping the talent hides the saved row")
+assert(env.TweaksForeverCharDB.trainer[24974].cost == 250, "and keeps its saved row")
+local heardTalent = {}
+local unsubscribeTalent = API.Subscribe(function(changes)
+	heardTalent[#heardTalent + 1] = changes
+end)
+assert(#heardTalent == 0, "the subscriber starts from the hidden saved row")
+known[5570] = true
+Fire("SPELLS_CHANGED")
+assert(#heardTalent == 0, "the next frame, not the event")
+Frame()
+assert(#heardTalent == 1 and heardTalent[1].trainable == true, "the talent change names trainable")
+unsubscribeTalent()
 
 -- The player's own junk marks: the feature's off answer, then the marks the bag coin is drawn from.
 active.markJunk = false

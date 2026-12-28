@@ -9,6 +9,7 @@ from tools.gen_classspells import (
     generate,
     generate_pets,
     race_ids,
+    rank_needs,
     teachings,
     values,
 )
@@ -109,12 +110,76 @@ class GenerateTest(unittest.TestCase):
             result["SHAMAN"],
             (
                 [375],
-                [(529, 8, 100, 375, [403], None), (8056, 20, 2200, 375, None, [3])],
+                [(529, 8, 100, 375, None), (8056, 20, 2200, 375, [3])],
+                {529: [403]},
                 [10, 11],
             ),
         )
         self.assertEqual((stats["SHAMAN"], stats["not_in_client"], stats["skill_gated"]), (2, 1, 1))
         self.assertEqual(stats["trainers"], 2)
+
+
+class RankNeedsTest(unittest.TestCase):
+    def test_needs_inherit_in_rank_order_not_spell_id_order(self):
+        by_rank = {
+            (574, "Insect Swarm", 4): {50},
+            (574, "Insect Swarm", 3): {100},
+            (574, "Insect Swarm", 2): {500},
+            (574, "Insect Swarm", 1): {900},
+        }
+        self.assertEqual(
+            rank_needs({500, 100, 50}, by_rank),
+            {500: [900], 100: [500, 900], 50: [100, 500, 900]},
+        )
+
+    def test_several_ids_of_one_rank_are_handled(self):
+        by_rank = {
+            (574, "Spell", 1): {20, 10},
+            (574, "Spell", 2): {30, 31},
+            (574, "Spell", 3): {40},
+        }
+        self.assertEqual(
+            rank_needs({30, 40}, by_rank),
+            {30: [10, 20], 40: [10, 20, 30]},
+            "a rank with a trained spell emits only its trained spells",
+        )
+        self.assertEqual(
+            rank_needs({30, 31, 40}, by_rank),
+            {30: [10, 20], 31: [10, 20], 40: [10, 20, 30, 31]},
+        )
+
+    def test_an_untrained_rank_emits_every_spell_of_its_rank(self):
+        by_rank = {
+            (574, "Spell", 1): {10},
+            (574, "Spell", 2): {20, 21},
+            (574, "Spell", 3): {30},
+        }
+        self.assertEqual(
+            rank_needs({30}, by_rank),
+            {20: [10], 21: [10], 30: [10, 20, 21]},
+            "the untrained rank's spells and its trained successor",
+        )
+
+    def test_a_rank_above_an_untrained_middle_rank_needs_only_that_rank(self):
+        by_rank = {
+            (574, "Spell", 1): {10},
+            (574, "Spell", 2): {20},
+            (574, "Spell", 3): {30},
+            (574, "Spell", 4): {40},
+        }
+        self.assertEqual(
+            rank_needs({10, 30, 40}, by_rank),
+            {30: [20], 40: [20, 30]},
+        )
+
+    def test_a_chain_without_an_untrained_rank_needs_nothing(self):
+        by_rank = {
+            (574, "Spell", 1): {10},
+            (574, "Spell", 2): {20},
+            (574, "Spell", 3): {30},
+            (574, "Other", 1): {40},
+        }
+        self.assertEqual(rank_needs({10, 20, 30, 40}, by_rank), {})
 
 
 class PetFamiliesTest(unittest.TestCase):
@@ -207,7 +272,7 @@ class TrainersTest(unittest.TestCase):
         result, stats = self.generate_trainers(
             [creature(101, 7, name="Murak"), creature(100, 7, name="Siln"), creature(102, 7, name="[UNUSED] Test")]
         )
-        self.assertEqual(result["SHAMAN"][2], [100, 101])
+        self.assertEqual(result["SHAMAN"][3], [100, 101])
         self.assertEqual((stats["unused"], stats["kept"]), (1, 2))
 
 
