@@ -221,6 +221,17 @@ ns.Init(function()
 	target:SetAttribute("type", "macro")
 	local lastName
 
+	-- The secure handler can still use the last assignments in combat without another PreClick update.
+	local function ClearDisabled()
+		if not ns.Active(KEY) and not InCombatLockdown() then
+			item:SetAttribute("item", nil)
+			target:SetAttribute("macrotext", nil)
+			lastName = nil
+		end
+	end
+	ns.OnSettingChanged(KEY, ClearDisabled)
+	ns.On("PLAYER_REGEN_ENABLED", ClearDisabled)
+
 	-- A key press clicks twice (down and up) and the secure handler acts on one, as ActionButtonUseKeyDown says;
 	-- only that one picks, so the target cycle moves once per press.
 	---@param down boolean?

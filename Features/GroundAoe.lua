@@ -73,7 +73,17 @@ ns.Feature({
 	end,
 })
 
--- The saved spell is a string: the settings dropdown keeps its choice as text, and "" means none learned yet.
+local function WatchBook(refresh)
+	ns.On("SPELLS_CHANGED", refresh)
+	ns.On("PLAYER_TALENT_UPDATE", refresh)
+	ns.On("PLAYER_SPECIALIZATION_CHANGED", function(unit)
+		if unit == "player" then
+			refresh()
+		end
+	end)
+end
+
+-- The saved choice is a spell ID as text. An empty string means no choice.
 ns.Feature({
 	key = SPELL,
 	category = "Interface",
@@ -84,6 +94,7 @@ ns.Feature({
 	default = "",
 	parent = KEY,
 	perCharacter = true,
+	watchOptions = ns.isRetail and WatchBook or nil,
 	options = function()
 		local known = ns.GroundAoe.Known()
 		if #known == 0 then
@@ -346,12 +357,15 @@ local function Setup()
 end
 ns.Init(Setup)
 
-ns.On("SPELLS_CHANGED", function()
-	if button then
-		Model.Normalize()
-		Model.Apply()
-	end
-end)
+-- Retail refreshes the spell setting through WatchBook. Its value change callback applies the macro.
+if not ns.isRetail then
+	ns.On("SPELLS_CHANGED", function()
+		if button then
+			Model.Normalize()
+			Model.Apply()
+		end
+	end)
+end
 
 ns.On("PLAYER_REGEN_ENABLED", function()
 	if ns.isRetail and not button and ns.db then

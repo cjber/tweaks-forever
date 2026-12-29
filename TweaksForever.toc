@@ -41,7 +41,7 @@ Data\ForeverQuests.lua [AllowLoadGameType camelot]
 Data\RecipeScoutRecipes.lua [AllowLoadGameType camelot]
 Data\RecipeScoutPatterns.lua [AllowLoadGameType camelot]
 Data\DungeonMapArt.lua [AllowLoadGameType camelot]
-Data\Credits.lua [AllowLoadGameType camelot]
+Data\Credits.lua
 Core\Secret.lua
 Core\Core.lua
 Core\ItemInfo.lua

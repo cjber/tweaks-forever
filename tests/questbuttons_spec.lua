@@ -3,7 +3,13 @@
 -- still needs, a different one each press.
 local features, initializers = {}, {}
 local db = { questButtons = true }
+local callbacks = {}
+local function Register(name, fn)
+	callbacks[name] = fn
+end
 local ns = {
+	On = Register,
+	OnSettingChanged = Register,
 	L = setmetatable({}, {
 		__index = function(_, key)
 			return key
@@ -86,6 +92,7 @@ local env = setmetatable({
 		local button = { attributes = {}, scripts = {} }
 		button.RegisterForClicks = function() end
 		function button:SetAttribute(key, value)
+			assert(not combat, "secure attributes cannot change in combat")
 			self.attributes[key] = value
 		end
 		function button:SetScript(script, fn)
@@ -162,7 +169,21 @@ target.scripts.PreClick(target, "LeftButton", true)
 assert(target.attributes.macrotext == nil, "with keys acting on release, the down press doesn't pick")
 target.scripts.PreClick(target, "LeftButton", false)
 assert(target.attributes.macrotext ~= nil, "the release does")
+Press(item)
+assert(item.attributes.item and target.attributes.macrotext)
 db.questButtons = false
+callbacks.questButtons()
+assert(not item.attributes.item and not target.attributes.macrotext, "disable clears both keys without a press")
+db.questButtons = true
+callbacks.questButtons()
+Press(item)
+Press(target)
+combat, db.questButtons = true, false
+callbacks.questButtons()
+assert(item.attributes.item and target.attributes.macrotext, "lockdown keeps the current actions")
+combat = false
+callbacks.PLAYER_REGEN_ENABLED()
+assert(not item.attributes.item and not target.attributes.macrotext, "combat end clears both keys without a press")
 Press(item)
 Press(target)
 assert(item.attributes.item == nil and target.attributes.macrotext == nil, "switched off, the keys do nothing")

@@ -180,10 +180,9 @@ scenario("Ground AoE Forever's spell and key carry over once", function(sim)
 	sim:expectNoErrors(ADDON)
 end)
 
-scenario("with no ground spell learned, the Spell row's text fits its dropdown in every language", function(sim)
-	dofile("tests/sim/forever_core.lua").install(sim)
+local function SpellRow(sim, learned)
 	local G = sim.G
-	StubClient(sim, {})
+	StubClient(sim, learned)
 	sim.impl["C_SettingsUtil.OpenSettingsPanel"] = function(categoryID, scrollTo)
 		G.SettingsPanel:OpenToCategory(categoryID, scrollTo)
 	end
@@ -199,7 +198,6 @@ scenario("with no ground spell learned, the Spell row's text fits its dropdown i
 	end)
 	sim:advance(0.2)
 	local box = G.SettingsPanel:GetSettingsList().ScrollBox
-	local text
 	for index = 1, box:GetDataProvider():GetSize() do
 		sim:input(function()
 			box:ScrollToElementDataIndex(index, nil, nil, true)
@@ -207,10 +205,74 @@ scenario("with no ground spell learned, the Spell row's text fits its dropdown i
 		sim:advance(0.05)
 		local row = box:FindFrame(box:GetDataProvider():Find(index))
 		if row and row.Text and row.Text:GetText() == "Spell" then
-			text = row.Control.Dropdown.Text
-			break
+			return row
 		end
 	end
+	error("missing Spell row")
+end
+
+if not selected or selected == "retail" then
+	for _, gamepad in ipairs({ false, true }) do
+		local label = gamepad and "slider" or "dropdown"
+		local options = { flavor = "retail", addons = dofile("tests/forever_core.lua").addons() }
+		scenario("retail spell " .. label .. " follows the active spellbook", options, function(sim)
+			sim:setGamepad(gamepad)
+			local learned = { [2120] = true }
+			local row = SpellRow(sim, learned)
+			local G = sim.G
+			local char = G.TweaksForeverCharDB
+			local setting = G.Settings.GetSetting("TweaksForever_groundAoeSpell")
+			local button = G.TweaksForeverGroundAoeButton
+			local function Check(max, index, name)
+				sim:advance(0.05)
+				sim:expectNoErrors(ADDON)
+				if gamepad then
+					local slider = row.SliderWithSteppers.Slider
+					assert(select(2, slider:GetMinMaxValues()) == max, "visible slider range")
+					assert(slider:GetValue() == index, "visible spell index")
+					assert(row:GetElementData():GetTooltip():find(name, 1, true), "current tooltip")
+				else
+					assert(row.Control.Dropdown.Text:GetText() == name, "current dropdown selection")
+				end
+			end
+			sim:input(function()
+				if gamepad then
+					row.SliderWithSteppers:OnStepperClicked(true)
+				else
+					setting:SetValue("2120")
+				end
+			end)
+			Check(2, 2, "Flamestrike")
+			learned[10] = true
+			sim:event("PLAYER_TALENT_UPDATE")
+			Check(3, 3, "Flamestrike")
+			assert(char.groundAoeSpell == "2120", "inserting an earlier spell keeps the chosen ID")
+			learned[2120] = nil
+			sim:event("PLAYER_SPECIALIZATION_CHANGED", "player")
+			Check(2, 1, "Choose a spell")
+			assert(not button:GetAttribute("macrotext"), "no replacement cast")
+			assert(char.groundAoeSpell == "2120", "a temporary absence keeps the choice")
+			learned[10] = nil
+			sim:event("SPELLS_CHANGED")
+			Check(1, 1, "None learned yet")
+			learned[2120] = true
+			sim:event("SPELLS_CHANGED")
+			Check(2, 2, "Flamestrike")
+			assert(button:GetAttribute("macrotext"):find("Flamestrike", 1, true))
+			learned[2120] = nil
+			sim:event("SPELLS_CHANGED")
+			sim:input(function()
+				G.SettingsPanel:SetCurrentCategorySettingsToDefaults()
+			end)
+			sim:expectNoErrors(ADDON)
+			assert(char.groundAoeSpell == "", "reset clears a spell even when it is unavailable")
+		end)
+	end
+end
+
+scenario("with no ground spell learned, the Spell row's text fits its dropdown in every language", function(sim)
+	dofile("tests/sim/forever_core.lua").install(sim)
+	local text = SpellRow(sim, {}).Control.Dropdown.Text
 	assert(text and text:GetText() == "None learned yet", "the Spell row says no spell is learned")
 	assert(not text:IsTruncated(), "the English text fits")
 	for _, code in ipairs({ "deDE", "esES", "esMX", "frFR", "koKR", "ptBR", "ruRU", "zhCN", "zhTW" }) do

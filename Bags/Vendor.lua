@@ -98,6 +98,12 @@ end
 
 -- Set while a merchant is open and the repair is still waiting for money: junk sold here can pay for it.
 local owed = false
+local skipped = false
+
+local function Skip(cost)
+	skipped = ns.isRetail
+	ns.Print(L["repair skipped (%s)."]:format(C_CurrencyInfo.GetCoinTextureString(cost)))
+end
 
 -- Repair everything if the guild or your money covers it. `quiet` leaves a shortfall unannounced, for retries.
 ---@param quiet boolean?
@@ -117,8 +123,9 @@ local function Repair(quiet)
 	if GuildCovers(cost) then
 		RepairAllItems(true)
 		ns.Print(L["repaired for %s from guild funds."]:format(C_CurrencyInfo.GetCoinTextureString(cost)))
-	elseif ns.isRetail and ns.Active("repairGuild") then
-		ns.Print(L["repair skipped (%s)."]:format(C_CurrencyInfo.GetCoinTextureString(cost)))
+	elseif ns.isRetail and ns.db.repairGuild then
+		-- A conflict can prevent guild repairs without giving us permission to spend personal gold.
+		Skip(cost)
 	elseif (Read(GetMoney()) or 0) >= cost then
 		RepairAllItems()
 		ns.Print(L["repaired for %s."]:format(C_CurrencyInfo.GetCoinTextureString(cost)))
@@ -132,6 +139,9 @@ end
 
 -- Shift held as the merchant opens skips the repair for this visit, saying so when there was one to do.
 ns.On("MERCHANT_SHOW", function()
+	if skipped then
+		return
+	end
 	owed = false
 	if not IsShiftKeyDown() then
 		Repair()
@@ -140,7 +150,7 @@ ns.On("MERCHANT_SHOW", function()
 	local cost, canRepair = GetRepairAllCost()
 	cost = Read(cost)
 	if cost and ns.Active("repair") and Read(CanMerchantRepair()) and Read(canRepair) and cost > 0 then
-		ns.Print(L["repair skipped (%s)."]:format(C_CurrencyInfo.GetCoinTextureString(cost)))
+		Skip(cost)
 	end
 end)
 
@@ -152,5 +162,5 @@ ns.On("PLAYER_MONEY", function()
 end)
 
 ns.On("MERCHANT_CLOSED", function()
-	owed = false
+	owed, skipped = false, false
 end)

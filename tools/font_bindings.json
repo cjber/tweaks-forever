@@ -630,8 +630,8 @@
     },
     {
       "source": "UI/Settings.lua",
-      "sha256": "33e67edfeb06911d17737f3f263c74178aabff3b417e8a248a2578490a2e3e48",
-      "review": "Read AddSetting, Tooltip, Nest, registration and slash callers. Localized feature/category/button/option labels are handed to Blizzard secure settings initializers rather than an explicitly owned FontString. No font contract is inferred from those helper arguments. Tooltip descriptions, dropdown menus, addon compartment callbacks and chat output are excluded.",
+      "sha256": "76441862c55f4391e5722c69834da6b51c9fea034fd410654d43c3da225512c9",
+      "review": "AddSetting and RefreshSlider pass localized labels to Blizzard settings initializers. Blizzard owns the font strings. Tooltip descriptions, dropdown menus, addon compartment callbacks and chat output are excluded.",
       "bindings": []
     },
     {

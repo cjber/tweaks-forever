@@ -467,4 +467,67 @@ do
 	registered = before
 end
 
+-- A spell choice is a character's spell ID. A slider position belongs only to the list shown with it.
+do
+	local choices = { { "", "Choose a spell" }, { "2120", "Flamestrike" } }
+	local refresh, changed
+	ns.isRetail, gamepad, registered = true, true, {}
+	ns.OnSettingChanged = function(key, fn)
+		assert(key == "groundAoeSpell")
+		changed = fn
+	end
+	env.TweaksForeverCharDB = { groundAoeSpell = "2120" }
+	env.SettingsPanel.IsShown = function()
+		return false
+	end
+	env.Settings.CreateSettingInitializerData = function(setting, options, tooltip)
+		return { setting = setting, options = options, tooltip = tooltip }
+	end
+	env.Settings.NotifyUpdate = function(variable)
+		assert(variable == "TweaksForever_groundAoeSpell")
+	end
+	ns.features = {
+		{
+			key = "groundAoeSpell",
+			category = "Interface",
+			section = "Spells and training",
+			name = "Spell",
+			default = "",
+			perCharacter = true,
+			options = function()
+				return choices
+			end,
+			watchOptions = function(fn)
+				refresh = fn
+			end,
+		},
+	}
+	setfenv(assert(loadfile("UI/Settings.lua")), env)("TweaksForever", ns)
+	local row = registered[2].initializer
+	function row:GetTemplate()
+		return self.kind
+	end
+	function row:Init(kind, data)
+		assert(delegated[self.Init] and kind == self.kind and self.setting == data.setting)
+		self.options, self.tooltip = data.options, data.tooltip
+	end
+	assert(row.setting.getValue() == 2)
+	choices = { choices[1], { "10", "Blizzard" }, choices[2] }
+	refresh()
+	assert(row.options.max == 3 and row.tooltip:find("Blizzard, Flamestrike", 1, true), "updated spell range and names")
+	assert(row.setting.getValue() == 3, "the same spell moved down one slot")
+	row.setting.setValue(2)
+	assert(env.TweaksForeverCharDB.groundAoeSpell == "10", "the slider stores the ID")
+	choices = { choices[1], choices[3] }
+	refresh()
+	assert(row.setting.getValue() == 1 and row.options.max == 2, "a missing spell has no replacement")
+	assert(not row.tooltip:find("Blizzard", 1, true))
+	row.setting.setValue(3)
+	assert(env.TweaksForeverCharDB.groundAoeSpell == "10", "a stale position cannot select a different spell")
+	env.SettingsPanel.CheckIsSettingDefaults = function()
+		return true
+	end
+	changed()
+	assert(env.TweaksForeverCharDB.groundAoeSpell == "", "reset clears an unavailable spell")
+end
 print("settings: ok")

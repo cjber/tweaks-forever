@@ -50,7 +50,7 @@ These examples cover WoW: Forever. See [the full guide](docs/features.md) and [R
 
 - **Quests.** Levels on maps, the tracker and dialogs, the best reward marked, **Abandon quests**, and the tracker sorted nearest first.
 - **Automation.** Accepts and turns in quests, skips one-option gossip, takes summons and declines duels. Hold Shift to talk normally.
-- **Repairs and junk.** Repairs at merchants and sells junk through the game's own Sell All Junk. Everything stays in buyback.
+- **Repairs and junk.** Repair gear and sell junk automatically at merchants. Buyback has 12 slots. Further sales can push earlier items off the list.
 - **Faster auto loot.** Takes everything at once.
 - **Gear groups.** **Ctrl+Right-click** a bag item to group it, then equip the group in one click.
 - **Maps.** Zone level ranges, coordinates, unexplored areas in blue, and the client's painted map inside dungeons and raids.

@@ -72,5 +72,21 @@ scenario(flavor .. " merchant defaults, Shift and marked sales", options, functi
 	assert(not bag[2], "sell the marked stack")
 	if retail then
 		assert(not bag[1] and bag[3], "sell the grey stack and keep the tunic")
+		ns.db.repairGuild = true
+		local loaded = G.C_AddOns.IsAddOnLoaded
+		G.C_AddOns.IsAddOnLoaded = function(addon)
+			return addon == "Scrap" or loaded(addon)
+		end
+		G.Scrap = { sets = { guild = true } }
+		ns.RefreshConflicts()
+		assert(ns.Active("repair") and not ns.Active("repairGuild"), "only guild repairs conflict")
+		local skipped = 0
+		G.print = function(line)
+			if line:find("repair skipped (", 1, true) then
+				skipped = skipped + 1
+			end
+		end
+		Visit()
+		assert(repairs == 1 and skipped == 1, "a guild conflict skips repairs without spending personal gold")
 	end
 end)

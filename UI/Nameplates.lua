@@ -43,6 +43,34 @@ local styled = setmetatable({}, { __mode = "k" })
 ---@type table<NamePlateUnitFrame, Texture>
 local focusBorders = setmetatable({}, { __mode = "k" })
 
+---@type table<NamePlateUnitFrame, FontString>
+local creatureLevels = setmetatable({}, { __mode = "k" })
+
+-- Retail's PlayerLevelDiffFrame only covers players. Classic bars already have a LevelFrame.
+---@param frame NamePlateUnitFrame
+local function CreatureLevel(frame)
+	local unit = frame.unit
+	if not unit or ns.Readable(frame.LevelFrame:IsShown()) ~= false or ns.Readable(UnitIsPlayer(unit)) ~= false then
+		return
+	end
+	local level = ns.Readable(UnitLevel(unit))
+	local player = ns.Readable(UnitLevel("player"))
+	if not level or level <= 0 or not player or player <= 0 then
+		return
+	end
+	local label = creatureLevels[frame]
+	if not label then
+		label = frame:CreateFontString(nil, "OVERLAY", "SystemFont_NamePlate")
+		label:SetPoint("BOTTOMLEFT", frame.name, "BOTTOMRIGHT", 4, 0)
+		creatureLevels[frame] = label
+	end
+	local color = GetRelativeDifficultyColor(player, level)
+	label:SetTextHeight(NamePlateSetupOptions.healthBarFontHeight)
+	label:SetVertexColor(color.r, color.g, color.b)
+	label:SetText(tostring(level))
+	label:Show()
+end
+
 -- Retail's selection outline, which Blizzard switches off for the Classic style, white round the target and gold round
 -- the focus, and its deselected overlay, which darkens the bar of every plate that is neither. Asks the game rather
 -- than reading the frame's cached isTarget. In dungeons and raids UnitIsUnit answers with a secret boolean that addon
@@ -133,8 +161,15 @@ end
 
 ---@param frame NamePlateUnitFrame
 local function Layout(frame)
-	if ns.isRetail and not ns.Usable(frame) then
-		return
+	if ns.isRetail then
+		if not ns.Usable(frame) then
+			return
+		end
+		-- Pooled plates may now belong to a player, a private unit or a name-only unit.
+		local label = creatureLevels[frame]
+		if label then
+			label:Hide()
+		end
 	end
 	local onlyName, widgets = frame:IsShowOnlyName(), frame.widgetsOnlyMode
 	if ns.isRetail and not ns.ReadableArgs(onlyName, widgets, frame.unit) then
@@ -173,8 +208,12 @@ local function Layout(frame)
 	if level.selectedBorder then
 		level.selectedBorder:SetAlpha(0)
 	end
-	-- The Classic style's own level, set into its bar border, would repeat it.
-	frame.LevelFrame:SetAlpha(0)
+	if ns.isRetail then
+		CreatureLevel(frame)
+	else
+		-- Forever's Classic level would repeat the level after the name.
+		frame.LevelFrame:SetAlpha(0)
+	end
 
 	-- Health percent and value, when the game's Nameplates options show them, inside the bar's right end.
 	local bar = health.healthBar
@@ -198,7 +237,7 @@ end
 local function OnFrameEvent(frame, event)
 	if event == "PLAYER_TARGET_CHANGED" or event == "PLAYER_FOCUS_CHANGED" then
 		Highlight(frame)
-	elseif event == "UNIT_FACTION" then
+	elseif event == "UNIT_FACTION" or (ns.isRetail and event == "UNIT_LEVEL") then
 		Layout(frame)
 	end
 end

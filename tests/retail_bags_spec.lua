@@ -8,6 +8,7 @@ local function Yes()
 end
 local function Empty() end
 local events, timers, db, sold, repairs, slots = {}, {}, { junk = {} }, {}, {}, {}
+local conflict, messages = nil, {}
 local ns = {
 	isRetail = true,
 	L = setmetatable({}, {
@@ -20,7 +21,7 @@ local ns = {
 		db[feature.key] = feature.default
 	end,
 	Active = function(key)
-		return db[key]
+		return db[key] and key ~= conflict
 	end,
 	On = function(name, handler)
 		events[name] = events[name] or {}
@@ -37,7 +38,9 @@ local ns = {
 	ConflictOf = No,
 	PolestarOn = No,
 	NaowhOn = No,
-	Print = Empty,
+	Print = function(message)
+		messages[#messages + 1] = message
+	end,
 }
 local function Fire(event)
 	for _, handler in ipairs(events[event]) do
@@ -191,6 +194,17 @@ assert(not db.repair and not db.repairGuild and not db.sellJunk)
 db.repair, db.repairGuild = true, true
 Visit()
 assert(repairs[1] == "guild")
+conflict = "repairGuild"
+for _ = 1, 2 do
+	messages = {}
+	Fire("MERCHANT_SHOW")
+	Fire("PLAYER_MONEY")
+	Fire("MERCHANT_SHOW")
+	Fire("MERCHANT_CLOSED")
+	assert(#repairs == 1, "a guild repair conflict never authorises a personal repair")
+	assert(#messages == 1 and messages[1] == "repair skipped (100).", "one skip receipt per visit")
+end
+conflict = nil
 for _, case in ipairs({
 	{ "balance", 99 },
 	{ "limit", 99 },
@@ -201,9 +215,13 @@ for _, case in ipairs({
 }) do
 	local old = state[case[1]]
 	state[case[1]] = case[2]
+	messages = {}
 	Visit()
 	state[case[1]] = old
 	assert(#repairs == 1, case[1] .. " must not charge personal funds")
+	if case[1] == "balance" or case[1] == "limit" then
+		assert(#messages == 1 and messages[1] == "repair skipped (100).")
+	end
 end
 db.repairGuild = false
 state.money = 10

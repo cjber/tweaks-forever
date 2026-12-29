@@ -29,6 +29,9 @@ local ns = {
 	On = function(event, fn)
 		handlers[event] = fn
 	end,
+	OnSettingChanged = function(key, fn)
+		handlers[key] = fn
+	end,
 	core = {
 		SafeCall = function(_, fn)
 			fn()
@@ -283,6 +286,13 @@ init[1]()
 local target = buttons.TweaksForeverQuestTargetButton
 handlers.NAME_PLATE_UNIT_ADDED("unknown")
 handlers.NAME_PLATE_UNIT_ADDED("Wolf")
+target:PreClick(nil, true)
+assert(target.macrotext == "/targetexact Wolf")
+settings.questButtons = false
+handlers.questButtons()
+assert(not target.macrotext, "disable clears a Retail target without another press")
+settings.questButtons = true
+handlers.questButtons()
 target:PreClick(nil, true)
 assert(target.macrotext == "/targetexact Wolf")
 handlers.NAME_PLATE_UNIT_REMOVED("Wolf")

@@ -1,6 +1,7 @@
 """Check the Retail load graph against the same build that the Retail simulator exercises."""
 
 import argparse
+import importlib
 import re
 import sys
 from dataclasses import replace
@@ -67,7 +68,7 @@ def main() -> int:
 
     # Reuse the pinned core's extractor without adding its Forever-only probe dump.
     sys.path.insert(0, str(core_root() / "tools"))
-    import gen_forever_api
+    gen_forever_api = importlib.import_module("gen_forever_api")
 
     flavor = FLAVORS["retail"]
     cache = flavor.root(cache_dir())

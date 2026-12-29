@@ -729,8 +729,9 @@ env.canaccessvalue = function(value)
 	return value ~= "secret"
 end
 ns.isRetail = true
+local restricted = false
 ns.ChatRestricted = function()
-	return false
+	return restricted
 end
 local privateFrame = Frame("ChatFrame5")
 privateFrame:AddMessage("public", 1, 1, 1, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "public", [15] = "secret" })
@@ -750,6 +751,26 @@ assert(#saved == 2, "the secret line is not saved")
 assert(saved[1].text == "first" and saved[2].text == "second", "saved lines keep their order")
 assert(saved[1].r == 0.1 and saved[1].g == 0.2 and saved[1].b == 0.3, "saved lines keep their colour")
 assert(saved[1].time == 500 and saved[2].time == 500, "saved lines keep the time they arrived")
+ns.isRetail = true
+restricted = true
+docked = { Frame("ChatFrame4") }
+Emit("PLAYER_LOGOUT")
+assert(env.TweaksForeverCharDB.chatHistory.ChatFrame4 == saved, "restricted chat keeps the last capture")
+restricted = false
+docked[1].IsForbidden = function()
+	return true
+end
+Emit("PLAYER_LOGOUT")
+assert(env.TweaksForeverCharDB.chatHistory.ChatFrame4 == saved, "an inaccessible window keeps its history")
+docked[1].IsForbidden = nil
+local getMessageInfo = docked[1].GetMessageInfo
+docked[1].GetMessageInfo = nil
+Emit("PLAYER_LOGOUT")
+assert(env.TweaksForeverCharDB.chatHistory.ChatFrame4 == saved, "a window without a reader keeps its history")
+docked[1].GetMessageInfo = getMessageInfo
+Emit("PLAYER_LOGOUT")
+assert(not env.TweaksForeverCharDB.chatHistory.ChatFrame4, "a readable empty window clears old lines")
+ns.isRetail = false
 db.chatHistory = false
 history.Save()
 env.TweaksForeverCharDB.chatHistory = nil

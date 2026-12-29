@@ -15,8 +15,9 @@ end
 local retail, forever = Files("retail"), Files("forever")
 assert(retail["Core/Retail.lua"] and not forever["Core/Retail.lua"])
 assert(forever["Core/Forever.lua"] and not retail["Core/Forever.lua"])
+assert(retail["Data/Credits.lua"] and forever["Data/Credits.lua"], "both games load the player credits")
 for path in pairs(forever) do
-	if path:match("^Data/") then
+	if path:match("^Data/") and path ~= "Data/Credits.lua" then
 		assert(not retail[path], path)
 	end
 end

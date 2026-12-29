@@ -273,6 +273,7 @@ TweaksForeverCharDB = nil
 ---@field formerDefault? boolean|string|number an earlier default every profile saved; once, a profile still holding it gets `default`
 ---@field conflicts? TFConflict[]
 ---@field options? [string, string][]|fun(): [string, string][] a function for a list the character decides, read as the dropdown opens
+---@field watchOptions? fun(refresh: fun()) subscribe to changes to the available choices
 ---@field perCharacter? boolean the choice is saved per character in TweaksForeverCharDB, not account-wide
 ---@field slider? { min: number, max: number, step?: number, format?: string } format: the label's string.format pattern, "%d%%" when absent
 ---@field parent? string

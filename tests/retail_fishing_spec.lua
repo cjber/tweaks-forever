@@ -134,6 +134,12 @@ Click()
 focus = nil
 Click()
 assert(not bound, "both clicks must be in the world")
+now = now + 1
+mounted = true
+Click()
+mounted = false
+Click()
+assert(not bound, "a mounted click cannot start a fishing pair")
 combat = true
 Pair()
 combat = false

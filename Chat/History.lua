@@ -64,15 +64,18 @@ end
 -- The lines a frame holds now, oldest first, skipping a line that is or contains a secret value and keeping its
 -- colours and the time it arrived.
 ---@param frame ScrollingMessageFrame
----@return TFChatHistoryLine[]
+---@return TFChatHistoryLine[]? nil when the frame cannot be captured
 function Model.Read(frame)
-	local lines = {}
 	if ns.isRetail and (ns.ChatRestricted() or not ns.Usable(frame)) then
-		return lines
+		return nil
 	end
 	if not (frame.GetNumMessages and frame.GetMessageInfo) then
-		return lines
+		if ns.isRetail then
+			return nil
+		end
+		return {}
 	end
+	local lines = {}
 	local now = time and time() or 0
 	for index = 1, frame:GetNumMessages() do
 		local text, r, g, b, _, _, _, _, eventArgs = frame:GetMessageInfo(index)
@@ -119,9 +122,9 @@ function Model.Save()
 	end
 	db.chatHistory = db.chatHistory or {}
 	for _, frame in ipairs(Chat.Docked()) do
-		local name = Chat.Name(frame)
-		if name then
-			local lines = Model.Read(frame)
+		local lines = Model.Read(frame)
+		local name = lines and Chat.Name(frame)
+		if name and lines then
 			db.chatHistory[name] = #lines > 0 and lines or nil
 		end
 	end
