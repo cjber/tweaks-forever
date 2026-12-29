@@ -10,6 +10,12 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [2.10.2] - 2026-12-29
+
+### Fixed
+
+- **The spellbook no longer offers later ranks of a talent you don't have.** Insect Swarm and the others stay hidden until you learn the talent, even after a trainer visit.
+
 ## [2.10.1] - 2026-12-24
 
 ### Fixed
