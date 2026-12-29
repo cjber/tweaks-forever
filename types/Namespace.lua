@@ -63,7 +63,6 @@
 ---@field [2] integer
 ---@field [3] integer?
 ---@field [4] integer
----@field needs? integer[] the rank before it, which no trainer teaches: any of these must be known first
 ---@field races? integer[] the ChrRaces IDs it is for, when not every race
 
 -- What QuestieDB tells of an NPC: its name in the client's language and one of its spawns.
@@ -80,6 +79,7 @@
 ---@class TFClassSpells
 ---@field lines integer[] its class skill line IDs (spellbook tabs)
 ---@field spells TFClassSpell[]
+---@field needs table<integer, integer[]> by spell ID, earlier ranks any one of which must be known first
 ---@field trainers integer[] the NPC IDs of the class trainers to visit
 
 -- A spell a hunter pet family can learn: { spell, pet level, training points }. A nil cost is one the client does

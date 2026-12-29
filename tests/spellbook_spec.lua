@@ -89,11 +89,25 @@ local NAMES = {
 	[8058] = "Frost Shock",
 	[3599] = "Searing Totem",
 	[6363] = "Searing Totem",
+	[5570] = "Insect Swarm",
+	[24974] = "Insect Swarm",
+	[24975] = "Insect Swarm",
+	[24976] = "Insect Swarm",
+	[24977] = "Insect Swarm",
+	[1293818] = "Conflagrate",
+}
+local RANKS = {
+	[5570] = "Rank 1",
+	[24974] = "Rank 2",
+	[24975] = "Rank 3",
+	[24976] = "Rank 4",
+	[24977] = "Rank 5",
+	[1293818] = "Rank 2",
 }
 local unknownToClient = { [2645] = true } -- Ghost Wolf
 local function Describe(id)
 	if not unknownToClient[id] then
-		return { name = NAMES[id] or tostring(id), icon = id }
+		return { name = NAMES[id] or tostring(id), icon = id, rank = RANKS[id] }
 	end
 end
 known = { [403] = true, [529] = true, [8042] = true }
@@ -121,6 +135,81 @@ assert(Model.Spells(ns.ClassSpells.SHAMAN, nil, DWARF, Describe, Known)[6363], "
 local live = { [8056] = { name = "Frost Shock", level = 20, cost = 2000, icon = 1, lineID = 375 } }
 frost = Pick("Frost Shock", Model.Spells(ns.ClassSpells.SHAMAN, live, DWARF, Describe, Known))
 assert(frost.spell.cost == 2000, "a trainer visit's own fee wins")
+-- A Druid's Insect Swarm ranks inherit the talent 5570 as their need, even in saved trainer rows.
+local DRUID_RACE = 4
+local function SetKnown(set)
+	return function(id)
+		return set[id] == true
+	end
+end
+local function Insect(list, knownSet, level)
+	for _, entry in ipairs(Model.Choose(list, 574, level, SetKnown(knownSet))) do
+		if entry.spell.name == "Insect Swarm" then
+			return entry
+		end
+	end
+end
+local savedInsect = {
+	[24974] = { name = "Insect Swarm", rank = "Rank 2", level = 30, cost = 250, icon = 1, lineID = 574 },
+	[24975] = { name = "Insect Swarm", rank = "Rank 3", level = 40, cost = 650, icon = 1, lineID = 574 },
+	[99999] = { name = "Visit Only", rank = "Rank 1", level = 20, cost = 75, icon = 1, lineID = 574 },
+}
+local noTalent = {}
+for _, savedVisit in ipairs({ false, savedInsect }) do
+	for _, atLevel in ipairs({ 30, 40 }) do
+		local listed = Model.Spells(ns.ClassSpells.DRUID, savedVisit or nil, DRUID_RACE, Describe, SetKnown(noTalent))
+		assert(
+			not Insect(listed, noTalent, atLevel) and not listed[24974] and not listed[24975],
+			"no Insect Swarm rank without the talent at level " .. atLevel
+		)
+	end
+end
+local talent = { [5570] = true }
+local baked = Model.Spells(ns.ClassSpells.DRUID, nil, DRUID_RACE, Describe, SetKnown(talent))
+local insect = Insect(baked, talent, 30)
+assert(insect and insect.id == 24974 and insect.ready and insect.spell.cost == 300, "talent unlocks rank 2")
+local visited = Model.Spells(ns.ClassSpells.DRUID, savedInsect, DRUID_RACE, Describe, SetKnown(talent))
+insect = Insect(visited, talent, 30)
+assert(insect and insect.id == 24974 and insect.spell.cost == 250, "a saved fee returns with the talent")
+local dropped = Model.Spells(ns.ClassSpells.DRUID, savedInsect, DRUID_RACE, Describe, SetKnown(noTalent))
+assert(not dropped[24974] and not Insect(dropped, noTalent, 30), "dropping the talent hides the saved row")
+assert(savedInsect[24974].cost == 250, "the saved row keeps its fee")
+insect = Insect(Model.Spells(ns.ClassSpells.DRUID, savedInsect, DRUID_RACE, Describe, SetKnown(talent)), talent, 30)
+assert(insect and insect.id == 24974 and insect.spell.cost == 250, "relearning brings back the saved fee")
+local visitOnly = Model.Spells(ns.ClassSpells.DRUID, savedInsect, DRUID_RACE, Describe, SetKnown(noTalent))
+local visit
+for _, entry in ipairs(Model.Choose(visitOnly, 574, 20, SetKnown(noTalent))) do
+	if entry.id == 99999 then
+		visit = entry
+	end
+end
+assert(visit and visit.ready and visitOnly[99999].cost == 75, "a saved row with no baked row is still offered")
+local knownRank = { [5570] = true, [24976] = true }
+local ranked = Model.Spells(ns.ClassSpells.DRUID, nil, DRUID_RACE, Describe, SetKnown(knownRank))
+assert(ranked[24974] and ranked[24975], "the talent lists the lower ranks")
+insect = Insect(ranked, knownRank, 50)
+assert(insect and insect.id == 24977, "and a known higher rank hides them")
+local alone = Model.Spells(ns.ClassSpells.DRUID, nil, DRUID_RACE, Describe, SetKnown({ [24976] = true }))
+assert(alone[24976] and not alone[24974], "a known rank stays even when its own needs are unmet")
+local conflagrateVisit = {
+	[1293818] = { name = "Conflagrate", rank = "Rank 2", level = 40, cost = 430, icon = 1, lineID = 593 },
+}
+local noConflagrate = Model.Spells(ns.ClassSpells.WARLOCK, conflagrateVisit, 1, Describe, SetKnown(noTalent))
+assert(not noConflagrate[1293818], "saved Conflagrate rank 2 waits for its talent")
+local conflagrateTalent = { [1293817] = true }
+local learnedConflagrate =
+	Model.Spells(ns.ClassSpells.WARLOCK, conflagrateVisit, 1, Describe, SetKnown(conflagrateTalent))
+assert(
+	learnedConflagrate[1293818] and learnedConflagrate[1293818].cost == 430,
+	"the talent offers saved Conflagrate at its fee"
+)
+local warlock = Model.Spells(ns.ClassSpells.WARLOCK, nil, 1, Describe, SetKnown(conflagrateTalent))
+assert(not warlock[18930], "Conflagrate rank 4 waits for ranks 2 and 3")
+local conflagrateRanks = { [1293818] = true, [17962] = true, [18930] = true }
+for _, entry in ipairs(Model.Choose(warlock, 593, 48, SetKnown(conflagrateTalent))) do
+	assert(not conflagrateRanks[entry.id], "no Conflagrate rank is offered at 48")
+end
+
 local mage = ns.ClassSpells.MAGE
 assert(Model.Spells(mage, nil, DWARF, Describe, Known)[3561], "Teleport: Stormwind for a Dwarf")
 assert(not Model.Spells(mage, nil, ORC, Describe, Known)[3561], "but not for an Orc")
@@ -193,8 +282,8 @@ env.C_Spell = {
 	GetSpellInfo = function(id)
 		return { name = NAMES[id] or tostring(id), iconID = id }
 	end,
-	GetSpellSubtext = function()
-		return ""
+	GetSpellSubtext = function(id)
+		return RANKS[id] or ""
 	end,
 }
 env.C_SpellBook = {

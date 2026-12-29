@@ -8,8 +8,12 @@ TrainerTemplateId), with the level and fee. A row there names the trainer's teac
 Era client resolves to the spell you learn (SpellEffect LEARN_SPELL); Forever's client drops most teaching
 spells, so its own SpellEffect only fills in the rest. Forever's SkillLineAbility then puts each learned spell
 on its class skill line (the spellbook tab), kept by SkillLine ID as the tab's name is in the client's locale,
-and names the races it is for. Where the rank before a spell (by its "Rank N" subtext) is one no trainer
-teaches, such as a talent, a quest reward or a starting spell, the row names it: that rank has to be known first.
+and names the races it is for. Where a spell follows a rank (by its "Rank N" subtext) that no trainer
+teaches, such as a talent, a quest reward or a starting spell, the class's needs table names that rank for the
+spell: it has to be known first. A later trained rank carries the need on through the trained ranks before it,
+because the client can stop counting a lower rank as known once a higher one replaces it, while an untrained rank
+starts the chain again with the rank before it. A rank no trainer teaches still gets its entry, so a spell only a
+trainer visit records is gated too.
 
 A learned spell Forever's client doesn't know, or that sits on no class skill line, is left out and counted;
 so are rows gated on a skill rank (rogue poisons). A trainer visit in game records the server's own list,
@@ -219,9 +223,29 @@ def for_class(row, bit):
     return int(row["ClassMask"]) in (0, -1) or int(row["ClassMask"]) & bit
 
 
+def rank_needs(trained, by_rank):
+    """Spell ID -> sorted earlier ranks that must be known first, with untrained ranks restarting the chain."""
+    chains = defaultdict(dict)
+    for (line, name, rank), spells in by_rank.items():
+        chains[(line, name)][rank] = spells
+    result = {}
+    for ranks in chains.values():
+        needs = {}
+        for rank in sorted(ranks):
+            previous = ranks.get(rank - 1, set())
+            taught = previous & trained
+            inherited = needs.get(rank - 1, set())
+            needed = (inherited and inherited | taught) if taught else previous
+            needs[rank] = needed
+            if needed:
+                for spell in ranks[rank] & trained or ranks[rank]:
+                    result[spell] = sorted(needed)
+    return result
+
+
 def generate(tables, taught, forever):
-    """Per class token: its skill line IDs and rows of (spell, level, fee, skill line ID, needs, races), plus its
-    trainer NPC entries."""
+    """Per class token: its skill line IDs, rows of (spell, level, fee, skill line ID, races), needs by spell ID,
+    plus its trainer NPC entries."""
     names = {int(r["ID"]): r["Name_lang"] for r in forever["SpellName"]}
     subtexts = {int(r["ID"]): r["NameSubtext_lang"] for r in forever["Spell"]}
     # Lines are baked by ID: their names are the client's locale, so an English name matches no other client's tab.
@@ -259,18 +283,14 @@ def generate(tables, taught, forever):
                 raise ValueError(f"{token} {spell}: on several class lines {line_ids}")
             # Duplicate trainers almost always agree; take the most common (level, fee), cheaper on a tie.
             level, cost = min(learned[(klass, spell)].items(), key=lambda kv: (-kv[1], kv[0]))[0]
-            # The rank before one no trainer teaches (a talent, a quest reward, a starting spell) has to be known
-            # first: any of them, as a few names carry a second, rune-given rank of the same number.
-            rank = RANK.fullmatch(subtexts.get(spell, ""))
-            before = by_rank[(line_ids[0], names[spell], int(rank[1]) - 1)] if rank else set()
-            needs = None if before & trained else sorted(before) or None
             races = race_ids([(int(r["RaceMasks_0"]), int(r["RaceMasks_1"])) for r in own], forever["ChrRaces"])
-            rows.append((spell, level, cost, line_ids[0], needs, races))
-        used = sorted({line for _, _, _, line, _, _ in rows})
+            rows.append((spell, level, cost, line_ids[0], races))
+        used = sorted({line for _, _, _, line, _ in rows})
+        needs = rank_needs(trained, {key: spells for key, spells in by_rank.items() if key[0] in used})
         class_trainers, unused = trainers(trainer_class, klass)
         stats["unused"] += unused
         stats["kept"] += len(class_trainers)
-        result[token] = (used, sorted(rows, key=lambda row: row[:2]), class_trainers)
+        result[token] = (used, sorted(rows, key=lambda row: row[:2]), needs, class_trainers)
         stats[token] = len(rows)
     return result, stats
 
@@ -339,25 +359,26 @@ def render(result, stats, families):
         f"-- and {stats['pet_not_in_client']} spells the client lacks.",
         "---@type string, TFNamespace",
         "local _, ns = ...",
-        "-- [class] = { lines = SkillLine IDs, spells = { { spell, level, fee in copper, SkillLine ID, needs =",
-        "-- earlier rank no trainer teaches, races = the ChrRaces IDs it is for } },",
+        "-- [class] = { lines = SkillLine IDs, spells = { { spell, level, fee in copper, SkillLine ID, races = the",
+        "-- ChrRaces IDs it is for } }, needs = { [spell] = earlier ranks any one of which must be known },",
         "-- trainers = the NPC IDs of its class trainers }. A trainer's name and place are QuestieDB's, read in game.",
         "-- stylua: ignore",
         "ns.ClassSpells = {",
     ]
-    for token, (line_ids, rows, class_trainers) in sorted(result.items()):
+    for token, (line_ids, rows, needs, class_trainers) in sorted(result.items()):
         lines += [
             f"\t{token} = {{",
             f"\t\tlines = {{ {', '.join(map(str, line_ids))} }},",
             "\t\tspells = {",
         ]
-        for spell, level, cost, line, needs, races in rows:
-            extra = (f", needs = {{ {', '.join(map(str, needs))} }}" if needs else "") + (
-                f", races = {{ {', '.join(map(str, races))} }}" if races else ""
-            )
+        for spell, level, cost, line, races in rows:
+            extra = f", races = {{ {', '.join(map(str, races))} }}" if races else ""
             lines.append(f"\t\t\t{{ {spell}, {level}, {cost}, {line}{extra} }},")
+        lines += ["\t\t},", "\t\tneeds = {"]
+        lines += [f"\t\t\t[{spell}] = {{ {', '.join(map(str, before))} }}," for spell, before in sorted(needs.items())]
+        lines.append("\t\t},")
         ids = textwrap.wrap(", ".join(map(str, class_trainers)), 100)
-        lines += ["\t\t},", "\t\ttrainers = {", *(f"\t\t\t{row.rstrip(',')}," for row in ids), "\t\t},", "\t},"]
+        lines += ["\t\ttrainers = {", *(f"\t\t\t{row.rstrip(',')}," for row in ids), "\t\t},", "\t},"]
     lines += [
         "}",
         "",

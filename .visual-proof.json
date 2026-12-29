@@ -1,78 +1,23 @@
 {
-  "input_digest": "f0cbad7435d7dc00717bddf7b31eeeef871aa31c6a9ca913c89a47d8a3bfa8a7",
-  "runtime_sha256": "f0cbad7435d7dc00717bddf7b31eeeef871aa31c6a9ca913c89a47d8a3bfa8a7",
-  "candidate": "444e022295d801d76e617278dc99333d693bc33427ffbb64e85b5d0ea53c73cd",
+  "input_digest": "68d9f1e0ce6c526f8474a1cb35942455ed19f62838e690d21fd4e8b82ac11d86",
+  "runtime_sha256": "68d9f1e0ce6c526f8474a1cb35942455ed19f62838e690d21fd4e8b82ac11d86",
+  "candidate": "360f371cd939167578c984feee8c7a113249a4c04639253de7134bbae7f85499",
   "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "803ac37a57aab5cc1e6c149dca16466c775307bf",
+  "source_commit": "96a9eacb41dcc66268385070913b1fa52c8963f2",
   "flows": [
     {
-      "name": "help",
+      "name": "future",
       "steps": [
-        "sha256:1aaf4d95c56d0bec81ed9b2c1f26b00c117ea19fd31c0588cf389853c9caa977 help.lua"
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "automation",
-      "steps": [
-        "sha256:e5afb73e5e454a71be3ba5f8b2ce7ba0a072b92de78f9bef352ffe99d5ad4fd6 automation.lua"
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "bags",
-      "steps": [
-        "sha256:5248ebf1c2f9b57acee562d8cd805e84a5a1d6ca46fa19d8a1e4aeaf9960c48b bags.lua"
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "quests",
-      "steps": [
-        "sha256:dc2a9956fee9deb136c255f4d0832fd45728ed7f9982f79e6cfae95a8c0e60f1 quests.lua"
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "interface-bars",
-      "steps": [
-        "sha256:589d007789e1def23c594291078580643c47d81b20d350db22b576fdf4fbd35d interface-bars.lua"
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "interface-group-finder",
-      "steps": [
-        "sha256:8aef3366d41285dee278142ec913762052409b0ba80e3974c6e2558d39645dfb interface-group-finder.lua"
+        "sha256:da7ada70152aa5f2bcb5067e839b5d40acd1cd4ed101c53414586c0602b1f8cd future.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/10180c50d442a878fcde445e400fd444/raw/a9d828a6b77a8951a3cdce5503388087342145da/1-help.png",
-      "sha256": "d32c5bfd42160576dc7102ab9ad2ede1df4d2cfd5f584c64f0bb3d0559aa7e18"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/10180c50d442a878fcde445e400fd444/raw/a9d828a6b77a8951a3cdce5503388087342145da/2-automation.png",
-      "sha256": "9a627061c60af8101d3ae6efde4d1bb059e59bd836f8141d65a2afdfdf8df79a"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/10180c50d442a878fcde445e400fd444/raw/a9d828a6b77a8951a3cdce5503388087342145da/3-bags.png",
-      "sha256": "03254082fb10a2f3e00f8745cb9dcb3bf1cd86059132d8e209c8dfde6b534457"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/10180c50d442a878fcde445e400fd444/raw/a9d828a6b77a8951a3cdce5503388087342145da/4-quests.png",
-      "sha256": "561a082bd74a51398974e679b0a5d358d8d12cc8e7f76aee5f29acce9a283a56"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/10180c50d442a878fcde445e400fd444/raw/a9d828a6b77a8951a3cdce5503388087342145da/5-interface-bars.png",
-      "sha256": "acfcb6c62494a1ede3cccfd977d51927f3ad04b1c6c0ed345b1275b937606928"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/10180c50d442a878fcde445e400fd444/raw/a9d828a6b77a8951a3cdce5503388087342145da/6-interface-group-finder.png",
-      "sha256": "9918c5886236bf61fea1124983dcaf1319524e9adae3995fcea24d4baa643b9d"
+      "url": "https://gist.githubusercontent.com/cjber/ebd4183d6a8dc90d92e7b99184da5a7b/raw/9fefb8f0fa325eeaaab51f833f272b1171c4b422/1-future.png",
+      "sha256": "5fe1032fd5a308530545a72e524dd46815ab2e1f6ed1c7bd040fbd2705b980cd"
     }
   ]
 }
