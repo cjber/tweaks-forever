@@ -117,8 +117,8 @@ local function Repair(quiet)
 	if GuildCovers(cost) then
 		RepairAllItems(true)
 		ns.Print(L["repaired for %s from guild funds."]:format(C_CurrencyInfo.GetCoinTextureString(cost)))
-	elseif ns.isRetail and ns.db.repairGuild then
-		return
+	elseif ns.isRetail and ns.Active("repairGuild") then
+		ns.Print(L["repair skipped (%s)."]:format(C_CurrencyInfo.GetCoinTextureString(cost)))
 	elseif (Read(GetMoney()) or 0) >= cost then
 		RepairAllItems()
 		ns.Print(L["repaired for %s."]:format(C_CurrencyInfo.GetCoinTextureString(cost)))

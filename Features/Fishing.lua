@@ -235,11 +235,14 @@ ns.Init(function()
 
 	local lastClick
 	ns.On("GLOBAL_MOUSE_DOWN", function(mouseButton)
+		if mouseButton ~= "RightButton" then
+			return
+		end
 		if
-			mouseButton ~= "RightButton"
-			or not ns.Active("easyCast")
+			not ns.Active("easyCast")
 			or InCombatLockdown()
 			or IsMounted()
+			-- Over open world the list may be empty rather than WorldFrame; a UI frame keeps its own click.
 			or (GetMouseFoci()[1] or WorldFrame) ~= WorldFrame
 		then
 			lastClick = nil

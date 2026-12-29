@@ -2,7 +2,7 @@ Tweaks Forever brings bags, quests and chat settings to WoW Retail and WoW: Fore
 
 On Retail, automatic repairs, junk sales and double right-click fishing start off. Guild repairs require enough guild funds and allowance for the whole bill. Automatic sales leave gear, bound items and crafting reagents in your bags. Hold Shift when you open a merchant to skip repairs and sales.
 
-**Only in WoW: Forever** you can train class spells in bulk, see future ranks and pet trainer hints, mark known ranks in Beast Training, check camp benefits, highlight Forever quests, find nearby recipes and add Questie pins and progress tips. Forever also has the dungeon maps and entrance data, custom zone levels, unexplored map overlays, talent reminders, combat error filter, gossip skipping, lure tools and saved weapons for fishing.
+**Only in WoW: Forever** you can train class spells in bulk, see future ranks and pet trainer hints, mark known ranks in Beast Training, check camp benefits, highlight Forever quests, find nearby recipes and add Questie pins and progress tips. The recipe card needs Questie or QuestieDB, and the pins and tips need [Questie](https://www.curseforge.com/wow/addons/questie). Forever also has the dungeon maps and entrance data, custom zone levels, unexplored map overlays, talent reminders, combat error filter, gossip skipping, lure tools and saved weapons for fishing.
 
 If another addon already handles a feature, its setting turns grey and the tooltip names the addon.
 
@@ -42,7 +42,7 @@ These images are generated previews of the Tweaks UI.
 - **Vendors and gear.** Alt+Right-click to mark junk. Ctrl+Right-click to put equipment in a group, then equip the group with one click. On Forever, repairs, junk sales and double right-click fishing start on.
 - **Maps and alerts.** See your coordinates on the world map. Enable alerts for nearby rares or a warning when your threat passes the tank's.
 - **Chat.** Shorten channel names, show levels and item icons, fold repeated lines and keep chat history through a reload. Whisper tabs can show unread counts and when you last grouped with someone.
-- **Interface.** Move windows in Edit Mode, enlarge nameplates, put health inside tooltips or follow the cursor with them. Show which attacks can reach your target.
+- **Interface.** Move windows in Edit Mode, enlarge nameplates, put health inside tooltips or follow the cursor with them. Show which attacks can reach your target. Quest item sparkles are off by default, and removing them needs a restart. Tweaks also replaces At the Dungeon Forever, Portrait Only, Unit Layout Forever, Ground AoE Forever and Recipe Scout Forever.
 - **Aiming.** Choose a ground spell and bind a key. Hold it to aim with the camera and release to cast at the cursor. This replaces camera preset 5.
 - **Group Finder.** See listings whose leader is at the dungeon. On Retail, search Premade Groups. Select a player to invite or whisper.
 

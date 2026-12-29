@@ -88,8 +88,14 @@ local function RetailSale(bag, slot, info)
 	end
 	local link = info.hyperlink
 	local _, _, _, _, _, _, _, _, equip, _, _, _, _, bind, _, _, reagent = C_Item.GetItemInfo(link)
-	-- Leave every wearable to the player, including grey items with uncollected appearances.
-	if read(equip) ~= "" or read(bind) ~= Enum.ItemBind.None or read(reagent) ~= false then
+	equip = read(equip)
+	-- Leave every wearable to the player, including grey items with uncollected appearances. The game marks an
+	-- ordinary item with INVTYPE_NON_EQUIP_IGNORE (Blizzard_PerksProgramElements.lua); an empty slot means the same.
+	if
+		(equip ~= "INVTYPE_NON_EQUIP_IGNORE" and equip ~= "")
+		or read(bind) ~= Enum.ItemBind.None
+		or read(reagent) ~= false
+	then
 		return false
 	end
 	local location = ItemLocation:CreateFromBagAndSlot(bag, slot)

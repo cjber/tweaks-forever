@@ -144,7 +144,7 @@ local env = setmetatable({
 				nil,
 				nil,
 				nil,
-				row.equip or "",
+				row.equip or "INVTYPE_NON_EQUIP_IGNORE",
 				nil,
 				7,
 				nil,
