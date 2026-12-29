@@ -1,10 +1,10 @@
 {
-  "input_digest": "68d9f1e0ce6c526f8474a1cb35942455ed19f62838e690d21fd4e8b82ac11d86",
-  "runtime_sha256": "68d9f1e0ce6c526f8474a1cb35942455ed19f62838e690d21fd4e8b82ac11d86",
-  "candidate": "360f371cd939167578c984feee8c7a113249a4c04639253de7134bbae7f85499",
+  "input_digest": "9eb075f04fdf4dd9a0a1378a492a4ad412513f4dae0338b72b2192090b0dbd71",
+  "runtime_sha256": "9eb075f04fdf4dd9a0a1378a492a4ad412513f4dae0338b72b2192090b0dbd71",
+  "candidate": "3ffc9b086908e2737e6297a6774a3f67d09f804cd4b02da05590b89673d0152a",
   "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "96a9eacb41dcc66268385070913b1fa52c8963f2",
+  "source_commit": "aec3771553da476c2786d7bc5202d431776e4717",
   "flows": [
     {
       "name": "future",
@@ -16,8 +16,8 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/ebd4183d6a8dc90d92e7b99184da5a7b/raw/9fefb8f0fa325eeaaab51f833f272b1171c4b422/1-future.png",
-      "sha256": "5fe1032fd5a308530545a72e524dd46815ab2e1f6ed1c7bd040fbd2705b980cd"
+      "url": "https://gist.githubusercontent.com/cjber/62f5db384c93b270be5cc2fbbdc5eaa9/raw/a5207c02282f3283f20077cec268201ae29fe7cd/1-future.png",
+      "sha256": "3e07cf6e562318ecb3f463a1f6b6ee05a6c4bcf8014a31ea3e556f2780c0a97c"
     }
   ]
 }
