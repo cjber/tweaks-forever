@@ -81,6 +81,12 @@ local function Tab(id)
 end
 
 local env = setmetatable({
+	Enum = { AddOnRestrictionType = { Chat = 5 } },
+	C_RestrictedActions = {
+		IsAddOnRestrictionActive = function()
+			return false
+		end,
+	},
 	canaccessvalue = function(value)
 		return value ~= "secret"
 	end,
@@ -245,15 +251,6 @@ local ns = {
 		end,
 	},
 }
-function ns.Readable(value)
-	if not env.canaccessvalue(value) then
-		return nil
-	end
-	return value
-end
-function ns.Usable(frame)
-	return frame ~= nil
-end
 
 -- The card's tooltip: the real GameTooltip's methods the option uses.
 local tooltip = { lines = {} }
@@ -292,6 +289,7 @@ env.ChatFrame5Tab = whisperTab
 
 for _, path in ipairs({
 	"Core/Forever.lua",
+	"Core/Secret.lua",
 	"Chat/Shared.lua",
 	"Chat/ClassLevels.lua",
 	"Chat/PlayerRecord.lua",
@@ -303,9 +301,9 @@ for _, path in ipairs({
 	setfenv(assert(loadfile(path)), env)("TweaksForever", ns)
 end
 
-local function Fire(event, ...)
+local function Fire(event, frame, ...)
 	for _, fn in ipairs(filters[event] or {}) do
-		fn(...)
+		fn(frame, event, ...)
 	end
 end
 
@@ -408,6 +406,12 @@ env.FCF_SetTemporaryWindowType(whisper, "WHISPER", "THRALL")
 selected = general
 Fire("CHAT_MSG_WHISPER", whisper, "one", "Thrall", "", "", "", "", 0, 0, "", 0, 2)
 assert(whisperTab.text == "Thrall (1)", "an unselected whisper tab counts its first whisper")
+Fire("CHAT_MSG_WHISPER", whisper, "other", "Jaina")
+Fire("CHAT_MSG_WHISPER", whisper, "another realm", "Thrall-Other")
+Fire("CHAT_MSG_BN_WHISPER", whisper, "other service", "Thrall")
+assert(whisperTab.text == "Thrall (1)", "only the tab's own whisper partner counts")
+Fire("CHAT_MSG_WHISPER", whisper, "public", "Thrall", "", "", "", "", 0, 0, "", 0, 3, "secret")
+assert(whisperTab.text == "Thrall (1)", "a private GUID prevents an unread count")
 Fire("CHAT_MSG_WHISPER", whisper, "two", "Thrall", "", "", "", "", 0, 0, "", 0, 3)
 assert(whisperTab.text == "Thrall (2)", "the count goes up")
 Fire("CHAT_MSG_WHISPER", general, "three", "Thrall", "", "", "", "", 0, 0, "", 0, 4)
@@ -424,6 +428,18 @@ assert(whisperTab.text == "Thrall (1)", "the count starts again after the tab wa
 db.chatWhisperUnread = false
 settingHandlers.chatWhisperUnread()
 assert(whisperTab.text == "Thrall", "turning the option off puts the client's name back")
+
+db.chatWhisperUnread = true
+whisper.chatType, whisper.chatTarget, whisper.name = "BN_WHISPER", "Friend", "Friend"
+env.FCF_SetTemporaryWindowType(whisper, "BN_WHISPER", "Friend")
+Fire("CHAT_MSG_BN_WHISPER", whisper, "one", "Friend")
+Fire("CHAT_MSG_BN_WHISPER", whisper, "other", "Someone")
+whisper.chatTarget = "secret"
+Fire("CHAT_MSG_BN_WHISPER", whisper, "private", "secret")
+assert(whisperTab.text == "Friend (1)", "a reused Battle.net tab counts only its readable target")
+whisper.chatType, whisper.chatTarget, whisper.name = "WHISPER", "THRALL", "Thrall"
+env.FCF_SetTemporaryWindowType(whisper, "WHISPER", "THRALL")
+db.chatWhisperUnread = false
 
 -- The group record: every other player in the group, with the moment and the instance's name, never the player.
 db.chatLastGrouped = true

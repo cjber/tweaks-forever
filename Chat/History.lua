@@ -37,14 +37,17 @@ local CAP = 200
 local stamps = {}
 local stamped = 0
 
--- The divider the client's own Communities chat uses for a date: a line 165 by 8 with three texels of padding, the
--- shape Blizzard_Communities gives it. Its label follows on the same line.
----@return string
+-- BackFillMessage puts the divider in the message buffer. The atlas and colour identify it
+-- even when the player saved the line in another language.
+local DIVIDER_GREY = 0.5
+
 function Model.Divider()
-	if CreateAtlasMarkup then -- art-ok: the client's own chat date line uses this atlas at 165 by 8
-		return CreateAtlasMarkup("communities-chat-date-line", 165, 8, 0, 3)
-	end
-	return ""
+	-- art-ok: Blizzard_Communities draws its date line at 165 by 8 with three texels of padding
+	return CreateAtlasMarkup("communities-chat-date-line", 165, 8, 0, 3)
+end
+
+local function IsDivider(mark, text, r, g, b)
+	return r == DIVIDER_GREY and g == DIVIDER_GREY and b == DIVIDER_GREY and text:sub(1, #mark) == mark
 end
 
 -- The newest `CAP` lines, oldest first.
@@ -66,7 +69,7 @@ end
 ---@param frame ScrollingMessageFrame
 ---@return TFChatHistoryLine[]? nil when the frame cannot be captured
 function Model.Read(frame)
-	if ns.isRetail and (ns.ChatRestricted() or not ns.Usable(frame)) then
+	if ns.ChatRestricted() or not ns.Usable(frame) then
 		return nil
 	end
 	if not (frame.GetNumMessages and frame.GetMessageInfo) then
@@ -77,35 +80,19 @@ function Model.Read(frame)
 	end
 	local lines = {}
 	local now = time and time() or 0
+	local mark = Model.Divider() .. " "
+	local function Capture(...)
+		if not Chat.ReadableLine(...) then
+			return
+		end
+		local text, r, g, b, _, _, _, _, args = ...
+		if not IsDivider(mark, text, r, g, b) then
+			local lineID = args and ns.Readable(args[11])
+			lines[#lines + 1] = { text = text, r = r, g = g, b = b, time = lineID and stamps[lineID] or now }
+		end
+	end
 	for index = 1, frame:GetNumMessages() do
-		local text, r, g, b, _, _, _, _, eventArgs = frame:GetMessageInfo(index)
-		local body = ns.Readable(text)
-		local secret = not body or (ns.isRetail and not ns.ReadableArgs(eventArgs, r, g, b))
-		eventArgs = ns.Readable(eventArgs)
-		if eventArgs then
-			if not ns.Readable(eventArgs[1]) then
-				secret = true
-			elseif ns.isRetail then
-				for _, value in pairs(eventArgs) do
-					if not ns.ReadableArgs(value) then
-						secret = true
-						break
-					end
-				end
-			elseif eventArgs[2] ~= nil and not ns.Readable(eventArgs[2]) then
-				secret = true
-			end
-		end
-		if not secret then
-			local lineID = eventArgs and ns.Readable(eventArgs[11])
-			lines[#lines + 1] = {
-				text = body,
-				r = r,
-				g = g,
-				b = b,
-				time = lineID and stamps[lineID] or now,
-			}
-		end
+		Capture(frame:GetMessageInfo(index))
 	end
 	return Model.Keep(lines)
 end
@@ -137,11 +124,21 @@ end
 ---@param frame ScrollingMessageFrame
 ---@param lines TFChatHistoryLine[]
 function Model.Show(frame, lines)
-	frame:BackFillMessage(Model.Divider() .. " " .. L["Before your /reload"], 0.5, 0.5, 0.5)
+	local mark = Model.Divider() .. " "
+	local started = false
 	for index = #lines, 1, -1 do
-		local line = lines[index]
-		if ns.Readable(line.text) then
-			frame:BackFillMessage(line.text, line.r, line.g, line.b)
+		local line = ns.Readable(lines[index])
+		local text = line and ns.Readable(line.text)
+		if
+			type(text) == "string"
+			and ns.ReadableArgs(line.r, line.g, line.b)
+			and not IsDivider(mark, text, line.r, line.g, line.b)
+		then
+			if not started then
+				frame:BackFillMessage(mark .. L["Before your /reload"], DIVIDER_GREY, DIVIDER_GREY, DIVIDER_GREY)
+				started = true
+			end
+			frame:BackFillMessage(text, line.r, line.g, line.b)
 		end
 	end
 end

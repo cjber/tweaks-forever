@@ -118,7 +118,12 @@ end
 ---@return string? text
 ---@return integer? cursor
 local function Context(editBox)
-	if ns.isRetail and ns.ChatRestricted() then
+	-- SetCursorPosition and SetFocus require scripted input. Check before SetText can change the draft.
+	if
+		ns.ChatRestricted()
+		or not ns.Usable(editBox)
+		or ns.Readable(editBox:HasAnyForbiddenAspects(Enum.ForbiddenAspect.ScriptedInput)) ~= false
+	then
 		return nil
 	end
 	local text = ns.Readable(editBox:GetText())

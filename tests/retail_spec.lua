@@ -49,12 +49,17 @@ local secret = setmetatable({}, {
 	__lt = error,
 	__add = error,
 })
+local privateTable = setmetatable({}, { __index = error })
 local callbacks, filters = {}, {}
 local restricted, combat, permission = false, false, true
 local calls, invites = 0, 0
 local env = setmetatable({
 	canaccessvalue = function(value)
 		return not rawequal(value, secret)
+	end,
+	canaccesstable = function(value)
+		assert(type(value) == "table" and not rawequal(value, secret), "check the value before its contents")
+		return value ~= privateTable
 	end,
 	InCombatLockdown = function()
 		return combat
@@ -161,6 +166,10 @@ end
 assert(ns.isRetail and ns.Readable(secret) == nil)
 assert(not ns.ReadableArgs("public", nil, secret))
 assert(ns.ReadableArgs(false, nil, true))
+assert(ns.Readable(privateTable) == nil, "a public table can have inaccessible contents")
+assert(not ns.ReadableArgs("public", nil, privateTable), "private table after a nil argument")
+assert(not ns.Usable(privateTable), "do not index a frame with private contents")
+assert(ns.ReadableArgs({}, false, nil), "ordinary tables and false remain readable")
 assert(not callbacks.LOOT_BIND_CONFIRM)
 assert(not ns.WHATS_NEW:find("rank"))
 local nextMember = ns.GuildMembers()

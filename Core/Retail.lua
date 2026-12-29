@@ -14,10 +14,6 @@ function ns.QuestsSecured()
 	return rule == nil or ns.Readable(C_GameRules.IsGameRuleActive(rule)) ~= false
 end
 
-function ns.ChatRestricted()
-	return ns.Readable(C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Chat)) ~= false
-end
-
 -- SpellBookDocumentation, SpellBookItemInfo. Exclude flyouts, passives, future spells
 -- and other specializations. A talent swap can change the book without a level change.
 ---@param harmfulOnly boolean

@@ -65,11 +65,10 @@ local function MayInvite()
 	return UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")
 end
 
-ns.On("CHAT_MSG_WHISPER", function(message, author)
-	if not ns.Active(KEY) or (ns.isRetail and (InCombatLockdown() or ns.ChatRestricted())) then
+ns.On("CHAT_MSG_WHISPER", function(message, author, ...)
+	if not ns.Active(KEY) or (ns.isRetail and InCombatLockdown()) or not ns.ReadableChat(message, author, ...) then
 		return
 	end
-	author, message = ns.Readable(author), ns.Readable(message)
 	if not author or not message or (ns.isRetail and author == "") then
 		return
 	end

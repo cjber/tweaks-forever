@@ -131,6 +131,13 @@ GENERAL_CHAT_DOCK = nil
 ---@field chatTarget? string the partner or channel it is dedicated to
 ---@field editBox? EditBox the box the client made for this window (FloatingChatFrame.xml)
 
+-- ForbiddenAspectConstantsDocumentation and SimpleFrameScriptObjectAPIDocumentation.
+---@enum Enum.ForbiddenAspect
+Enum.ForbiddenAspect = { ScriptedInput = 64 }
+
+---@class FrameScriptObject
+---@field HasAnyForbiddenAspects fun(self: FrameScriptObject, aspects?: Enum.ForbiddenAspect): boolean
+
 -- The relative time strings the friends list's own formatter uses (Blizzard_SharedXML/TimeUtil.lua).
 ---@type string
 LASTONLINE_SECS = ""

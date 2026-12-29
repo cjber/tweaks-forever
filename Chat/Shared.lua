@@ -158,8 +158,8 @@ end
 ---@param frame ScrollingMessageFrame?
 ---@return boolean
 function Chat.IsWhisperWindow(frame)
-	return frame ~= nil
-		and (not ns.isRetail or ns.ReadableArgs(frame.isTemporary, frame.chatType))
+	return ns.Usable(frame)
+		and ns.ReadableArgs(frame.isTemporary, frame.chatType)
 		and frame.isTemporary == true
 		and (frame.chatType == "WHISPER" or frame.chatType == "BN_WHISPER")
 end
@@ -192,7 +192,7 @@ function Chat.OnWhisperWindow(fn)
 	end
 	windowHooked = true
 	hooksecurefunc("FCF_SetTemporaryWindowType", function(frame, chatType, target)
-		if ns.isRetail and (ns.ChatRestricted() or not ns.ReadableArgs(chatType, target)) then
+		if not ns.ReadableChat(frame, chatType, target) then
 			return
 		end
 		if chatType ~= "WHISPER" and chatType ~= "BN_WHISPER" then
@@ -204,13 +204,34 @@ function Chat.OnWhisperWindow(fn)
 	end)
 end
 
+-- ChatFrameOverrides passes 14 arguments to filters but stores the full event in slot nine
+-- of GetMessageInfo. Backfilled lines have no event payload.
+function Chat.ReadableLine(...)
+	if not ns.ReadableArgs(...) then
+		return false
+	end
+	local text, _, _, _, _, _, _, _, args = ...
+	if type(text) ~= "string" then
+		return false
+	end
+	if args == nil then
+		return true
+	end
+	if type(args) ~= "table" or not ns.Readable(args[1]) then
+		return false
+	end
+	for _, value in pairs(args) do
+		if not ns.ReadableArgs(value) then
+			return false
+		end
+	end
+	return true
+end
+
 -- Blizzard checks the message or decorated name. Other fields can still be private.
 local function FilterCallback(fn)
-	if not ns.isRetail then
-		return fn
-	end
 	return function(...)
-		if not ns.ChatRestricted() and ns.ReadableArgs(...) then
+		if ns.ReadableChat(...) then
 			return fn(...)
 		end
 	end

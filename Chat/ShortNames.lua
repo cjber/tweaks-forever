@@ -115,21 +115,23 @@ function Model.Flush()
 	scheduled = false
 	local jobs = pending
 	pending = {}
+	-- The timer runs after the filter. Drop this batch if chat access changed in between.
+	if ns.ChatRestricted() then
+		return
+	end
 	for _, job in ipairs(jobs) do
 		local frame = job.frame
-		if frame and frame.TransformMessages then
+		if ns.Usable(frame) and frame.TransformMessages then
 			ns.core.SafeCall("chat header", function()
-				frame:TransformMessages(function(_, _, _, _, _, _, _, _, eventArgs)
-					eventArgs = ns.Readable(eventArgs)
-					return type(eventArgs) == "table" and ns.Readable(eventArgs[11]) == job.lineID
-				end, function(text, r, g, b, ...)
-					if type(ns.Readable(text)) == "string" then
-						local at = text:find(job.shown, 1, true)
-						if at then
-							text = text:sub(1, at - 1) .. job.short .. text:sub(at + #job.shown)
-						end
+				frame:TransformMessages(function(...)
+					local args = ns.Readable((select(9, ...)))
+					return type(args) == "table" and ns.Readable(args[11]) == job.lineID and Chat.ReadableLine(...)
+				end, function(text, ...)
+					local at = text:find(job.shown, 1, true)
+					if at then
+						text = text:sub(1, at - 1) .. job.short .. text:sub(at + #job.shown)
 					end
-					return text, r, g, b, ...
+					return text, ...
 				end)
 			end)
 		end

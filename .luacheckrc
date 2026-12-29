@@ -146,6 +146,7 @@ read_globals = {
 	"C_VignetteInfo",
 	"C_XMLUtil",
 	"CampaignQuestObjectiveTracker",
+	"canaccesstable",
 	"canaccessvalue",
 	"CancelDuel",
 	"CanGuildBankRepair",

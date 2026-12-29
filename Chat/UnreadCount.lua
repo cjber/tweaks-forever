@@ -59,21 +59,21 @@ function Model.Clear(frame)
 	Model.Render(frame)
 end
 
--- Add one whisper to a window the player is not reading. A whisper in the selected window is already read.
----@param frame ScrollingMessageFrame
-function Model.Add(frame)
-	if not Chat.IsWhisperWindow(frame) or frame == Chat.SelectedWindow() then
+-- ChatFrameOverrides runs the filters before checking the window's private message targets.
+-- Compare the full name, including the realm, just as ChatFrameMixin:AddPrivateMessageTarget does.
+local function Filter(frame, event, _, sender)
+	if not ns.Active(KEY) or not Chat.IsWhisperWindow(frame) or frame == Chat.SelectedWindow() then
+		return
+	end
+	local target = ns.Readable(frame.chatTarget)
+	if event ~= "CHAT_MSG_" .. frame.chatType or type(target) ~= "string" or type(sender) ~= "string" then
+		return
+	end
+	if target == "" or target:lower() ~= sender:lower() then
 		return
 	end
 	counts[frame] = (counts[frame] or 0) + 1
 	Model.Render(frame)
-end
-
-local function Filter(frame)
-	if not ns.Active(KEY) then
-		return
-	end
-	Model.Add(frame)
 end
 
 -- A window the client has just set up for a new partner starts at zero, and its tab may still carry the previous

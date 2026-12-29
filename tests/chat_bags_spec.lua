@@ -164,6 +164,11 @@ end
 local function EditBox(parent)
 	local edit = FrameObject(parent)
 	edit.text, edit.cursor = "", 0
+	edit.blocked = false
+	function edit:HasAnyForbiddenAspects(aspect)
+		assert(aspect == 64)
+		return self.blocked
+	end
 	function edit:GetText()
 		return self.text
 	end
@@ -209,8 +214,14 @@ whisperFrame.chatType = "WHISPER"
 whisperFrame.chatTarget = "THRALL"
 
 local env = setmetatable({
-	canaccessvalue = function()
-		return true
+	Enum = { ForbiddenAspect = { ScriptedInput = 64 }, AddOnRestrictionType = { Chat = 5 } },
+	C_RestrictedActions = {
+		IsAddOnRestrictionActive = function()
+			return false
+		end,
+	},
+	canaccessvalue = function(value)
+		return value ~= "secret"
 	end,
 	Ambiguate = function(name)
 		return (name:gsub("%-.*$", ""))
@@ -355,14 +366,7 @@ local ns = {
 		end,
 	},
 }
-function ns.Readable(value)
-	if not env.canaccessvalue(value) then
-		return nil
-	end
-	return value
-end
-
-for _, path in ipairs({ "Chat/Shared.lua", "Chat/BagLinks.lua" }) do
+for _, path in ipairs({ "Core/Secret.lua", "Chat/Shared.lua", "Chat/BagLinks.lua" }) do
 	setfenv(assert(loadfile(path)), env)("TweaksForever", ns)
 end
 
@@ -475,6 +479,29 @@ assert(chatFrame.editBox:GetText() == "WTS " .. casing .. " thanks", "a click in
 assert(chatFrame.editBox:GetCursorPosition() == 4 + #casing, "a click puts the cursor after the link")
 assert(chatFrame.editBox.focused == true, "a click leaves the box focused so typing carries on")
 assert(not state.frame:IsShown(), "a click closes the list")
+
+-- The box can lose permission after the player opens the list.
+for _, retail in ipairs({ true, false }) do
+	ns.isRetail = retail
+	local edit = chatFrame.editBox
+	edit:ClearFocus()
+	edit:TypeAt("[mith")
+	assert(state.frame:IsShown())
+	edit.blocked = true
+	edit:KeyDown("ENTER")
+	assert(edit.text == "[mith" and edit.cursor == 5 and not edit.focused, "blocked Enter leaves the draft alone")
+	assert(not state.frame:IsShown(), "blocked completion closes the list")
+	edit:TypeAt("[mith")
+	assert(not state.frame:IsShown(), "a blocked box offers no completion")
+	edit.blocked = false
+	edit:TypeAt("[mith")
+	assert(state.frame:IsShown())
+	edit.blocked = "secret"
+	state.rows[1].scripts.OnClick(state.rows[1])
+	assert(edit.text == "[mith" and edit.cursor == 5 and not edit.focused, "an unreadable permission blocks a click")
+	assert(not state.frame:IsShown())
+	edit.blocked = false
+end
 
 -- Escape is the client's own: the list leaves the key alone, and closes with the box the client clears and hides.
 chatFrame.editBox:TypeAt("WTS [mith thanks", 9)

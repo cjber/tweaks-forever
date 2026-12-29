@@ -8,4 +8,5 @@
 
 ### Fixed
 
+- **Chat history and whispers.** Saved chat shows one divider after a reload. Each whisper tab counts only messages from that person.
 - **Quest keys stop working when you turn them off.** In combat, the change takes effect when combat ends.

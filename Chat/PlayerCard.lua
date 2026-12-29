@@ -256,15 +256,13 @@ function Model.Hook(frame)
 	end)
 end
 
--- One whisper, received or sent, is one whisper between this character and the other character. The event's first
--- argument is the sender on a received whisper and the recipient on a sent one (Core.lua calls a handler with the
--- event's arguments only, not the event name). Battle.net whispers are keyed by a Battle.net name, which no player:
--- link names, so they are not counted here.
-local function Whisper(_, name)
-	if not ns.Active(KEY) then
+-- Both whisper events carry the other character's name in argument two.
+-- A direct event fires once even when several chat windows display the message.
+local function Whisper(text, name, ...)
+	if not ns.Active(KEY) or not ns.ReadableChat(text, name, ...) then
 		return
 	end
-	ns.core.SafeCall("whisper count", Record.Whispered, name)
+	Record.Whispered(name)
 end
 
 ns.On("CHAT_MSG_WHISPER", Whisper)
