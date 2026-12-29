@@ -56,6 +56,9 @@ ns.Coordinates = Model
 ---@param y number?
 ---@return string?
 function Model.Format(x, y)
+	if ns.isRetail and not ns.ReadableArgs(x, y) then
+		return nil
+	end
 	if not x or not y or x < 0 or x > 1 or y < 0 or y > 1 or (x == 0 and y == 0) then
 		return nil
 	end
@@ -107,6 +110,9 @@ ns.Init(function()
 		elapsed = 0
 		local map = WorldMapFrame:GetMapID()
 		local position = map and C_Map.GetPlayerMapPosition(map, "player")
+		if ns.isRetail then
+			position = ns.Readable(position)
+		end
 		local here = position and Model.Format(position:GetXY()) -- multi-value: x and y
 		local there = container:IsMouseOver() and Model.Format(Model.Cursor(container.Child)) or nil -- multi-value: x and y
 		local line = Model.Line(here, there)

@@ -12,6 +12,7 @@ ns.Feature({
 	category = "Interface",
 	section = "Tooltips and nameplates",
 	name = "Modern tooltips",
+	retailTooltip = "Give tooltips a thin border and show health inside when the game shares it.",
 	tooltip = "Tooltips get a thin grey border with rounded corners in place of the beige one. A player's name "
 		.. "is in their class colour with their race and class on one line, and a unit's health bar sits inside "
 		.. "its tooltip, with the health as numbers for players and as a percentage for others.",
@@ -35,13 +36,14 @@ ns.Feature({
 	category = "Interface",
 	section = "Tooltips and nameplates",
 	name = "Tooltip style",
+	retailTooltip = "Choose charcoal or translucent navy tooltips.",
 	tooltip = "Modern is a neutral charcoal that keeps the text crisp over any scenery. Retail is the retail "
 		.. "game's navy, a little see-through. Forever keeps the game's own beige border.",
 	default = "modern",
 	options = {
 		{ "modern", "Modern" },
 		{ "retail", "Retail" },
-		{ "forever", "Forever" },
+		not ns.isRetail and { "forever", "Forever" } or nil,
 	},
 	parent = KEY,
 })
@@ -203,19 +205,24 @@ local function HealthBar()
 		-- UnitHealthPercent does whenever its inputs are. Each goes straight to an API documented to take secrets
 		-- (BreakUpLargeNumbers, SetFormattedText): no arithmetic or comparison on any of them. The percentage is
 		-- scaled to 0-100 by Blizzard's curve inside UnitHealthPercent.
-		if not unit or not UnitExists(unit) then
+		if not unit or not ns.Readable(UnitExists(unit)) or (ns.isRetail and player == nil) then
 			text:Hide()
 			return
 		end
 		if player then
-			text:SetFormattedText(
-				"%s / %s",
-				BreakUpLargeNumbers(UnitHealth(unit)),
-				BreakUpLargeNumbers(UnitHealthMax(unit))
-			)
+			local current, maximum = UnitHealth(unit), UnitHealthMax(unit)
+			if ns.isRetail and not ns.ReadableArgs(current, maximum) then
+				text:Hide()
+				return
+			end
+			text:SetFormattedText("%s / %s", BreakUpLargeNumbers(current), BreakUpLargeNumbers(maximum))
 		else
 			-- ScaleTo100 is numeric; the API's return union also covers colour curves.
 			local percent = UnitHealthPercent(unit, true, CurveConstants.ScaleTo100) --[[@as number]]
+			if ns.isRetail and not ns.Readable(percent) then
+				text:Hide()
+				return
+			end
 			text:SetFormattedText("%.0f%%", percent)
 		end
 		text:Show()
@@ -251,16 +258,23 @@ local function HealthBar()
 	-- addon code and answers a secret colour. The track's shade is arithmetic on it, and the bar is Blizzard's, which
 	-- a secret colour would mark secret.
 	local function Watch(token)
-		unit = UnitExists(token) and token or nil
-		player = unit and UnitIsPlayer(unit)
+		token = ns.Readable(token)
+		unit = token and ns.Readable(UnitExists(token)) and token or nil
+		if unit then
+			player = ns.Readable(UnitIsPlayer(unit))
+		else
+			player = nil
+		end
 		r, g, b = OBJECT[1], OBJECT[2], OBJECT[3]
 		local color
 		if player then
 			-- UnitClass also returns the class ID, which GetClassColor would take as its tint colour.
 			local _, classFile = UnitClass(unit)
-			color = C_ClassColor.GetClassColor(classFile)
+			if not ns.isRetail or ns.Readable(classFile) then
+				color = C_ClassColor.GetClassColor(classFile)
+			end
 		elseif unit then
-			color = FACTION_BAR_COLORS[UnitReaction(unit, "player")]
+			color = FACTION_BAR_COLORS[ns.Readable(UnitReaction(unit, "player")) or 0]
 		end
 		if color and ns.Readable(color.r) and ns.Readable(color.g) and ns.Readable(color.b) then
 			r, g, b = color.r, color.g, color.b
@@ -486,7 +500,9 @@ ns.Init(function()
 			styles[#styles + 1] = CompareHeader(tooltip)
 		end
 	end
-	UnitLines()
+	if not ns.isRetail then
+		UnitLines()
+	end
 	local function Style()
 		for _, style in ipairs(styles) do
 			style()

@@ -14,6 +14,7 @@ ns.Feature({
 	category = "Interface",
 	section = "Bars and alerts",
 	name = "Range strip",
+	retailTooltip = "Show the range of attacks in your spellbook. Uncertain ranges appear dim.",
 	tooltip = "Shows which of your attacks reach your target, from "
 		.. "melee out to your longest reach, with a dead zone where a minimum range leaves a gap. It shows with any "
 		.. "attackable target, below the swing timers when visible or near the lower center of the screen. "
@@ -90,7 +91,8 @@ local SEGMENT_INSET_X, SEGMENT_INSET_Y = 4, 3
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.
 local SEGMENT_TEXT_INSET = 3
 -- The game's own swing timer art, stretched by design as the game stretches its timer bars.
-local BACKGROUND_ATLAS, BORDER_ATLAS = "ui-swingtimerbar-background", "ui-swingtimerbar-frame"
+local BACKGROUND_ATLAS = ns.isRetail and "UI-HUD-ExperienceBar-Background" or "ui-swingtimerbar-background"
+local BORDER_ATLAS = ns.isRetail and "UI-HUD-ExperienceBar-Frame" or "ui-swingtimerbar-frame"
 local FILL_ATLAS = "UI-HUD-CoolDownManager-Bar"
 
 local TICK_INTERVAL = 0.2
@@ -98,12 +100,13 @@ local TICK_INTERVAL = 0.2
 -- The spell in the ranged slot's weapon, by its item subclass: bow, gun, crossbow and thrown. Any other weapon, or
 -- no weapon, has no shot to name.
 ---@type table<integer, integer>
-local RANGED_SPELLS = {
-	[2] = 2480, -- bow: Shoot Bow
-	[3] = 7918, -- gun: Shoot Gun
-	[18] = 7919, -- crossbow: Shoot Crossbow
-	[16] = 2764, -- thrown: Throw
-}
+local RANGED_SPELLS = ns.isRetail and {}
+	or {
+		[2] = 2480, -- bow: Shoot Bow
+		[3] = 7918, -- gun: Shoot Gun
+		[18] = 7919, -- crossbow: Shoot Crossbow
+		[16] = 2764, -- thrown: Throw
+	}
 
 -- Melee reach in yards, measured as the spell ranges are, from the player's edge to the target's: a spell whose own
 -- maximum is no further is not worth a segment beyond Melee. The client measures spell ranges between the two
@@ -125,22 +128,23 @@ local FOLLOW = 28
 -- Each class's reach spells, in the order their labels read when spells share a range. The client answers each
 -- spell's current range, so a talent that extends one moves it past the others; nothing here is a fixed distance.
 ---@type table<string, integer[]>
-local REACHES = {
-	WARRIOR = { 100, 20252 }, -- Charge or Intercept
-	ROGUE = {},
-	HUNTER = { 75 }, -- Auto Shot
-	DRUID = { 16979, 5176 }, -- Feral Charge (Bear), Wrath
-	-- Judgement only: Exorcism and Hammer of Wrath reach some targets and not others.
-	PALADIN = { 20271 },
-	MAGE = { 2136, 116, 133 }, -- Fire Blast, Frostbolt, Fireball
-	PRIEST = { 585, 8092 }, -- Smite, Mind Blast
-	WARLOCK = { 5782, 686 }, -- Fear, Shadow Bolt
-	SHAMAN = { 8042, 403 }, -- Earth Shock, Lightning Bolt
-}
+local REACHES = ns.isRetail and {}
+	or {
+		WARRIOR = { 100, 20252 }, -- Charge or Intercept
+		ROGUE = {},
+		HUNTER = { 75 }, -- Auto Shot
+		DRUID = { 16979, 5176 }, -- Feral Charge (Bear), Wrath
+		-- Judgement only: Exorcism and Hammer of Wrath reach some targets and not others.
+		PALADIN = { 20271 },
+		MAGE = { 2136, 116, 133 }, -- Fire Blast, Frostbolt, Fireball
+		PRIEST = { 585, 8092 }, -- Smite, Mind Blast
+		WARLOCK = { 5782, 686 }, -- Fear, Shadow Bolt
+		SHAMAN = { 8042, 403 }, -- Earth Shock, Lightning Bolt
+	}
 
 -- Classes whose ranged slot is a reach of its own, joining the spells above: the shot in the slot is the reach.
 ---@type table<string, boolean>
-local RANGED_REACH = {
+local RANGED_REACH = ns.isRetail and {} or {
 	WARRIOR = true,
 	ROGUE = true,
 }
@@ -173,6 +177,9 @@ end
 -- The shot spell of the weapon in the player's ranged slot, or nil when it is empty or is not a ranged weapon.
 ---@return integer?
 function Model.EquippedRanged()
+	if ns.isRetail then
+		return nil
+	end
 	if type(GetInventoryItemID) ~= "function" then
 		return nil
 	end
@@ -194,6 +201,9 @@ end
 ---@param spell integer
 ---@return boolean
 function Model.Known(spell)
+	if ns.isRetail then
+		return ns.Readable(C_SpellBook.IsSpellKnown(spell)) == true
+	end
 	if type(IsPlayerSpell) ~= "function" then
 		return false
 	end
@@ -266,7 +276,7 @@ function Model.SpellRange(spell)
 		return nil
 	end
 	local ok, info = pcall(C_Spell.GetSpellInfo, spell)
-	if not ok or type(info) ~= "table" then
+	if not ok or type(ns.Readable(info)) ~= "table" then
 		return nil
 	end
 	local minRange, maxRange = ns.Readable(info.minRange), ns.Readable(info.maxRange)
@@ -294,7 +304,7 @@ end
 ---@return TFRangeReach[]
 function Model.Reaches(class, known, rangedSpell, range)
 	range = range or Model.SpellRange
-	local entry = REACHES[class]
+	local entry = ns.isRetail and ns.BookSpells(true) or REACHES[class]
 	if not entry then
 		return {}
 	end
@@ -365,7 +375,7 @@ end
 -- cannot answer, and a call that raises answers nothing either.
 ---@return boolean?
 function Model.Follow()
-	if type(CheckInteractDistance) ~= "function" then
+	if ns.isRetail or type(CheckInteractDistance) ~= "function" then
 		return nil
 	end
 	local ok, within = pcall(CheckInteractDistance, "target", 4)
@@ -379,7 +389,7 @@ end
 -- nothing about how near it is. Nil when the game cannot answer, and a call that raises answers nothing either.
 ---@return boolean?
 function Model.Interact()
-	if type(CheckInteractDistance) ~= "function" then
+	if ns.isRetail or type(CheckInteractDistance) ~= "function" then
 		return nil
 	end
 	local ok, within = pcall(CheckInteractDistance, "target", 3)
@@ -505,8 +515,8 @@ function Model.Bands(melee, reaches, interact, follow, bands)
 end
 
 ns.Init(function()
-	local class = UnitClassBase("player")
-	if not class or not REACHES[class] then
+	local class = ns.Readable(UnitClassBase("player"))
+	if not class or (not ns.isRetail and not REACHES[class]) then
 		return
 	end
 	if not (C_Spell and C_Spell.IsSpellInRange and C_Spell.GetSpellName) then

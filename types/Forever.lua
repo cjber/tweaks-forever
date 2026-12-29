@@ -185,6 +185,10 @@ FACTION_HORDE = ""
 ---@class ClassTrainerSkillButtonTemplate
 ---@field alternateCost FontString
 
+-- Retail QuestMapFrame.lua uses this member. The client supplies the value.
+---@type Enum.GameRule?
+Enum.GameRule.SecuredQuests = nil
+
 -- Forever's TrainerDocumentation/TrainerConstantsDocumentation; absent from the pinned Retail API.
 C_Trainer = {}
 ---@enum Enum.TrainerType
@@ -272,7 +276,7 @@ function GetTrainerServiceInfo(index) end
 ---@field widgetsOnlyMode boolean?
 ---@field IsShowOnlyName fun(self: NamePlateUnitFrame): boolean
 
----@class NamePlateFrame
+---@class NamePlateFrame : Frame
 ---@field UnitFrame NamePlateUnitFrame?
 
 -- Our future-spell entries borrow the spellbook item template and keep their own state on it.

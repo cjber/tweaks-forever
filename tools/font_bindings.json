@@ -3,7 +3,7 @@
   "producers": [
     {
       "source": "Quests/QuestLog.lua",
-      "sha256": "4f76fbaf162db447c62052c080adce6138b5f5948832ad8891e0d6742c6f30a6",
+      "sha256": "5f19e882595adda1462f1e60da682347dc73f36eca9f2c174673a13df4a994ae",
       "review": "Read panel creation, Button helper, every Button caller, Refresh, event callbacks and the quest-log opener. title uses GameFontNormal; note uses GameFontHighlightSmall and Refresh changes only its text. Button and open inherit SharedButtonSmallTemplate: pinned Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml gives normal GameFontNormal, highlight GameFontHighlight and disabled GameFontDisable through BigRedThreeSliceButtonTemplate and ThreeSliceButtonTemplate. Reviewed those templates and ThreeSliceButtonMixin/UIButtonMixin: no font replacement is configured here. Core/Core.lua FitButton only widens the button. All three font states are bound, including Refresh confirmation text. Dynamic quest titles and client PAGE_NUMBER_WITH_MAX are excluded.",
       "bindings": [
         {
@@ -160,7 +160,7 @@
     },
     {
       "source": "Quests/QuestDistance.lua",
-      "sha256": "cccae69ae7f433a89acf80ee3007c01cb39927233311bd00195334946a589797",
+      "sha256": "179ce2c4b5ee71d8ea29e1816c11c2a1eb28ac2eb2ca8ca9804db041bb68c7b5",
       "review": "Read Format, CreateDecorations Decor/Update/Layout and all refresh, tracker iteration and ticker callers. Decor creates our own label with ObjectiveTrackerLineFont; Update assigns here or the two Format phrases. No later font override or label export occurs. Only the addon-owned distance label is covered, not Blizzard quest titles, settings labels or dynamic game data.",
       "bindings": [
         {
@@ -182,7 +182,7 @@
     },
     {
       "source": "Map/Coordinates.lua",
-      "sha256": "1dba3418ebd24bedd86de74ffa787d1dcf6b884b9e159f54f5d2c68ab7efa2c7",
+      "sha256": "477325f6170e3d4e6682df834625d7469bf50f18b0cfe8f10c334433eb296df2",
       "review": "Read Model.Line, bar/text creation and Update/Apply callers. text explicitly inherits GameFontHighlightSmall and receives exactly Model.Line output; callbacks change text, visibility and geometry, never its font. Bind the three format phrases only; formatted numeric positions, settings and conflict title are excluded.",
       "bindings": [
         {
@@ -460,7 +460,7 @@
     },
     {
       "source": "UI/RangeStrip.lua",
-      "sha256": "01e0710dbc5c520ad607b35fb2d80952d67f3980e4681e2da4830a9209608e69",
+      "sha256": "f5a5cdac1a8bc8e7f3ca96425af345afe617a635b7aff9e8310444749acfb1b0",
       "review": "Read NAMES, Widget, ShowSegments, Apply, Refresh, UpdateBands, SizeTimer, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormal); segment widget.text explicitly SetFontObject(GameFontHighlightSmall). Refresh puts Melee and optionally Dead zone in segments; ShowSegments displays their names and Apply repeats the selected name in label. ShowSegments now shows each segment's text only while the Show segment names option (rangeStripNames, default on) is active; that hides text, it changes no font. SizeTimer reads a hidden timer's GetWidth and GetEffectiveScale to size the undocked strip; it sets no text. Too far is displayed only in label, never a segment. Apply hides the label for ambiguous ranges and leaves every segment unlit when all are possible. Layout reads fill visibility to dim icons. Neither path changes fonts. Client spell names/icons and settings phrases are excluded. FallbackOffset and Clear (#702) only read the registered Edit Mode cooldown viewer rects and set the strip's anchor offset; no font object or text changes. Updating the fallback width separately from its anchor only reruns Layout through OnSizeChanged.",
       "bindings": [
         {
@@ -504,7 +504,7 @@
     },
     {
       "source": "UI/Frames.lua",
-      "sha256": "bc3c7d25ba26f094910bf7cfb03c4428516e4c4386c53cf35cc37562c285fae3",
+      "sha256": "1418170bea7a96309dd9343000076c926a576a11e75193d20f5429b9790cabee",
       "review": "Read windows table, Label helper, Select, BuildEditor and label/record.label callers; checked all font assignments. Label uses the exact font argument at each reviewed call. Select writes record.label to dialog.Title, created by Label with GameFontHighlightLarge, with no later font changes. Bound explicit editor labels and the translated window labels shown in dialog.Title. Client GlobalStrings and dynamic layout names are excluded. PanelTabButtonTemplate tabs are excluded: client PanelTemplates changes their disabled font after creation. EditMode checkbox labels and selection overlay labels delegate to template mixins and are not covered here; no inferred font is assigned to those separate consumers.",
       "bindings": [
         {
@@ -606,7 +606,7 @@
     },
     {
       "source": "Bags/Gear.lua",
-      "sha256": "e689ff8cdf43a9a5f06ceb07d68140f1825dd9446bf9eb445276bf1bb2746414",
+      "sha256": "7718bca291f10ce64dd29e01ab727106238a590ec501d7dea3c692fb1914399b",
       "review": "Read BEFORE_FISHING, MarksOf and OpenMenu/GearRow/Add text consumers. OpenMenu gearPanel inherits BasicFrameTemplateWithInset; pinned Blizzard_UIPanelTemplates/Mainline/UIPanelTemplates.xml follows BasicFrameTemplate to BaseBasicFrameTemplate, where TitleText inherits GameFontNormal. No font override occurs on this title. Bound Gear groups only. The gear group picker is a menu: its rows and their localized labels are excluded. BEFORE_FISHING and user group names are dynamic mark data at downstream consumers and are excluded. StaticPopup input, tooltips, game item names and settings text are excluded.",
       "bindings": [
         {
@@ -618,7 +618,7 @@
     },
     {
       "source": "Core/Core.lua",
-      "sha256": "e09f625521fd414049c43b79b8c142a5d05ec8048717ae01cf7c97884e03724e",
+      "sha256": "7d0e91d58ada2770eae806e7c501b439ff7fed41dd963aecd97d22b4a3702baa",
       "review": "Reviewed FitButton and its QuestLog, PetTrainer, TrainAll and DungeonMaps callers: FitButton changes only width from GetTextWidth, never fonts. Empty bindings pin this shared helper dependency. ReportTitle delegates to ForeverCore report UI; Print is chat output. Alert draws through RaidWarningFrameTemplate's own font strings and sets no font. None of these establishes font coverage here. The login formerDefault revision (#701) only rewrites saved setting values; no font or widget code.",
       "bindings": []
     },
@@ -630,7 +630,7 @@
     },
     {
       "source": "UI/Settings.lua",
-      "sha256": "ec7c228818663f76cb46b4b297d90b1976dc146624b2e7e4fde0b57dba163d19",
+      "sha256": "33e67edfeb06911d17737f3f263c74178aabff3b417e8a248a2578490a2e3e48",
       "review": "Read AddSetting, Tooltip, Nest, registration and slash callers. Localized feature/category/button/option labels are handed to Blizzard secure settings initializers rather than an explicitly owned FontString. No font contract is inferred from those helper arguments. Tooltip descriptions, dropdown menus, addon compartment callbacks and chat output are excluded.",
       "bindings": []
     },

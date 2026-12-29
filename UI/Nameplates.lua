@@ -50,6 +50,9 @@ local focusBorders = setmetatable({}, { __mode = "k" })
 -- code cannot OR the two secret booleans.
 ---@param frame NamePlateUnitFrame
 local function Highlight(frame)
+	if ns.isRetail then
+		return
+	end -- Retail already draws target and focus outlines.
 	local unit = frame.unit
 	local bar = frame.HealthBarsContainer.healthBar
 	local border = bar.selectedBorder
@@ -130,7 +133,14 @@ end
 
 ---@param frame NamePlateUnitFrame
 local function Layout(frame)
-	if frame:IsShowOnlyName() or frame.widgetsOnlyMode then
+	if ns.isRetail and not ns.Usable(frame) then
+		return
+	end
+	local onlyName, widgets = frame:IsShowOnlyName(), frame.widgetsOnlyMode
+	if ns.isRetail and not ns.ReadableArgs(onlyName, widgets, frame.unit) then
+		return
+	end
+	if onlyName or widgets then
 		return
 	end
 	local scale = NamePlateSetupOptions.verticalScale
@@ -209,11 +219,24 @@ local function Relayout(frame)
 	end
 end
 
+---@param plate NamePlateFrame?
+---@return NamePlateUnitFrame?
+local function UnitFrame(plate)
+	if not plate or (ns.isRetail and not ns.Usable(plate)) then
+		return
+	end
+	local frame = plate.UnitFrame
+	if frame and (not ns.isRetail or ns.Usable(frame)) then
+		return frame
+	end
+end
+
 ---@param fn fun(frame: NamePlateUnitFrame)
 local function ForEachPlate(fn)
 	for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
-		if plate.UnitFrame then
-			fn(plate.UnitFrame)
+		local frame = UnitFrame(plate)
+		if frame then
+			fn(frame)
 		end
 	end
 end
@@ -225,9 +248,12 @@ ns.Init(function()
 	-- After the driver's handler, which gives the plate its unit and lays it out, or lays every plate out again.
 	NamePlateDriverFrame:HookScript("OnEvent", function(_, event, token)
 		if event == "NAME_PLATE_UNIT_ADDED" then
-			local plate = C_NamePlate.GetNamePlateForUnit(token)
-			if plate and plate.UnitFrame then
-				Style(plate.UnitFrame)
+			if ns.isRetail and not ns.Readable(token) then
+				return
+			end
+			local frame = UnitFrame(C_NamePlate.GetNamePlateForUnit(token))
+			if frame then
+				Style(frame)
 			end
 		elseif event == "DISPLAY_SIZE_CHANGED" then
 			ForEachPlate(Relayout)

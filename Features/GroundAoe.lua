@@ -21,14 +21,15 @@ local VIEW = 5
 -- Every rank of the ground-targeted spells a player can learn in WoW: Forever, lowest first, from the client's
 -- SkillLineAbility and SpellName tables at build 1.60.1.71427 (wago.tools). The first rank stands for the spell in the
 -- saved setting; the client casts the highest learned rank of the named spell.
-local SPELLS = {
-	{ 10, 6141, 8427, 10185, 10186, 10187 }, -- Blizzard (Mage)
-	{ 2120, 2121, 8422, 8423, 10215, 10216 }, -- Flamestrike (Mage)
-	{ 5740, 6219, 11677, 11678 }, -- Rain of Fire (Warlock)
-	{ 16914, 17401, 17402 }, -- Hurricane (Druid)
-	{ 1510, 14294, 14295 }, -- Volley (Hunter)
-	{ 1543 }, -- Flare (Hunter)
-}
+local SPELLS = ns.isRetail and {}
+	or {
+		{ 10, 6141, 8427, 10185, 10186, 10187 }, -- Blizzard (Mage)
+		{ 2120, 2121, 8422, 8423, 10215, 10216 }, -- Flamestrike (Mage)
+		{ 5740, 6219, 11677, 11678 }, -- Rain of Fire (Warlock)
+		{ 16914, 17401, 17402 }, -- Hurricane (Druid)
+		{ 1510, 14294, 14295 }, -- Volley (Hunter)
+		{ 1543 }, -- Flare (Hunter)
+	}
 
 -- The client's cursor and mouse look settings changed during an aim and restored afterwards. A start with
 -- CursorFreelookCentering on warps the cursor to the screen centre, so the two camera turn speeds are dipped for
@@ -47,11 +48,20 @@ local AIM = {
 	speed = "0.1",
 }
 
+if ns.isRetail then
+	for _, name in pairs(CURSOR) do
+		if C_CVar.GetCVar(name) == nil then
+			return
+		end
+	end
+end
+
 ns.Feature({
 	key = KEY,
 	category = "Interface",
 	section = "Spells and training",
 	name = "Aim and cast at the cursor",
+	retailTooltip = "Hold the key to aim with the camera. Release to cast at the cursor. Aiming replaces camera preset 5.",
 	tooltip = "Hold one key to aim a ground-targeted spell with the camera, and release it to cast the spell there. "
 		.. "Choose the key with Set key, or under Key Bindings, AddOns, Tweaks Forever. Your view is kept in camera "
 		.. "preset 5 while you aim, replacing anything saved there, and the cursor moves to the screen centre. "
@@ -69,6 +79,7 @@ ns.Feature({
 	category = "Interface",
 	section = "Spells and training",
 	name = "Spell",
+	retailTooltip = "Choose a ground-targeted spell. The list includes all active spells in your spellbook.",
 	tooltip = "The ground-targeted spell cast when you use your key. It casts your highest learned rank.",
 	default = "",
 	parent = KEY,
@@ -79,6 +90,9 @@ ns.Feature({
 			return { { "", L["None learned yet"] } }
 		end
 		local options = {}
+		if ns.isRetail then
+			options[1] = { "", L["Choose a spell"] }
+		end
 		for _, spell in ipairs(known) do
 			options[#options + 1] = { tostring(spell.id), spell.name }
 		end
@@ -101,6 +115,9 @@ local needsMigration
 ---@return string?
 local function SpellName(id)
 	local info = C_Spell.GetSpellInfo(id)
+	if ns.isRetail then
+		return ns.Readable(info) and ns.Readable(info.name)
+	end
 	return info and info.name or nil
 end
 
@@ -109,6 +126,15 @@ end
 ---@return { id: integer, name: string }[]
 function Model.Known()
 	local result = {}
+	if ns.isRetail then
+		for _, id in ipairs(ns.BookSpells(false)) do
+			local name = SpellName(id)
+			if name then
+				result[#result + 1] = { id = id, name = name }
+			end
+		end
+		return result
+	end
 	for _, ranks in ipairs(SPELLS) do
 		for _, rank in ipairs(ranks) do
 			if C_SpellBook.IsSpellKnown(rank) or C_SpellBook.IsSpellKnownOrInSpellBook(rank) then
@@ -127,6 +153,9 @@ end
 -- character with one learned spell needs no setup, and a spell learned after login starts working without
 -- choosing it again. With none learned the saved value is left as it is.
 function Model.Normalize()
+	if ns.isRetail then
+		return
+	end
 	local known = Model.Known()
 	if #known == 0 then
 		return
@@ -143,6 +172,9 @@ end
 ---@return string?
 function Model.MacroText()
 	local wanted = TweaksForeverCharDB[SPELL]
+	if ns.isRetail and (not wanted or wanted == "") then
+		return
+	end
 	for _, spell in ipairs(Model.Known()) do
 		if tostring(spell.id) == wanted then
 			return "/stopmacro [channeling]\n/cast [@cursor] " .. spell.name
@@ -253,7 +285,7 @@ end
 -- out of combat, so a login in combat waits for it to end.
 local function Migrate()
 	local old = GroundAoeForeverDB
-	if type(old) ~= "table" then
+	if ns.isRetail or type(old) ~= "table" then
 		return
 	end
 	if not ns.db.groundAoeMigrated then
@@ -287,7 +319,10 @@ end
 
 _G["BINDING_NAME_CLICK " .. BUTTON .. ":LeftButton"] = L["Aim and cast spell"]
 
-ns.Init(function()
+local function Setup()
+	if ns.isRetail and InCombatLockdown() then
+		return
+	end
 	Migrate()
 	Model.Normalize()
 	button = CreateFrame("Button", BUTTON, UIParent, "SecureActionButtonTemplate")
@@ -308,7 +343,8 @@ ns.Init(function()
 	ns.OnSettingChanged(KEY, Model.Apply)
 	ns.OnSettingChanged(SPELL, Model.Apply)
 	Model.Apply()
-end)
+end
+ns.Init(Setup)
 
 ns.On("SPELLS_CHANGED", function()
 	if button then
@@ -318,6 +354,9 @@ ns.On("SPELLS_CHANGED", function()
 end)
 
 ns.On("PLAYER_REGEN_ENABLED", function()
+	if ns.isRetail and not button and ns.db then
+		Setup()
+	end
 	if needsMigration then
 		Migrate()
 		Model.Normalize()

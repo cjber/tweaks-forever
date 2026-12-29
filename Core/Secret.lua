@@ -22,6 +22,20 @@ function ns.Readable(value)
 	return value
 end
 
+-- An event or chat filter can carry a public message with a private sender or line ID.
+-- Keep nil arguments in place and leave the entire line to the client if any part is secret.
+function ns.ReadableArgs(...)
+	if not canaccessvalue then
+		return true
+	end
+	for index = 1, select("#", ...) do
+		if not canaccessvalue((select(index, ...))) then
+			return false
+		end
+	end
+	return true
+end
+
 -- Whether a tooltip may be read and drawn on: false for nil and for one the client marks forbidden (a secure
 -- tooltip), which raises on any method call. Every tooltip hook checks it first (tools/lint_secret.py).
 ---@param frame? Frame

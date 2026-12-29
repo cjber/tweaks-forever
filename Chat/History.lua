@@ -67,6 +67,9 @@ end
 ---@return TFChatHistoryLine[]
 function Model.Read(frame)
 	local lines = {}
+	if ns.isRetail and (ns.ChatRestricted() or not ns.Usable(frame)) then
+		return lines
+	end
 	if not (frame.GetNumMessages and frame.GetMessageInfo) then
 		return lines
 	end
@@ -74,16 +77,24 @@ function Model.Read(frame)
 	for index = 1, frame:GetNumMessages() do
 		local text, r, g, b, _, _, _, _, eventArgs = frame:GetMessageInfo(index)
 		local body = ns.Readable(text)
-		local secret = not body
+		local secret = not body or (ns.isRetail and not ns.ReadableArgs(eventArgs, r, g, b))
+		eventArgs = ns.Readable(eventArgs)
 		if eventArgs then
 			if not ns.Readable(eventArgs[1]) then
 				secret = true
+			elseif ns.isRetail then
+				for _, value in pairs(eventArgs) do
+					if not ns.ReadableArgs(value) then
+						secret = true
+						break
+					end
+				end
 			elseif eventArgs[2] ~= nil and not ns.Readable(eventArgs[2]) then
 				secret = true
 			end
 		end
 		if not secret then
-			local lineID = eventArgs and eventArgs[11]
+			local lineID = eventArgs and ns.Readable(eventArgs[11])
 			lines[#lines + 1] = {
 				text = body,
 				r = r,
@@ -167,7 +178,7 @@ local function Stamp(_, _, ...)
 	if not ns.Active(KEY) then
 		return
 	end
-	local lineID = select(11, ...)
+	local lineID = ns.Readable((select(11, ...)))
 	if lineID and lineID ~= 0 then
 		if stamped >= 2000 then
 			stamps, stamped = {}, 0

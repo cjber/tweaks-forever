@@ -75,6 +75,9 @@ local function Apply()
 		hooksecurefunc("PlayerFrame_ToPlayerArt", Apply)
 		hooksecurefunc("PlayerFrame_ToVehicleArt", Apply)
 	end
+	if ns.isRetail and (not ns.Usable(PlayerFrame) or not ns.ReadableArgs(PlayerFrame.state)) then
+		return
+	end
 	local hide = active and PlayerFrame.state ~= "vehicle"
 	if hide == hidden then
 		return

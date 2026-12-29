@@ -13,6 +13,7 @@ ns.Feature({
 	category = "Interface",
 	section = "Bars and alerts",
 	name = "Quest XP on XP bar",
+	retailTooltip = "Show XP from completed and unfinished quests on the experience bar. Hover for totals.",
 	tooltip = "Draws the XP of the quests in your log on the experience bar: the quests ready to hand in from "
 		.. "where your XP is now, then the rest of the log fainter after them. Pointing at the bar adds both "
 		.. "totals and the level they reach.",
@@ -24,68 +25,69 @@ ns.Feature({
 
 -- XP needed to advance from each level, 1 to 60: the original game's table (warcraft.wiki.gg, Experience to level,
 -- Vanilla / Classic table). A quest log can carry more than one level's worth, so the tooltip walks these.
-local LEVEL_XP = {
-	400,
-	900,
-	1400,
-	2100,
-	2800,
-	3600,
-	4500,
-	5400,
-	6500,
-	7600,
-	8800,
-	10100,
-	11400,
-	12900,
-	14400,
-	16000,
-	17700,
-	19400,
-	21300,
-	23200,
-	25200,
-	27300,
-	29400,
-	31700,
-	34000,
-	36400,
-	38800,
-	41400,
-	44300,
-	47400,
-	50800,
-	54500,
-	58600,
-	62800,
-	67100,
-	71600,
-	76100,
-	80800,
-	85700,
-	90700,
-	95800,
-	101000,
-	106300,
-	111800,
-	117500,
-	123200,
-	129100,
-	135100,
-	141200,
-	147500,
-	153900,
-	160400,
-	167100,
-	173900,
-	180800,
-	187900,
-	195000,
-	202300,
-	209800,
-	217400,
-}
+local LEVEL_XP = ns.isRetail and {}
+	or {
+		400,
+		900,
+		1400,
+		2100,
+		2800,
+		3600,
+		4500,
+		5400,
+		6500,
+		7600,
+		8800,
+		10100,
+		11400,
+		12900,
+		14400,
+		16000,
+		17700,
+		19400,
+		21300,
+		23200,
+		25200,
+		27300,
+		29400,
+		31700,
+		34000,
+		36400,
+		38800,
+		41400,
+		44300,
+		47400,
+		50800,
+		54500,
+		58600,
+		62800,
+		67100,
+		71600,
+		76100,
+		80800,
+		85700,
+		90700,
+		95800,
+		101000,
+		106300,
+		111800,
+		117500,
+		123200,
+		129100,
+		135100,
+		141200,
+		147500,
+		153900,
+		160400,
+		167100,
+		173900,
+		180800,
+		187900,
+		195000,
+		202300,
+		209800,
+		217400,
+	}
 
 -- How often the bar catches up with a burst of quest log and XP events, in seconds.
 local THROTTLE = 0.25
@@ -271,7 +273,12 @@ ns.Init(function()
 		local shown = VisibleBar()
 		local level = UnitLevel("player")
 		local maxLevel = GetMaxLevelForPlayerExpansion()
-		if not ns.Active(KEY) or not shown or Model.Hidden(level, maxLevel, shown:IsVisible()) then
+		if
+			not ns.Active(KEY)
+			or not shown
+			or (ns.isRetail and not ns.Readable(level))
+			or Model.Hidden(level, maxLevel, shown:IsVisible())
+		then
 			Hide()
 			return
 		end
@@ -328,13 +335,18 @@ ns.Init(function()
 			end
 			local level = UnitLevel("player")
 			local maxLevel = GetMaxLevelForPlayerExpansion()
-			if Model.Hidden(level, maxLevel, true) then
+			if (ns.isRetail and not ns.Readable(level)) or Model.Hidden(level, maxLevel, true) then
 				return
 			end
 			local completed, pending = Model.Read()
 			local total = completed + pending
-			local reached, percent = Model.Reach(level, UnitXP("player"), total, maxLevel)
 			GameTooltip:AddLine(L["Completed quests: %s XP"]:format(BreakUpLargeNumbers(completed)), 1, 1, 1)
+			if ns.isRetail then
+				GameTooltip:AddLine(L["All quests in log: %s XP"]:format(BreakUpLargeNumbers(total)), 1, 1, 1)
+				GameTooltip:Show()
+				return
+			end
+			local reached, percent = Model.Reach(level, UnitXP("player"), total, maxLevel)
 			GameTooltip:AddLine(
 				L["All quests in log: %s XP (reaches level %d, %d%%)"]:format(
 					BreakUpLargeNumbers(total),

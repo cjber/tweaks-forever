@@ -10,6 +10,10 @@ local CVAR = "cameraDistanceMaxZoomFactor"
 -- The game's own Max Camera Distance slider stops at 2.0; this is the same extended value Leatrix Plus sets.
 local MAX = "2.6"
 
+if ns.isRetail and C_CVar.GetCVar(CVAR) == nil then
+	return
+end
+
 ns.Feature({
 	key = KEY,
 	category = "Interface",

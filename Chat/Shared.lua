@@ -81,6 +81,7 @@ function Chat.ShortName(name)
 	end
 	if Ambiguate then
 		local ok, short = pcall(Ambiguate, value, "short")
+		short = ns.Readable(short)
 		if ok and type(short) == "string" and short ~= "" then
 			return short
 		end
@@ -123,7 +124,7 @@ function Chat.Name(frame)
 	if not (frame and frame.GetName) then
 		return nil
 	end
-	return frame:GetName()
+	return ns.Readable(frame:GetName())
 end
 
 -- The two events the client delivers to a whisper window: one partner, one line at a time.
@@ -158,6 +159,7 @@ end
 ---@return boolean
 function Chat.IsWhisperWindow(frame)
 	return frame ~= nil
+		and (not ns.isRetail or ns.ReadableArgs(frame.isTemporary, frame.chatType))
 		and frame.isTemporary == true
 		and (frame.chatType == "WHISPER" or frame.chatType == "BN_WHISPER")
 end
@@ -190,6 +192,9 @@ function Chat.OnWhisperWindow(fn)
 	end
 	windowHooked = true
 	hooksecurefunc("FCF_SetTemporaryWindowType", function(frame, chatType, target)
+		if ns.isRetail and (ns.ChatRestricted() or not ns.ReadableArgs(chatType, target)) then
+			return
+		end
 		if chatType ~= "WHISPER" and chatType ~= "BN_WHISPER" then
 			return
 		end
@@ -197,6 +202,18 @@ function Chat.OnWhisperWindow(fn)
 			ns.core.SafeCall("whisper window", callback, frame, target)
 		end
 	end)
+end
+
+-- Blizzard checks the message or decorated name. Other fields can still be private.
+local function FilterCallback(fn)
+	if not ns.isRetail then
+		return fn
+	end
+	return function(...)
+		if not ns.ChatRestricted() and ns.ReadableArgs(...) then
+			return fn(...)
+		end
+	end
 end
 
 -- Registrations made before Blizzard's chat code loads, replayed as the world loads.
@@ -209,6 +226,7 @@ local waiting = {}
 ---@param events string[]
 ---@param fn function
 function Chat.Filter(events, fn)
+	fn = FilterCallback(fn)
 	if ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter then
 		for _, event in ipairs(events) do
 			ChatFrameUtil.AddMessageEventFilter(event, fn)
@@ -221,6 +239,7 @@ end
 -- Register a callback that decorates the sender's name. The client wraps it and skips a secret name.
 ---@param fn function
 function Chat.NameFilter(fn)
+	fn = FilterCallback(fn)
 	if ChatFrameUtil and ChatFrameUtil.AddSenderNameFilter then
 		ChatFrameUtil.AddSenderNameFilter(fn)
 		return

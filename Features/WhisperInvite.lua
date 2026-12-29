@@ -56,6 +56,9 @@ end
 -- be refused by the game.
 ---@return boolean
 local function MayInvite()
+	if ns.isRetail then
+		return ns.Readable(C_PartyInfo.CanInvite()) == true
+	end
 	if not IsInGroup() then
 		return true
 	end
@@ -63,8 +66,11 @@ local function MayInvite()
 end
 
 ns.On("CHAT_MSG_WHISPER", function(message, author)
-	-- A whispered line can be a secret value, which cannot be read.
-	if not (ns.Active(KEY) and author and canaccessvalue(message) and canaccessvalue(author)) then
+	if not ns.Active(KEY) or (ns.isRetail and (InCombatLockdown() or ns.ChatRestricted())) then
+		return
+	end
+	author, message = ns.Readable(author), ns.Readable(message)
+	if not author or not message or (ns.isRetail and author == "") then
 		return
 	end
 	if Model.Matches(message, ns.db[KEYWORD]) and MayInvite() then

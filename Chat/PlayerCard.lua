@@ -58,7 +58,8 @@ local function Line(frame, lineID)
 	end
 	for index = frame:GetNumMessages(), 1, -1 do
 		local _, _, _, _, _, _, _, _, eventArgs = frame:GetMessageInfo(index)
-		if type(eventArgs) == "table" and eventArgs[11] == lineID then
+		eventArgs = ns.Readable(eventArgs)
+		if type(eventArgs) == "table" and ns.Readable(eventArgs[11]) == lineID then
 			return eventArgs
 		end
 	end
@@ -109,8 +110,7 @@ local function Place(name)
 	local guild, zone
 	if IsInGuild and IsInGuild() then
 		local guildName = GetGuildInfo and GetGuildInfo("player")
-		for index = 1, GetNumGuildMembers and GetNumGuildMembers() or 0 do
-			local member, _, _, _, _, memberZone, _, _, online = GetGuildRosterInfo(index)
+		for member, _, memberZone, online in ns.GuildMembers() do
 			if Chat.ShortName(member) == name then
 				guild = Stated(guildName)
 				-- A roster entry keeps the zone it was last in, which is stale for someone offline.
@@ -123,13 +123,13 @@ local function Place(name)
 	end
 	if not zone and C_FriendList and C_FriendList.GetFriendInfo then
 		local info = C_FriendList.GetFriendInfo(name)
-		if info and info.connected then
+		if ns.Readable(info) and ns.Readable(info.connected) then
 			zone = Stated(info.area)
 		end
 	end
 	if (not guild or not zone) and C_FriendList and C_FriendList.GetNumWhoResults and C_FriendList.GetWhoInfo then
 		for index = 1, C_FriendList.GetNumWhoResults() do
-			local info = C_FriendList.GetWhoInfo(index)
+			local info = ns.Readable(C_FriendList.GetWhoInfo(index))
 			if info and Chat.ShortName(info.fullName) == name then
 				guild = guild or Stated(info.fullGuildName)
 				zone = zone or Stated(info.area)
@@ -223,6 +223,9 @@ end
 ---@param link any
 function Model.Enter(frame, link)
 	if not ns.Active(KEY) then
+		return
+	end
+	if ns.isRetail and ns.ChatRestricted() then
 		return
 	end
 	local name, lineID = Link(link)

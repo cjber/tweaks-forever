@@ -43,8 +43,11 @@ local windows = {
 	{ "GameMenuFrame", L["Game menu"] },
 	{ "SettingsPanel", SETTINGS },
 	{ "AddonList", L["Addons"] },
-	{ "AdventureGuideForeverWindow", L["Adventure Guide"], "AdventureGuideForever" },
+	{ "EncounterJournal", L["Adventure Guide"], "Blizzard_EncounterJournal" },
 }
+if not ns.isRetail then
+	windows[#windows] = { "AdventureGuideForeverWindow", L["Adventure Guide"], "AdventureGuideForever" }
+end
 
 -- Pure storage/geometry/queue helpers. No frame objects are written to SavedVariables.
 ---@class TFFrames
@@ -457,6 +460,9 @@ local function SyncLayouts()
 		return
 	end
 	local character = UnitGUID("player")
+	if ns.isRetail then
+		character = ns.Readable(character)
+	end
 	if not character then
 		return
 	end
@@ -914,8 +920,10 @@ ns.Init(function()
 			end)
 		end
 	end
-	EventRegistry:RegisterCallback("AdventureGuideForever.WindowCreated", GuideChanged, Model)
-	EventRegistry:RegisterCallback("AdventureGuideForever.WindowLayoutChanged", GuideChanged, Model)
+	if not ns.isRetail then
+		EventRegistry:RegisterCallback("AdventureGuideForever.WindowCreated", GuideChanged, Model)
+		EventRegistry:RegisterCallback("AdventureGuideForever.WindowLayoutChanged", GuideChanged, Model)
+	end
 	ns.On("PLAYER_REGEN_DISABLED", HideEditor)
 	ns.On("PLAYER_REGEN_ENABLED", function()
 		queue:Flush()

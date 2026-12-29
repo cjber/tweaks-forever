@@ -148,7 +148,11 @@ end
 ---@param linkData table
 ---@return integer?
 local function Click(_, _, linkData)
-	local url = linkData and linkData.options
+	if ns.isRetail and ns.ChatRestricted() then
+		return
+	end
+	linkData = ns.Readable(linkData)
+	local url = linkData and ns.Readable(linkData.options)
 	if type(url) == "string" and url ~= "" then
 		Model.Copy(url)
 	end

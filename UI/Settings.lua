@@ -257,7 +257,10 @@ ns.Init(function()
 				local features = sections[section]
 				if features then
 					-- A heading is ForeverCore's, registered through the same secure delegate as the rows.
-					ForeverCore.SettingsSections.Register(subcategory, L[section])
+					ForeverCore.SettingsSections.Register(
+						subcategory,
+						ns.isRetail and section == "Spells and training" and L["Spells"] or L[section]
+					)
 					for _, feature in ipairs(features) do
 						AddSetting(subcategory, feature)
 					end

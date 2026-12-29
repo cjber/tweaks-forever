@@ -120,9 +120,10 @@ function Model.Flush()
 		if frame and frame.TransformMessages then
 			ns.core.SafeCall("chat header", function()
 				frame:TransformMessages(function(_, _, _, _, _, _, _, _, eventArgs)
-					return type(eventArgs) == "table" and eventArgs[11] == job.lineID
+					eventArgs = ns.Readable(eventArgs)
+					return type(eventArgs) == "table" and ns.Readable(eventArgs[11]) == job.lineID
 				end, function(text, r, g, b, ...)
-					if type(text) == "string" then
+					if type(ns.Readable(text)) == "string" then
 						local at = text:find(job.shown, 1, true)
 						if at then
 							text = text:sub(1, at - 1) .. job.short .. text:sub(at + #job.shown)
@@ -142,7 +143,7 @@ end
 local function Shown(arg4)
 	if ChatFrameUtil and ChatFrameUtil.ResolvePrefixedChannelName then
 		local ok, shown = pcall(ChatFrameUtil.ResolvePrefixedChannelName, arg4)
-		if ok and type(shown) == "string" and shown ~= "" then
+		if ok and type(ns.Readable(shown)) == "string" and shown ~= "" then
 			return shown
 		end
 	end

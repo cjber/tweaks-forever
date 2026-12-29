@@ -46,7 +46,7 @@ assert(#lines == 1 and lines[1] == "Cost: 2200c", "the cost line reads 'Cost: <c
 local toc = assert(io.open("TweaksForever.toc"))
 local shipped = {}
 for line in toc:lines() do
-	local file = line:match("^%s*([^#].-%.lua)%s*$")
+	local file = line:match("^%s*([^#].-%.lua)")
 	if file then
 		shipped[#shipped + 1] = (file:gsub("\\", "/"))
 	end

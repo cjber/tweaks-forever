@@ -16,6 +16,21 @@ globals = {
 	"TweaksForeverDB",
 }
 read_globals = {
+	"C_GameRules",
+	"QuestMapQuestOptions_AbandonQuest",
+	"C_CampaignInfo",
+	"C_QuestInfoSystem",
+	"QuestIsFromAdventureMap",
+	"GetNumQuestItems",
+	"GetNumQuestCurrencies",
+	"GetGuildBankMoney",
+	"ItemLocation",
+	"C_RestrictedActions",
+	"LFGListFrame",
+	"C_EncounterJournal",
+	"EJ_GetInstanceInfo",
+	"C_Club",
+	"StaticPopup_Visible",
 	"C_CVar",
 	-- At the Dungeon: the Group Finder, and the separate addon's saved settings, read once to carry them over.
 	"AtTheDungeonForeverDB",

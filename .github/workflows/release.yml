@@ -254,6 +254,11 @@ jobs:
           # The provider stays in memory for players without Gazette, so it carries recent releases
           # only; the full history stays in CHANGELOG.md and on the store page.
           history-limit: '20'
+      - name: Keep the Forever release history on Forever
+        if: steps.gazette.outputs.run == 'true'
+        run: |
+          sed -i 's/^GazetteProvider\.lua$/& [AllowLoadGameType camelot]/' TweaksForever.toc
+          grep -Fx 'GazetteProvider.lua [AllowLoadGameType camelot]' TweaksForever.toc
       - name: Build the release ZIP
         uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
         with:
@@ -295,7 +300,7 @@ jobs:
         env:
           archive: ${{ steps.validated.outputs.archive }}
           archive_name: ${{ steps.validated.outputs.archive_name }}
-          archive_label: ${{ steps.target.outputs.tag }}-forever
+          archive_label: ${{ steps.target.outputs.tag }}
           archive_version: ${{ steps.target.outputs.tag }}
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}

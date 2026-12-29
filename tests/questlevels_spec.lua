@@ -107,6 +107,7 @@ local env = setmetatable({
 		end,
 	},
 }, { __index = _G })
+setfenv(assert(loadfile("Core/Forever.lua")), env)("TweaksForever", ns)
 setfenv(assert(loadfile("Quests/QuestLevels.lua")), env)("TweaksForever", ns)
 local feature = features.questLevelsDialogs
 assert(feature.default == true and feature.parent == "questLevels")
@@ -170,4 +171,13 @@ db.questLevelsDialogs = false
 list = Greeting()
 display(DETAIL)
 assert(list[2].text == "Kobold Camp Cleanup" and header.text == "Wanted: Hogger", "the option off: unchanged")
+ns.isRetail, db.questLevelsDialogs = true, true
+setfenv(assert(loadfile("Core/Secret.lua")), env)("TweaksForever", ns)
+env.GetActiveLevel, env.GetAvailableLevel = error, error
+env.C_QuestLog.GetQuestDifficultyLevel = function(id)
+	return ({ [60] = 14, [7] = 22 })[id]
+end
+list = Greeting()
+assert(list[1].text == "|cff000000[14] The Fargodeep Mine|r")
+assert(list[2].text == "[22] Kobold Camp Cleanup" and list[3].text == "Unknown")
 print("questlevels: ok")

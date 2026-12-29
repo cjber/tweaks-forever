@@ -312,14 +312,10 @@ local ns = {
 		end,
 	},
 }
-function ns.Readable(value)
-	if not env.canaccessvalue(value) then
-		return nil
-	end
-	return value
-end
 
 for _, path in ipairs({
+	"Core/Forever.lua",
+	"Core/Secret.lua",
 	"Chat/Shared.lua",
 	"Chat/ShortNames.lua",
 	"Chat/ClassLevels.lua",
@@ -732,6 +728,17 @@ readable = false
 env.canaccessvalue = function(value)
 	return value ~= "secret"
 end
+ns.isRetail = true
+ns.ChatRestricted = function()
+	return false
+end
+local privateFrame = Frame("ChatFrame5")
+privateFrame:AddMessage("public", 1, 1, 1, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "public", [15] = "secret" })
+assert(#history.Read(privateFrame) == 0, "private metadata prevents saving a public line")
+links.Copy = error
+linkHandlers.tweaksurl("link", "text", { options = "secret" })
+links.Copy = originalCopy
+ns.isRetail = false
 now = 500
 db.chatHistory = true
 docked = { saveFrame }

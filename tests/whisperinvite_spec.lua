@@ -35,6 +35,7 @@ local env = setmetatable({
 		return (text:gsub("^%s*(.-)%s*$", "%1"))
 	end,
 }, { __index = _G })
+setfenv(assert(loadfile("Core/Secret.lua")), env)("TweaksForever", ns)
 setfenv(assert(loadfile("Features/WhisperInvite.lua")), env)("TweaksForever", ns)
 assert(features.whisperInvite.default == false and features.whisperInvite.category == "Automation")
 assert(features.whisperInviteKeyword.default == "inv" and features.whisperInviteKeyword.parent == "whisperInvite")

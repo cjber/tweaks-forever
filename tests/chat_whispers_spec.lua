@@ -291,6 +291,7 @@ whisperTab.text = "Thrall"
 env.ChatFrame5Tab = whisperTab
 
 for _, path in ipairs({
+	"Core/Forever.lua",
 	"Chat/Shared.lua",
 	"Chat/ClassLevels.lua",
 	"Chat/PlayerRecord.lua",

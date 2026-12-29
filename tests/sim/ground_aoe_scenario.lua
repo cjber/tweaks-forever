@@ -40,6 +40,17 @@ local function StubClient(sim, learned)
 	local function Known(id)
 		return learned[id] == true
 	end
+	if sim.flavor == "retail" then
+		G.C_SpellBook.GetNumSpellBookSkillLines = function()
+			return 1
+		end
+		G.C_SpellBook.GetSpellBookSkillLineInfo = function()
+			return { itemIndexOffset = 0, numSpellBookItems = 3 }
+		end
+		G.C_SpellBook.GetSpellBookItemInfo = function(slot)
+			return { spellID = ({ 10, 2120, 1543 })[slot], itemType = G.Enum.SpellBookItemType.Spell }
+		end
+	end
 	G.C_SpellBook.IsSpellKnown = Known
 	G.C_SpellBook.IsSpellKnownOrInSpellBook = Known
 end
@@ -52,8 +63,7 @@ local function Press(sim, button, down)
 	sim:advance(0.05)
 end
 
-scenario("hold to aim, release to cast, and the camera returns, in and out of combat", function(sim)
-	dofile("tests/sim/forever_core.lua").install(sim)
+local function walk(sim)
 	local learned = { [10] = true, [2120] = true }
 	StubClient(sim, learned)
 	sim:login()
@@ -65,7 +75,12 @@ scenario("hold to aim, release to cast, and the camera returns, in and out of co
 		"the key has a name in Key Bindings"
 	)
 	assert(ns.db.groundAoe == false, "off by default")
-	assert(G.TweaksForeverCharDB.groundAoeSpell == "10", "the first learned spell is chosen")
+	if sim.flavor == "retail" then
+		assert(G.TweaksForeverCharDB.groundAoeSpell == "", "the player chooses a spell")
+		G.TweaksForeverCharDB.groundAoeSpell = "10"
+	else
+		assert(G.TweaksForeverCharDB.groundAoeSpell == "10", "the first learned spell is chosen")
+	end
 	assert(button:GetAttribute("macrotext") == nil, "no macro while the feature is off")
 	Press(sim, button, true)
 	assert(not ns.GroundAoe.IsAiming() and sim.camera.started == 0, "off, the key does nothing")
@@ -112,7 +127,15 @@ scenario("hold to aim, release to cast, and the camera returns, in and out of co
 	end)
 	assert(button:GetAttribute("macrotext") == nil, "unticking clears the button")
 	sim:expectNoErrors(ADDON)
-end)
+end
+local selected = os.getenv("FOREVER_SIM_FLAVOR")
+for _, flavor in ipairs(selected and { selected } or { "forever", "retail" }) do
+	scenario(
+		flavor .. " " .. "hold to aim, release to cast, and the camera returns, in and out of combat",
+		{ flavor = flavor, addons = dofile("tests/forever_core.lua").addons() },
+		walk
+	)
+end
 
 scenario("Ground AoE Forever's spell and key carry over once", function(sim)
 	dofile("tests/sim/forever_core.lua").install(sim)

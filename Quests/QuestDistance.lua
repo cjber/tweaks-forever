@@ -79,6 +79,9 @@ local function Watches()
 		if id then
 			ids[#ids + 1] = id
 			local distanceSq, onContinent = C_QuestLog.GetDistanceSqToQuest(id)
+			if ns.isRetail then
+				distanceSq, onContinent = ns.Readable(distanceSq), ns.Readable(onContinent)
+			end
 			distances[id] = onContinent and distanceSq or nil
 			known = known + (distances[id] and 2 * id or id)
 		end
@@ -95,6 +98,13 @@ end
 local function SortNearest(ids, distances)
 	local order = Nearest(ids, distances)
 	if not order then
+		return
+	end
+	-- Preserve Retail's automatic vs. manual watches and its campaign grouping.
+	if ns.isRetail then
+		if not ns.QuestsSecured() then
+			C_QuestLog.SortQuestWatches()
+		end
 		return
 	end
 	local super = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID()
@@ -122,7 +132,13 @@ local function CreateAreaProbe()
 	local function CheckAreas()
 		wipe(inside)
 		local mapID = C_Map.GetBestMapForUnit("player")
+		if ns.isRetail then
+			mapID = ns.Readable(mapID)
+		end
 		local position = mapID and C_Map.GetPlayerMapPosition(mapID, "player")
+		if ns.isRetail then
+			position = ns.Readable(position)
+		end
 		if not mapID or not position then
 			return
 		end
@@ -131,6 +147,9 @@ local function CreateAreaProbe()
 			probeMap = mapID
 		end
 		local x, y = position:GetXY()
+		if ns.isRetail and not (ns.Readable(x) and ns.Readable(y)) then
+			return
+		end
 		for i = 1, C_QuestLog.GetNumQuestWatches() do
 			local questID = C_QuestLog.GetQuestIDForQuestWatchIndex(i)
 			if questID then
@@ -205,6 +224,9 @@ local function CreateDecorations(inside, Each)
 	---@param block TFQuestBlock
 	local function Update(block)
 		local distanceSq, onContinent = C_QuestLog.GetDistanceSqToQuest(block.id)
+		if ns.isRetail then
+			distanceSq, onContinent = ns.Readable(distanceSq), ns.Readable(onContinent)
+		end
 		if not distanceSq or not onContinent then
 			return Hide(block)
 		end
@@ -319,7 +341,10 @@ ns.Init(function()
 		end
 		local y, x = UnitPosition("player")
 		-- The client can hand back a position the addon may not read, which is no number to do sums with.
-		local readable = x ~= nil and canaccessvalue(x) and canaccessvalue(y)
+		if ns.isRetail then
+			x, y = ns.Readable(x), ns.Readable(y)
+		end
+		local readable = x ~= nil and y ~= nil and canaccessvalue(x) and canaccessvalue(y)
 		if readable and Moved(checked, x, y, RECHECK) then
 			checked.x, checked.y = x, y
 			CheckAreas()

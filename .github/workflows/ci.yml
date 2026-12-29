@@ -59,9 +59,10 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: tools/.cache/forever_sim
-          key: forever-sim-${{ hashFiles('tools/forever_sim/fetch.py') }}
+          key: forever-sim-both-${{ hashFiles('tools/forever_sim/fetch.py') }}
       - run: python3 tools/forever_sim/sync.py check
       - run: python3 tools/forever_sim/fetch.py
+      - run: python3 tools/forever_sim/fetch.py --flavor retail
       - run: luajit tools/forever_sim/run.lua
       # A screenshot older than the code it is drawn from (docs/screenshots/scenes/<image>.sha256).
       - run: python3 tools/check_screenshots.py
@@ -114,6 +115,7 @@ jobs:
         with:
           tools: lua luals wowlua_ls
       - run: tools/typecheck.sh
+      - run: python3 tools/check_retail_client.py --fetch
 
   python:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
@@ -243,6 +245,11 @@ jobs:
           # The provider stays in memory for players without Gazette, so it carries recent releases
           # only; the full history stays in CHANGELOG.md and on the store page.
           history-limit: '20'
+      - name: Keep the Forever release history on Forever
+        if: steps.gazette.outputs.run == 'true'
+        run: |
+          sed -i 's/^GazetteProvider\.lua$/& [AllowLoadGameType camelot]/' TweaksForever.toc
+          grep -Fx 'GazetteProvider.lua [AllowLoadGameType camelot]' TweaksForever.toc
       - uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
         with:
           args: -d
@@ -256,8 +263,9 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: tools/.cache/forever_sim
-          key: forever-sim-${{ hashFiles('tools/forever_sim/fetch.py') }}
+          key: forever-sim-both-${{ hashFiles('tools/forever_sim/fetch.py') }}
       - run: python3 tools/forever_sim/fetch.py
+      - run: python3 tools/forever_sim/fetch.py --flavor retail
       - run: python3 tools/check_package.py
         env:
           GH_TOKEN: ${{ github.token }}

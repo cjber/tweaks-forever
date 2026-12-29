@@ -69,13 +69,18 @@ local function LevelGreeting()
 			local index = button:GetID()
 			local title, level, id
 			if button.isActive == 1 then
-				title, level, id = GetActiveTitle(index), GetActiveLevel(index), GetActiveQuestID(index)
+				title, id = GetActiveTitle(index), GetActiveQuestID(index)
 			else
 				local _, _, _, _, questID = GetAvailableQuestInfo(index)
-				title, level, id = GetAvailableTitle(index), GetAvailableLevel(index), questID
+				title, id = GetAvailableTitle(index), questID
 			end
-			if id and level and level > 0 then
-				offered[id] = level
+			if ns.isRetail then
+				level = id and ns.Readable(C_QuestLog.GetQuestDifficultyLevel(id))
+			else
+				level = ns.GreetingLevel(index, button.isActive == 1)
+				if id and level and level > 0 then
+					offered[id] = level
+				end
 			end
 			local text = button:GetText()
 			local levelled = title and WithLevel(title, level)
@@ -124,5 +129,7 @@ ns.Init(function()
 	-- Blizzard calls this on show and again on every QUEST_LOG_UPDATE while the greeting is open.
 	hooksecurefunc("QuestFrameGreetingPanel_OnShow", LevelGreeting)
 	hooksecurefunc("QuestInfo_Display", LevelTitle)
-	ns.On("GOSSIP_SHOW", RememberGossip)
+	if not ns.isRetail then
+		ns.On("GOSSIP_SHOW", RememberGossip)
+	end
 end)
