@@ -762,8 +762,8 @@ local kept = history.Keep(many)
 assert(#kept == 200 and kept[1].text == "51" and kept[200].text == "250", "the newest 200 lines are kept")
 local saveFrame = Frame("ChatFrame4")
 saveFrame:AddMessage("first", 0.1, 0.2, 0.3, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "first", [2] = "Alice", [11] = 21 })
-saveFrame:AddMessage("second", 0.4, 0.5, 0.6, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "second", [2] = "Alice", [11] = 22 })
 saveFrame:AddMessage("secret", 1, 1, 1, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "secret", [2] = "Alice", [11] = 23 })
+saveFrame:AddMessage("second", 0.4, 0.5, 0.6, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "second", [2] = "Alice", [11] = 22 })
 readable = false
 ns.isRetail = true
 local privateFrame = Frame("ChatFrame5")
@@ -774,11 +774,40 @@ env.canaccesstable = function(value)
 end
 privateFrame:AddMessage("private table", 1, 1, 1, 1, 2, 3, "CHAT_MSG_SAY", privateArgs)
 assert(#history.Read(privateFrame) == 0, "private metadata prevents saving a public line")
+privateFrame:AddMessage("last", 1, 1, 1)
+local compact = history.Read(saveFrame)
+assert(#compact == 2 and compact[1].text == "first" and compact[2].text == "second", "no hole at a private line")
+assert(history.Read(privateFrame)[1].text == "last", "readable lines follow skipped metadata without a gap")
+local masks = { groupMessageMasking = true }
+env.ChatFrameUtil.IsMaskingEnabled = function(setting)
+	return masks[setting] == true
+end
+env.UnitGUID = function(unit)
+	assert(unit == "player")
+	return "Player-1"
+end
+local party = Frame("ChatFrame6")
+party:AddMessage("mine", 1, 1, 1, 1, 2, 3, "CHAT_MSG_PARTY", { "mine", [12] = "Player-1" })
+party:AddMessage("private event", 1, 1, 1, 1, 2, 3, "secret", { "private event" })
+party:AddMessage("theirs", 1, 1, 1, 1, 2, 3, "CHAT_MSG_RAID_LEADER", { "theirs", [12] = "Player-2" })
+local group = history.Read(party)
+assert(#group == 2 and group[2].text == "theirs", "skipping a private event keeps later messages")
+local replay = Frame("ChatFrame6")
+history.Show(replay, { group[1], { text = "private", event = "secret" }, group[2], { text = "legacy" } })
+assert(#replay.messages == 4, "private saved events are skipped")
+assert(replay:GetMessageInfo(1) == "mine", "the player's own group messages are exempt")
+assert(replay:GetMessageInfo(2) == "*****" and replay:GetMessageInfo(3) == "*****", "hide group and unknown lines")
+local resaved = history.Read(replay)
+assert(#resaved == 3 and resaved[3].event == nil, "an unknown event stays unknown across reloads")
+masks = { whisperMessageMasking = true }
+local again = Frame("ChatFrame6")
+history.Show(again, resaved)
+assert(again:GetMessageInfo(2) == "theirs" and again:GetMessageInfo(3) == "*****", "replay uses the current masks")
 links.Copy = error
 linkHandlers.tweaksurl("link", "text", { options = "secret" })
 links.Copy = originalCopy
 ns.isRetail = false
-assert(#history.Read(privateFrame) == 0, "Forever also leaves private metadata out of history")
+assert(#history.Read(privateFrame) == 1, "Forever also leaves private metadata out of history")
 now = 500
 db.chatHistory = true
 docked = { saveFrame }

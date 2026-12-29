@@ -113,12 +113,12 @@ Retail checks each message and sender filter argument before handing it to a fea
 | Class colours and levels | Adapted | Read unit levels and guild club records through the guard. See UnitDocumentation.lua, ClubDocumentation.lua and ChatFrameUtil.lua. |
 | Chat timestamps | Shared | Open the existing timestamp setting in Social.lua. |
 | Fold repeated messages | Adapted | Match only readable message IDs before removing an earlier line. See FloatingChatFrame.lua. |
-| Item icons in chat | Adapted | Only decorate public item links in the message filter. See ChatFrameFilters.lua and ItemDocumentation.lua. |
+| Item icons in chat | Adapted | Add icons to readable item links in chat and loot messages. See ChatFrameFilters.lua, ChatFrameOverrides.lua and ItemDocumentation.lua. |
 | Mention marker | Adapted | Only match a public message against a readable player name. See ChatFrameFilters.lua and UnitDocumentation.lua. |
 | Clickable web links | Adapted | Only turn readable message text into copy links. See ChatFrameFilters.lua and ChatFrameUtil.lua. |
-| Chat history after a reload | Adapted | Skip private messages, senders, colours and line metadata before saving. See ChatFrameUtil.lua and FloatingChatFrame.lua. |
+| Chat history after a reload | Adapted | Skip lines with private text, senders, colours or metadata. Apply the window's current Streamer Mode settings on replay and when they change. Hide the whole line if a message or Battle.net name could be masked. For lines with no known chat type, any such mask applies. See ChatFrameUtil.lua and NameMaskingUtil.lua. |
 | Whisper tabs | Shared | Use the client's whisperMode preference and restore it on disable. See Social.lua and FloatingChatFrame.lua. |
-| Unread whispers on tabs | Adapted | Only label a tab with a readable name and count readable messages. See FloatingChatFrame.lua. |
+| Unread whispers on tabs | Adapted | Count only readable whispers for that partner. Clear the count on selection or reuse and refresh the label when chat restrictions end. See FloatingChatFrame.lua and RestrictedActionsDocumentation.lua. |
 | Last grouped with | Adapted | Check the group member, name and location before recording them. See UnitDocumentation.lua and FloatingChatFrame.lua. |
 | Player card on hover | Adapted | Require a readable link and matching sender before using identity and roster data. See ChatFrameUtil.lua and ClubDocumentation.lua. |
 | Link items from your bags | Adapted | Check chat restrictions, text and cursor position before suggesting or inserting links. See ChatFrameEditBox.lua and ContainerDocumentation.lua. |

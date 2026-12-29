@@ -53,6 +53,7 @@ local env = setmetatable({
 	},
 }, { __index = _G })
 setfenv(assert(loadfile("Core/Forever.lua")), env)("TweaksForever", ns)
+setfenv(assert(loadfile("Core/Secret.lua")), env)("TweaksForever", ns)
 setfenv(assert(loadfile("Features/Automation.lua")), env)("TweaksForever", ns)
 assert(features.gossip.default == false)
 

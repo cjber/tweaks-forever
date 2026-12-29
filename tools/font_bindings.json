@@ -630,7 +630,7 @@
     },
     {
       "source": "UI/Settings.lua",
-      "sha256": "76441862c55f4391e5722c69834da6b51c9fea034fd410654d43c3da225512c9",
+      "sha256": "c30f8fc0902472ef621e31773ff25aa1781fc3c9a43ee2cb706903bcdb017b28",
       "review": "AddSetting and RefreshSlider pass localized labels to Blizzard settings initializers. Blizzard owns the font strings. Tooltip descriptions, dropdown menus, addon compartment callbacks and chat output are excluded.",
       "bindings": []
     },

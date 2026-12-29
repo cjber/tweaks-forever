@@ -131,9 +131,15 @@ GENERAL_CHAT_DOCK = nil
 ---@field chatTarget? string the partner or channel it is dedicated to
 ---@field editBox? EditBox the box the client made for this window (FloatingChatFrame.xml)
 
+-- Retail ChatFrameUtil checks both Streamer Mode and the destination window's docking state.
+---@param cvar string
+---@param chatFrame ScrollingMessageFrame
+---@return boolean
+function ChatFrameUtil.IsMaskingEnabled(cvar, chatFrame) end
+
 -- ForbiddenAspectConstantsDocumentation and SimpleFrameScriptObjectAPIDocumentation.
 ---@enum Enum.ForbiddenAspect
-Enum.ForbiddenAspect = { ScriptedInput = 64 }
+Enum.ForbiddenAspect = { ScriptBindings = 2, ScriptedInput = 64 }
 
 ---@class FrameScriptObject
 ---@field HasAnyForbiddenAspects fun(self: FrameScriptObject, aspects?: Enum.ForbiddenAspect): boolean
@@ -194,6 +200,7 @@ FACTION_HORDE = ""
 
 -- Retail QuestMapFrame.lua uses this member. The client supplies the value.
 ---@type Enum.GameRule?
+---@diagnostic disable-next-line: inject-field -- Absent from the pinned enum.
 Enum.GameRule.SecuredQuests = nil
 
 -- Forever's TrainerDocumentation/TrainerConstantsDocumentation; absent from the pinned Retail API.

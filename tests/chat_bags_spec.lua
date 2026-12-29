@@ -8,6 +8,7 @@
 local features, handlers, settingHandlers = {}, {}, {}
 local db = {}
 local shift = false
+local restricted = false
 local sent
 local icons = {}
 local bagReads = 0
@@ -217,7 +218,7 @@ local env = setmetatable({
 	Enum = { ForbiddenAspect = { ScriptedInput = 64 }, AddOnRestrictionType = { Chat = 5 } },
 	C_RestrictedActions = {
 		IsAddOnRestrictionActive = function()
-			return false
+			return restricted
 		end,
 	},
 	canaccessvalue = function(value)
@@ -313,14 +314,8 @@ local env = setmetatable({
 	ChatFrameUtil = {},
 	CHAT_FRAMES = { "ChatFrame1" },
 	hooksecurefunc = function(name, fn)
-		if type(name) == "string" then
-			secured[name] = secured[name] or {}
-			secured[name][#secured[name] + 1] = fn
-		elseif type(name) == "table" and name.SetTemporaryWindowType then
-			name.SetTemporaryWindowType = function(...)
-				fn(...)
-			end
-		end
+		secured[name] = secured[name] or {}
+		secured[name][#secured[name] + 1] = fn
 	end,
 	FCF_SetTemporaryWindowType = function(frame, chatType, target)
 		for _, fn in ipairs(secured.FCF_SetTemporaryWindowType or {}) do
@@ -362,7 +357,7 @@ local ns = {
 	end,
 	core = {
 		SafeCall = function(_, fn, ...)
-			return pcall(fn, ...)
+			return true, fn(...)
 		end,
 	},
 }
@@ -572,8 +567,12 @@ assert(chatFrame.editBox:GetText() == "[mith", "the option off leaves the typed 
 db.chatBagLinks = true
 settingHandlers.chatBagLinks()
 
--- A temporary whisper window's own edit box is hooked through the client's temporary window setup.
-env.FCF_SetTemporaryWindowType(whisperFrame, "WHISPER", "THRALL")
+-- Hook the edit box on creation even when the partner is private. Only show suggestions after restrictions end.
+restricted, whisperFrame.chatTarget = true, "secret"
+env.FCF_SetTemporaryWindowType(whisperFrame, "WHISPER", whisperFrame.chatTarget)
+whisperFrame.editBox:TypeAt("[mith", 5)
+assert(not ns.ChatBagLinks.State(whisperFrame.editBox), "restricted chat shows no suggestions")
+restricted, whisperFrame.chatTarget = false, "THRALL"
 whisperFrame.editBox:TypeAt("[mith", 5)
 local whisperState = ns.ChatBagLinks.State(whisperFrame.editBox)
 assert(whisperState and whisperState.frame:IsShown(), "a temporary whisper window gets the list too")

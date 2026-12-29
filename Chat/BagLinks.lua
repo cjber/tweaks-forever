@@ -392,7 +392,7 @@ local hooked = setmetatable({}, { __mode = "k" })
 
 ---@param editBox EditBox?
 local function Hook(editBox)
-	if not (editBox and editBox.HookScript and not hooked[editBox]) then
+	if not Chat.CanHook(editBox) or not editBox or hooked[editBox] then
 		return
 	end
 	hooked[editBox] = true
@@ -466,7 +466,7 @@ ns.Init(function()
 	for _, frame in ipairs(Chat.Frames()) do
 		Hook(frame.editBox)
 	end
-	Chat.OnWhisperWindow(function(frame)
+	Chat.OnTemporaryWindow(function(frame)
 		Hook(frame.editBox)
 	end)
 	if EventRegistry and EventRegistry.RegisterCallback then

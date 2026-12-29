@@ -8,5 +8,7 @@
 
 ### Fixed
 
-- **Chat history and whispers.** Saved chat shows one divider after a reload. Each whisper tab counts only messages from that person.
+- **Chat history shows one divider after a reload.** Your saved messages appear above it.
+- **Each whisper tab counts only messages from that person.** Opening the tab from the overflow list or with a gamepad clears the count.
+- **Item icons appear beside item links in loot messages.**
 - **Quest keys stop working when you turn them off.** In combat, the change takes effect when combat ends.

@@ -56,7 +56,7 @@ end
 ---@param frame? Frame
 ---@return boolean
 function ns.Usable(frame)
-	if not ns.Readable(frame) then
+	if not ns.Readable(frame) or not frame then
 		return false
 	end
 	return not frame.IsForbidden or ns.Readable(frame:IsForbidden()) == false

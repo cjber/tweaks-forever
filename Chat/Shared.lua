@@ -24,8 +24,7 @@ Chat.NATTER_FOREVER = {
 	title = "Natter Forever",
 }
 
--- Every event whose first argument is chat text a player wrote or the game showed. Achievements and loot carry a
--- format token, not a sentence, so they are left out.
+-- Messages shared by the text filters. Only item icons also process loot. Achievements carry a format token.
 Chat.TEXT_EVENTS = {
 	"CHAT_MSG_SAY",
 	"CHAT_MSG_YELL",
@@ -121,10 +120,19 @@ end
 ---@param frame ScrollingMessageFrame?
 ---@return string?
 function Chat.Name(frame)
-	if not (frame and frame.GetName) then
+	if not (ns.Usable(frame) and frame and frame.GetName) then
 		return nil
 	end
 	return ns.Readable(frame:GetName())
+end
+
+---@param frame? Frame
+---@return boolean
+function Chat.CanHook(frame)
+	if not ns.Usable(frame) or not frame or not frame.HookScript then
+		return false
+	end
+	return not ns.isRetail or ns.Readable(frame:HasAnyForbiddenAspects(Enum.ForbiddenAspect.ScriptBindings)) == false
 end
 
 -- The two events the client delivers to a whisper window: one partner, one line at a time.
@@ -137,7 +145,7 @@ function Chat.Frames()
 	if CHAT_FRAMES then
 		for _, name in ipairs(CHAT_FRAMES) do
 			local frame = _G[name]
-			if frame then
+			if ns.Usable(frame) then
 				frames[#frames + 1] = frame
 			end
 		end
@@ -159,6 +167,7 @@ end
 ---@return boolean
 function Chat.IsWhisperWindow(frame)
 	return ns.Usable(frame)
+		and frame ~= nil
 		and ns.ReadableArgs(frame.isTemporary, frame.chatType)
 		and frame.isTemporary == true
 		and (frame.chatType == "WHISPER" or frame.chatType == "BN_WHISPER")
@@ -170,42 +179,49 @@ function Chat.SelectedWindow()
 	if not (FCFDock_GetSelectedWindow and GENERAL_CHAT_DOCK) then
 		return nil
 	end
-	local ok, frame = pcall(FCFDock_GetSelectedWindow, GENERAL_CHAT_DOCK)
-	if ok and type(frame) == "table" then
-		return frame
-	end
+	return ns.Readable(FCFDock_GetSelectedWindow(GENERAL_CHAT_DOCK))
 end
 
--- Callbacks that decorate a whisper window, run as the client sets one up.
----@type (fun(frame: ScrollingMessageFrame, target: string): any)[]
+-- A closed temporary frame can be reused for a different partner. Clear frame-local state even when
+-- the client keeps the new target private.
+---@type (fun(frame: ScrollingMessageFrame))[]
+local temporaryCallbacks = {}
+---@type (fun(frame: ScrollingMessageFrame, target: string))[]
 local windowCallbacks = {}
-local windowHooked = false
 
--- Run `fn(frame, target)` when the client sets up a whisper window, before its first line. FCF_SetTemporaryWindowType
--- is hooked, never replaced, and it is the client's own one call that clears an old window and names the new
--- partner, so the callback runs once per window with an empty frame.
+---@param fn fun(frame: ScrollingMessageFrame)
+function Chat.OnTemporaryWindow(fn)
+	temporaryCallbacks[#temporaryCallbacks + 1] = fn
+end
+
+-- Only callbacks that need a readable whisper target run here. Writers check chat restrictions themselves.
 ---@param fn fun(frame: ScrollingMessageFrame, target: string)
 function Chat.OnWhisperWindow(fn)
 	windowCallbacks[#windowCallbacks + 1] = fn
-	if windowHooked or type(FCF_SetTemporaryWindowType) ~= "function" then
+end
+
+ns.Init(function()
+	if type(FCF_SetTemporaryWindowType) ~= "function" then
 		return
 	end
-	windowHooked = true
 	hooksecurefunc("FCF_SetTemporaryWindowType", function(frame, chatType, target)
-		if not ns.ReadableChat(frame, chatType, target) then
+		if not ns.Usable(frame) then
 			return
 		end
-		if chatType ~= "WHISPER" and chatType ~= "BN_WHISPER" then
+		for _, callback in ipairs(temporaryCallbacks) do
+			ns.core.SafeCall("temporary window", callback, frame)
+		end
+		if not ns.ReadableArgs(chatType, target) or (chatType ~= "WHISPER" and chatType ~= "BN_WHISPER") then
 			return
 		end
 		for _, callback in ipairs(windowCallbacks) do
 			ns.core.SafeCall("whisper window", callback, frame, target)
 		end
 	end)
-end
+end)
 
 -- ChatFrameOverrides passes 14 arguments to filters but stores the full event in slot nine
--- of GetMessageInfo. Backfilled lines have no event payload.
+-- of GetMessageInfo. Plain lines can have no event payload.
 function Chat.ReadableLine(...)
 	if not ns.ReadableArgs(...) then
 		return false

@@ -222,10 +222,7 @@ end
 ---@param frame ScrollingMessageFrame
 ---@param link any
 function Model.Enter(frame, link)
-	if not ns.Active(KEY) then
-		return
-	end
-	if ns.isRetail and ns.ChatRestricted() then
+	if not ns.Active(KEY) or ns.ChatRestricted() or not ns.Usable(frame) then
 		return
 	end
 	local name, lineID = Link(link)
@@ -240,11 +237,10 @@ end
 local hooked = setmetatable({}, { __mode = "k" })
 
 -- Hook a chat frame's own hyperlink scripts once. The client's ChatFrameMixin:OnHyperlinkEnter sets the frame's
--- script, so the hook runs after it and never replaces it. Frames the client creates later are hooked as it sets a
--- whisper window up.
+-- script, so the hook runs after it and never replaces it. Hook new temporary frames as the client sets them up.
 ---@param frame ScrollingMessageFrame
 function Model.Hook(frame)
-	if not (frame and frame.HookScript and not hooked[frame]) then
+	if not Chat.CanHook(frame) or hooked[frame] then
 		return
 	end
 	hooked[frame] = true
@@ -278,7 +274,5 @@ ns.Init(function()
 	for _, frame in ipairs(Chat.Frames()) do
 		Model.Hook(frame)
 	end
-	Chat.OnWhisperWindow(function(frame)
-		Model.Hook(frame)
-	end)
+	Chat.OnTemporaryWindow(Model.Hook)
 end)

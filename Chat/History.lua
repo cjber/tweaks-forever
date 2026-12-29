@@ -13,8 +13,8 @@ ns.Feature({
 	category = "Chat",
 	section = "Messages",
 	name = "Chat history after a reload",
-	tooltip = "The last 200 lines of each chat window come back after a reload or logging out, above a Before your "
-		.. "/reload line. Kept for this character only, and lines the game keeps secret are left out.",
+	tooltip = "Saves up to 200 lines per docked chat window for this character, skipping lines the game keeps private. "
+		.. "After a reload or login, the newest lines that fit appear above the divider.",
 	default = false,
 	conflicts = {
 		Chat.NATTER_FOREVER,
@@ -27,8 +27,7 @@ ns.Feature({
 local Model = {}
 ns.ChatHistory = Model
 
--- Two screens of chat, about what a player reads after a reload. Older lines make the saved variable grow without
--- showing anything a player would scroll back to.
+-- The save limit also applies to larger buffers. Standard chat windows have 128 slots including the divider.
 local CAP = 200
 
 -- [line ID] = when the client showed it, for the saved line's time. The client does not expose its own message
@@ -64,6 +63,22 @@ function Model.Keep(lines)
 	return kept
 end
 
+-- Retail's ChatFrameUtil.RefreshMaskedChatFrame revisits these events when settings or docking change.
+-- Battle.net names can also be masked on outgoing whispers.
+local messageMasks = {
+	CHAT_MSG_WHISPER = "whisperMessageMasking",
+	CHAT_MSG_BN_WHISPER = "whisperMessageMasking",
+	CHAT_MSG_PARTY = "groupMessageMasking",
+	CHAT_MSG_PARTY_LEADER = "groupMessageMasking",
+	CHAT_MSG_RAID = "groupMessageMasking",
+	CHAT_MSG_RAID_LEADER = "groupMessageMasking",
+	CHAT_MSG_RAID_WARNING = "groupMessageMasking",
+}
+
+-- RefreshMaskedChatFrame changes the displayed text but keeps the argument table. Only lines we
+-- restored have a previously saved copy. Never take the hidden body from a live message's arguments.
+local restored = setmetatable({}, { __mode = "k" })
+
 -- The lines a frame holds now, oldest first, skipping a line that is or contains a secret value and keeping its
 -- colours and the time it arrived.
 ---@param frame ScrollingMessageFrame
@@ -81,15 +96,34 @@ function Model.Read(frame)
 	local lines = {}
 	local now = time and time() or 0
 	local mark = Model.Divider() .. " "
+	-- An empty event marks a known plain line. Older saves lack the field.
 	local function Capture(...)
 		if not Chat.ReadableLine(...) then
 			return
 		end
-		local text, r, g, b, _, _, _, _, args = ...
-		if not IsDivider(mark, text, r, g, b) then
-			local lineID = args and ns.Readable(args[11])
-			lines[#lines + 1] = { text = text, r = r, g = g, b = b, time = lineID and stamps[lineID] or now }
+		local text, r, g, b, _, _, _, event, args = ...
+		if IsDivider(mark, text, r, g, b) or (event ~= nil and type(event) ~= "string") then
+			return
 		end
+		if restored[args] then
+			lines[#lines + 1] = restored[args]
+			return
+		end
+		local lineID = args and ns.Readable(args[11])
+		local line = { text = text, r = r, g = g, b = b, time = lineID and stamps[lineID] or now }
+		if ns.isRetail then
+			line.event = event or ""
+			-- GetMaskedMessageDisplayText exempts the local player's own group messages.
+			if
+				messageMasks[event] == "groupMessageMasking"
+				and args
+				and args[12]
+				and args[12] == ns.Readable(UnitGUID("player"))
+			then
+				line.event = ""
+			end
+		end
+		lines[#lines + 1] = line
 	end
 	for index = 1, frame:GetNumMessages() do
 		Capture(frame:GetMessageInfo(index))
@@ -118,6 +152,44 @@ function Model.Save()
 	stamps, stamped = {}, 0
 end
 
+-- Saved text can contain links, names and message text in one string. Hide the entire line when any
+-- applicable mask is on. A line without a source event could be either a whisper or a group message.
+local function Masked(frame, event)
+	local function Enabled(setting)
+		return ns.Readable(ChatFrameUtil.IsMaskingEnabled(setting, frame)) ~= false
+	end
+	if not event and (Enabled("whisperMessageMasking") or Enabled("groupMessageMasking")) then
+		return true
+	end
+	if messageMasks[event] and Enabled(messageMasks[event]) then
+		return true
+	end
+	if not event or event == "CHAT_MSG_BN_WHISPER" or event == "CHAT_MSG_BN_WHISPER_INFORM" then
+		return Enabled("battleTagNameMasking") or Enabled("realIDNameMasking") or Enabled("playerBattleTagNameMasking")
+	end
+	return false
+end
+
+local function Backfill(frame, line)
+	local event = line.event
+	if not ns.isRetail or (event and not messageMasks[event] and event ~= "CHAT_MSG_BN_WHISPER_INFORM") then
+		frame:BackFillMessage(line.text, line.r, line.g, line.b)
+		return
+	end
+	-- RefreshMaskedChatFrame calls the formatter with the destination frame. Use its Battle.net refresh
+	-- path for unclassified lines too, retaining their stricter policy across subsequent reloads.
+	local function Format(_, _, destination)
+		if not ns.Usable(destination) or Masked(destination, event) then
+			return "*****"
+		end
+		return line.text
+	end
+	local text = Format(nil, true, frame)
+	local args = { text }
+	restored[args] = line
+	frame:BackFillMessage(text, line.r, line.g, line.b, nil, nil, nil, event or "CHAT_MSG_BN_WHISPER", args, Format)
+end
+
 -- Replay the saved lines above what the client already printed. BackFillMessage puts each line above the frame's
 -- current lines, so the divider goes in first and the saved lines after it, newest first: the oldest saved line ends
 -- up at the top, then the newest saved line, then the divider, then the login and current-session lines below.
@@ -128,17 +200,18 @@ function Model.Show(frame, lines)
 	local started = false
 	for index = #lines, 1, -1 do
 		local line = ns.Readable(lines[index])
-		local text = line and ns.Readable(line.text)
+		local text = type(line) == "table" and ns.Readable(line.text)
 		if
 			type(text) == "string"
-			and ns.ReadableArgs(line.r, line.g, line.b)
+			and ns.ReadableArgs(line.r, line.g, line.b, line.event, line.time)
+			and (line.event == nil or type(line.event) == "string")
 			and not IsDivider(mark, text, line.r, line.g, line.b)
 		then
 			if not started then
 				frame:BackFillMessage(mark .. L["Before your /reload"], DIVIDER_GREY, DIVIDER_GREY, DIVIDER_GREY)
 				started = true
 			end
-			frame:BackFillMessage(text, line.r, line.g, line.b)
+			Backfill(frame, line)
 		end
 	end
 end

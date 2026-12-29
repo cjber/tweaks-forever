@@ -110,7 +110,8 @@ local function RefreshSlider(initializer, feature, setting, options)
 		Secure(initializer.Indent)(initializer)
 	end
 	if SettingsPanel:IsShown() then
-		local row = SettingsPanel:GetSettingsList().ScrollBox:FindFrame(initializer)
+		local panel = SettingsPanel --[[@as SettingsPanelMixin]]
+		local row = panel:GetSettingsList().ScrollBox:FindFrame(initializer)
 		if row then
 			Secure(initializer.Resetter)(initializer, row)
 			Secure(initializer.InitFrame)(initializer, row)
@@ -249,7 +250,8 @@ local function AddSetting(category, feature)
 	if feature.watchOptions then
 		-- A missing spell already displays the default. ApplyValue skips the setter in that case.
 		ns.OnSettingChanged(feature.key, function()
-			if SettingsPanel:CheckIsSettingDefaults() then
+			local panel = SettingsPanel --[[@as SettingsPanelMixin]]
+			if panel:CheckIsSettingDefaults() then
 				store[feature.key] = feature.default
 			end
 		end)

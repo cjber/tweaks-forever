@@ -473,13 +473,11 @@ end
 local function BattleNetFriend(full)
 	for index = 1, BNGetNumFriends() do
 		for slot = 1, C_BattleNet.GetFriendNumGameAccounts(index) do
-			local game = C_BattleNet.GetFriendGameAccountInfo(index, slot)
+			local game = ns.Readable(C_BattleNet.GetFriendGameAccountInfo(index, slot))
 			if
 				ns.isRetail
-				and (
-					not ns.Readable(game)
-					or not ns.ReadableArgs(game.realmName, game.characterName, game.clientProgram, game.wowProjectID)
-				)
+				and game
+				and not ns.ReadableArgs(game.realmName, game.characterName, game.clientProgram, game.wowProjectID)
 			then
 				game = nil
 			end

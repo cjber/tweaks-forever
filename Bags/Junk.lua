@@ -98,7 +98,7 @@ local function RetailSale(bag, slot, info)
 	then
 		return false
 	end
-	local location = ItemLocation:CreateFromBagAndSlot(bag, slot)
+	local location = ItemLocation:CreateFromBagAndSlot(bag, slot) --[[@as ItemLocation]]
 	local quest = read(C_Container.GetContainerItemQuestInfo(bag, slot))
 	return quest
 		and read(quest.isQuestItem) == false
@@ -435,7 +435,8 @@ Step = function(run)
 		local info = Stack(item.bag, item.slot)
 		local price = item.value / item.info.stackCount
 		if
-			SameStack(item.info, info)
+			info
+			and SameStack(item.info, info)
 			and SaleValue(info, price, Marks(), run.greys)
 			and not ProtectedStack(item.bag, item.slot, info)
 		then
