@@ -30,7 +30,7 @@ assert(math.abs(Width("Quest XP on the experience bar") - 178.7) < 0.1, "the old
 -- CRLF line endings, and the package check runs this spec on its files.
 local features = {}
 for line in io.lines("TweaksForever.toc") do
-	local path = not line:match("^#") and line:match("^(.-%.lua)%s*$")
+	local path = not line:match("^#") and line:match("^(.-%.lua)")
 	if path then
 		local file = assert(io.open(path:gsub("\\", "/"), "r"))
 		local text = "\n" .. file:read("*a"):gsub("\r\n", "\n")

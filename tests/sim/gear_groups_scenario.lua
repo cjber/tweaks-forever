@@ -30,8 +30,7 @@ end
 for _, gamepad in ipairs({ false, true }) do
 	local label = gamepad and "gamepad interface on" or "gamepad interface off"
 
-	scenario("Ctrl+Right-click groups bag gear and equips the group (" .. label .. ")", function(sim)
-		dofile("tests/sim/forever_core.lua").install(sim)
+	local function walk(sim)
 		sim.world.items[6000] = { name = "Healer's Helm", quality = 2, itemEquipLoc = "INVTYPE_HEAD" }
 		sim.world.items[6001] = { name = "Healer's Robe", quality = 2, itemEquipLoc = "INVTYPE_CHEST" }
 		sim:login()
@@ -90,5 +89,13 @@ for _, gamepad in ipairs({ false, true }) do
 		if gamepad then
 			sim:expectNoGamepadTaint(ADDON)
 		end
-	end)
+	end
+	local selected = os.getenv("FOREVER_SIM_FLAVOR")
+	for _, flavor in ipairs(selected and { selected } or { "forever", "retail" }) do
+		scenario(
+			flavor .. " " .. ("Ctrl+Right-click groups bag gear and equips the group (" .. label .. ")"),
+			{ flavor = flavor, addons = dofile("tests/forever_core.lua").addons() },
+			walk
+		)
+	end
 end

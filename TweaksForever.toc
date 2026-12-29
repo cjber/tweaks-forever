@@ -1,6 +1,6 @@
-## Interface: 16001
+## Interface: 16001, 120107
 ## Title: Tweaks Forever
-## Notes: Adds optional settings for quest automation, rare alerts, repairs and junk selling, chat, maps, nameplates, unit frame overlap, ground spell aiming, nearby recipes and more.
+## Notes: Bags, quests, chat and UI for WoW Retail and WoW: Forever. Forever only: trainers, ranks, camps, Questie, Forever quests, recipes, classic maps, talent reminders, error filters, gossip skips, lures and weapon swaps.
 ## Author: cjber
 ## Version: @project-version@
 ## Category: Quality of Life
@@ -30,15 +30,17 @@ Locales\zhCN.lua
 Locales\zhTW.lua
 Core\ForeverRequire.lua
 Core\Require.lua
-Data\Overlays.lua
-Data\CampBenefits.lua
-Data\ZoneLevels.lua
-Data\DungeonEntrances.lua
-Data\ClassSpells.lua
-Data\ForeverQuests.lua
-Data\RecipeScoutRecipes.lua
-Data\RecipeScoutPatterns.lua
-Data\DungeonMapArt.lua
+Core\Forever.lua [AllowLoadGameType camelot]
+Core\Retail.lua [AllowLoadGameType standard]
+Data\Overlays.lua [AllowLoadGameType camelot]
+Data\CampBenefits.lua [AllowLoadGameType camelot]
+Data\ZoneLevels.lua [AllowLoadGameType camelot]
+Data\DungeonEntrances.lua [AllowLoadGameType camelot]
+Data\ClassSpells.lua [AllowLoadGameType camelot]
+Data\ForeverQuests.lua [AllowLoadGameType camelot]
+Data\RecipeScoutRecipes.lua [AllowLoadGameType camelot]
+Data\RecipeScoutPatterns.lua [AllowLoadGameType camelot]
+Data\DungeonMapArt.lua [AllowLoadGameType camelot]
 Data\Credits.lua
 Core\Secret.lua
 Core\Core.lua
@@ -52,7 +54,7 @@ Features\GroundAoe.lua
 Features\LootConfirm.lua
 Features\RareAlerts.lua
 Features\PullWarning.lua
-Features\TalentReminder.lua
+Features\TalentReminder.lua [AllowLoadGameType camelot]
 Bags\Vendor.lua
 Core\Modes.lua
 Bags\Junk.lua
@@ -60,15 +62,15 @@ Bags\Gear.lua
 Bags\CombinedBag.lua
 Bags\Sections.lua
 Bags\Reagents.lua
-Map\Campsites.lua
-Integrations\QuestieSource.lua
-UI\RecipeScoutCard.lua
-Features\RecipeScout.lua
+Map\Campsites.lua [AllowLoadGameType camelot]
+Integrations\QuestieSource.lua [AllowLoadGameType camelot]
+UI\RecipeScoutCard.lua [AllowLoadGameType camelot]
+Features\RecipeScout.lua [AllowLoadGameType camelot]
 Quests\QuestLevels.lua
-Quests\QuestiePins.lua
+Quests\QuestiePins.lua [AllowLoadGameType camelot]
 Quests\QuestDistance.lua
-Quests\QuestGivers.lua
-Quests\QuestProgress.lua
+Quests\QuestGivers.lua [AllowLoadGameType camelot]
+Quests\QuestProgress.lua [AllowLoadGameType camelot]
 Quests\QuestButtons.lua
 Quests\QuestLog.lua
 Quests\BestReward.lua
@@ -76,13 +78,13 @@ UI\Tooltips.lua
 UI\CursorTooltip.lua
 UI\Nameplates.lua
 Map\MapDraw.lua
-Map\Exploration.lua
-Map\ZoneLevels.lua
+Map\Exploration.lua [AllowLoadGameType camelot]
+Map\ZoneLevels.lua [AllowLoadGameType camelot]
 Map\Coordinates.lua
 Integrations\Navigate.lua
-Map\DungeonMaps.lua
+Map\DungeonMaps.lua [AllowLoadGameType camelot]
 UI\Frames.lua
-UI\Errors.lua
+UI\Errors.lua [AllowLoadGameType camelot]
 UI\CameraZoom.lua
 UI\ScreenGlow.lua
 UI\XPRate.lua
@@ -90,14 +92,14 @@ UI\QuestXPBar.lua
 UI\RangeStrip.lua
 UI\CraftingBar.lua
 UI\LootSparkles.lua
-UI\TrainAll.lua
+UI\TrainAll.lua [AllowLoadGameType camelot]
 UI\MacroNames.lua
 UI\PortraitOnly.lua
 UI\UnitLayoutPlacement.lua
 UI\UnitLayout.lua
-UI\Spellbook.lua
-UI\PetTrainer.lua
-UI\BeastTraining.lua
+UI\Spellbook.lua [AllowLoadGameType camelot]
+UI\PetTrainer.lua [AllowLoadGameType camelot]
+UI\BeastTraining.lua [AllowLoadGameType camelot]
 UI\AtTheDungeon.lua
 Features\Fishing.lua
 UI\Reload.lua

@@ -247,7 +247,11 @@ local function InitBackpackBinding()
 		end
 		binder:UnregisterEvent("PLAYER_REGEN_ENABLED")
 		ClearOverrideBindings(binder)
-		if ns.Active("combinedReagents") and ContainerFrameSettingsManager:IsUsingCombinedBags() then
+		if
+			ns.Active("combinedReagents")
+			and (not ns.isRetail or not InputUtil.IsGamepadUIEnabled())
+			and ContainerFrameSettingsManager:IsUsingCombinedBags()
+		then
 			for _, key in ipairs({ GetBindingKey("TOGGLEBACKPACK") }) do
 				SetOverrideBinding(binder, false, key, "OPENALLBAGS")
 			end

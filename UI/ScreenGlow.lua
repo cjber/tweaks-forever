@@ -9,6 +9,10 @@ local KEY = "screenGlow"
 local CVAR = "ffxGlow"
 local OFF = "0"
 
+if ns.isRetail and C_CVar.GetCVar(CVAR) == nil then
+	return
+end
+
 ns.Feature({
 	key = KEY,
 	category = "Interface",

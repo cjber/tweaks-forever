@@ -36,8 +36,7 @@ local function Secure(fn)
 	return delegate
 end
 
--- A feature's choices: a fixed list, or a function for a list the character decides (the spells it has learned),
--- read each time the dropdown opens. Under the gamepad interface the slider takes the list once, as the page is built.
+-- A feature's choices can be fixed or depend on what the character has learned.
 ---@param feature TFFeature
 ---@return [string, string][]
 local function Options(feature)
@@ -65,13 +64,14 @@ end
 -- tooltip instead, in slider order, which the cursor shows; players still see Modern, Retail and the rest, never
 -- just a number.
 ---@param feature TFFeature
+---@param options? [string, string][]
 ---@return string|fun(): string?|nil
-local function Tooltip(feature)
+local function Tooltip(feature, options)
 	local text = feature.tooltip and L[feature.tooltip]
 	local gamepad = InputUtil.IsGamepadUIEnabled()
-	if gamepad and feature.options then
+	if options then
 		local labels = {}
-		for _, option in ipairs(Options(feature)) do
+		for _, option in ipairs(options) do
 			labels[#labels + 1] = L[option[2]]
 		end
 		local choices = L["The choices, in order: %s."]:format(table.concat(labels, ", "))
@@ -92,6 +92,31 @@ local function Tooltip(feature)
 		return Note()
 	end
 	return Note
+end
+
+-- A Retail spell list can shrink to one entry. Omit the rate then so MinimalSlider
+-- uses its default step count instead of dividing by zero.
+local function ChoiceRange(count)
+	return Secure(Settings.CreateSliderOptions)(1, count, (count > 1 or not ns.isRetail) and 1 or nil)
+end
+
+-- Rebuild the registered row through the same secure delegates used at login. A visible slider
+-- reads its limits only at Init. Release it first so clamping the old index cannot save a new spell.
+local function RefreshSlider(initializer, feature, setting, options)
+	local range = ChoiceRange(#options)
+	local data = Secure(Settings.CreateSettingInitializerData)(setting, range, Tooltip(feature, options))
+	Secure(initializer.Init)(initializer, initializer:GetTemplate(), data)
+	if feature.parent then
+		Secure(initializer.Indent)(initializer)
+	end
+	if SettingsPanel:IsShown() then
+		local panel = SettingsPanel --[[@as SettingsPanelMixin]]
+		local row = panel:GetSettingsList().ScrollBox:FindFrame(initializer)
+		if row then
+			Secure(initializer.Resetter)(initializer, row)
+			Secure(initializer.InitFrame)(initializer, row)
+		end
+	end
 end
 
 -- Indent a row under a feature and grey it out while that feature is off. Not SetParentInitializer: the settings
@@ -130,36 +155,44 @@ local function AddSetting(category, feature)
 	local gamepadOptions = options and InputUtil.IsGamepadUIEnabled()
 	-- A per-character choice lives in the character's saved table; the rest are account-wide.
 	local store = feature.perCharacter and TweaksForeverCharDB or ns.db
-	-- ns.db keeps the option's string; only the row and its setting speak in indexes, so every reader and
-	-- OnSettingChanged callback sees what it did before.
+	-- A watched list uses one snapshot for the labels, slider range and both directions of the ID lookup.
+	local function Choices()
+		if feature.watchOptions then
+			return options
+		end
+		return Options(feature)
+	end
 	local function IndexOf(value)
-		for index, option in ipairs(options and Options(feature) or {}) do
+		for index, option in ipairs(Choices()) do
 			if option[1] == value then
 				return index
 			end
 		end
 	end
-	local function Option(value)
-		assert(options, "a choice feature needs options")
-		-- Read again: a function's list can grow after the page is built (a spell learned since login).
-		local current = Options(feature)
-		local index = math.max(1, math.min(#current, math.floor((value or 1) + 0.5)))
-		return current[index]
-	end
-	local defaultIndex = IndexOf(feature.default) or 1
 	local setting
-	if gamepadOptions then
+	if gamepadOptions or feature.watchOptions then
+		local default = gamepadOptions and (IndexOf(feature.default) or 1) or feature.default
 		setting = Settings.RegisterProxySetting(
 			category,
 			ns.SettingVariable(feature.key),
-			Settings.VarType.Number,
+			gamepadOptions and Settings.VarType.Number or Settings.VarType.String,
 			L[feature.name],
-			defaultIndex,
+			default,
 			function()
-				return IndexOf(store[feature.key]) or defaultIndex
+				local value = store[feature.key]
+				local index = IndexOf(value)
+				return index and (gamepadOptions and index or value) or default
 			end,
 			function(value)
-				store[feature.key] = Option(value)[1]
+				local current = Choices()
+				local index = gamepadOptions and math.floor((value or 1) + 0.5) or IndexOf(value)
+				if not feature.watchOptions then
+					index = math.max(1, math.min(#current, index))
+				end
+				local option = index and current[index]
+				if option then
+					store[feature.key] = option[1]
+				end
 			end
 		)
 	else
@@ -177,12 +210,12 @@ local function AddSetting(category, feature)
 	if gamepadOptions then
 		-- The D-pad steps the same list the dropdown's arrows did. The option names are in the row's tooltip
 		-- (Tooltip above): a label formatter of ours would run inside Blizzard's row build (#433).
-		local sliderOptions = Secure(Settings.CreateSliderOptions)(1, #options, 1)
-		initializer = Secure(Settings.CreateSliderInitializer)(setting, sliderOptions, Tooltip(feature))
+		local range = ChoiceRange(#options)
+		initializer = Secure(Settings.CreateSliderInitializer)(setting, range, Tooltip(feature, options))
 	elseif options then
 		initializer = Secure(Settings.CreateDropdownInitializer)(setting, function()
 			local container = Settings.CreateControlTextContainer()
-			for _, option in ipairs(Options(feature)) do
+			for _, option in ipairs(Choices()) do
 				container:Add(option[1], L[option[2]])
 			end
 			return container:GetData()
@@ -214,6 +247,22 @@ local function AddSetting(category, feature)
 		Nest(initializer, feature.parent)
 	end
 	Settings.RegisterInitializer(category, initializer)
+	if feature.watchOptions then
+		-- A missing spell already displays the default. ApplyValue skips the setter in that case.
+		ns.OnSettingChanged(feature.key, function()
+			local panel = SettingsPanel --[[@as SettingsPanelMixin]]
+			if panel:CheckIsSettingDefaults() then
+				store[feature.key] = feature.default
+			end
+		end)
+		feature.watchOptions(function()
+			options = Options(feature)
+			if gamepadOptions then
+				RefreshSlider(initializer, feature, setting, options)
+			end
+			Settings.NotifyUpdate(ns.SettingVariable(feature.key))
+		end)
+	end
 	-- A button opening a panel the feature needs, indented under it and greyed while it is off.
 	if feature.button then
 		local button = Secure(CreateSettingsButtonInitializer)(
@@ -257,7 +306,10 @@ ns.Init(function()
 				local features = sections[section]
 				if features then
 					-- A heading is ForeverCore's, registered through the same secure delegate as the rows.
-					ForeverCore.SettingsSections.Register(subcategory, L[section])
+					ForeverCore.SettingsSections.Register(
+						subcategory,
+						ns.isRetail and section == "Spells and training" and L["Spells"] or L[section]
+					)
 					for _, feature in ipairs(features) do
 						AddSetting(subcategory, feature)
 					end

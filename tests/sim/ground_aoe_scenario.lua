@@ -40,6 +40,17 @@ local function StubClient(sim, learned)
 	local function Known(id)
 		return learned[id] == true
 	end
+	if sim.flavor == "retail" then
+		G.C_SpellBook.GetNumSpellBookSkillLines = function()
+			return 1
+		end
+		G.C_SpellBook.GetSpellBookSkillLineInfo = function()
+			return { itemIndexOffset = 0, numSpellBookItems = 3 }
+		end
+		G.C_SpellBook.GetSpellBookItemInfo = function(slot)
+			return { spellID = ({ 10, 2120, 1543 })[slot], itemType = G.Enum.SpellBookItemType.Spell }
+		end
+	end
 	G.C_SpellBook.IsSpellKnown = Known
 	G.C_SpellBook.IsSpellKnownOrInSpellBook = Known
 end
@@ -52,8 +63,7 @@ local function Press(sim, button, down)
 	sim:advance(0.05)
 end
 
-scenario("hold to aim, release to cast, and the camera returns, in and out of combat", function(sim)
-	dofile("tests/sim/forever_core.lua").install(sim)
+local function walk(sim)
 	local learned = { [10] = true, [2120] = true }
 	StubClient(sim, learned)
 	sim:login()
@@ -65,7 +75,12 @@ scenario("hold to aim, release to cast, and the camera returns, in and out of co
 		"the key has a name in Key Bindings"
 	)
 	assert(ns.db.groundAoe == false, "off by default")
-	assert(G.TweaksForeverCharDB.groundAoeSpell == "10", "the first learned spell is chosen")
+	if sim.flavor == "retail" then
+		assert(G.TweaksForeverCharDB.groundAoeSpell == "", "the player chooses a spell")
+		G.TweaksForeverCharDB.groundAoeSpell = "10"
+	else
+		assert(G.TweaksForeverCharDB.groundAoeSpell == "10", "the first learned spell is chosen")
+	end
 	assert(button:GetAttribute("macrotext") == nil, "no macro while the feature is off")
 	Press(sim, button, true)
 	assert(not ns.GroundAoe.IsAiming() and sim.camera.started == 0, "off, the key does nothing")
@@ -112,7 +127,15 @@ scenario("hold to aim, release to cast, and the camera returns, in and out of co
 	end)
 	assert(button:GetAttribute("macrotext") == nil, "unticking clears the button")
 	sim:expectNoErrors(ADDON)
-end)
+end
+local selected = os.getenv("FOREVER_SIM_FLAVOR")
+for _, flavor in ipairs(selected and { selected } or { "forever", "retail" }) do
+	scenario(
+		flavor .. " " .. "hold to aim, release to cast, and the camera returns, in and out of combat",
+		{ flavor = flavor, addons = dofile("tests/forever_core.lua").addons() },
+		walk
+	)
+end
 
 scenario("Ground AoE Forever's spell and key carry over once", function(sim)
 	dofile("tests/sim/forever_core.lua").install(sim)
@@ -157,10 +180,9 @@ scenario("Ground AoE Forever's spell and key carry over once", function(sim)
 	sim:expectNoErrors(ADDON)
 end)
 
-scenario("with no ground spell learned, the Spell row's text fits its dropdown in every language", function(sim)
-	dofile("tests/sim/forever_core.lua").install(sim)
+local function SpellRow(sim, learned)
 	local G = sim.G
-	StubClient(sim, {})
+	StubClient(sim, learned)
 	sim.impl["C_SettingsUtil.OpenSettingsPanel"] = function(categoryID, scrollTo)
 		G.SettingsPanel:OpenToCategory(categoryID, scrollTo)
 	end
@@ -176,7 +198,6 @@ scenario("with no ground spell learned, the Spell row's text fits its dropdown i
 	end)
 	sim:advance(0.2)
 	local box = G.SettingsPanel:GetSettingsList().ScrollBox
-	local text
 	for index = 1, box:GetDataProvider():GetSize() do
 		sim:input(function()
 			box:ScrollToElementDataIndex(index, nil, nil, true)
@@ -184,20 +205,88 @@ scenario("with no ground spell learned, the Spell row's text fits its dropdown i
 		sim:advance(0.05)
 		local row = box:FindFrame(box:GetDataProvider():Find(index))
 		if row and row.Text and row.Text:GetText() == "Spell" then
-			text = row.Control.Dropdown.Text
-			break
+			return row
 		end
 	end
+	error("missing Spell row")
+end
+
+if not selected or selected == "retail" then
+	for _, gamepad in ipairs({ false, true }) do
+		local label = gamepad and "slider" or "dropdown"
+		local options = { flavor = "retail", addons = dofile("tests/forever_core.lua").addons() }
+		scenario("retail spell " .. label .. " follows the active spellbook", options, function(sim)
+			sim:setGamepad(gamepad)
+			local learned = { [2120] = true }
+			local row = SpellRow(sim, learned)
+			local G = sim.G
+			local char = G.TweaksForeverCharDB
+			local setting = G.Settings.GetSetting("TweaksForever_groundAoeSpell")
+			local button = G.TweaksForeverGroundAoeButton
+			local function Check(max, index, name)
+				sim:advance(0.05)
+				sim:expectNoErrors(ADDON)
+				if gamepad then
+					local slider = row.SliderWithSteppers.Slider
+					assert(select(2, slider:GetMinMaxValues()) == max, "visible slider range")
+					assert(slider:GetValue() == index, "visible spell index")
+					assert(row:GetElementData():GetTooltip():find(name, 1, true), "current tooltip")
+				else
+					assert(row.Control.Dropdown.Text:GetText() == name, "current dropdown selection")
+				end
+			end
+			sim:input(function()
+				if gamepad then
+					row.SliderWithSteppers:OnStepperClicked(true)
+				else
+					setting:SetValue("2120")
+				end
+			end)
+			Check(2, 2, "Flamestrike")
+			learned[10] = true
+			sim:event("PLAYER_TALENT_UPDATE")
+			Check(3, 3, "Flamestrike")
+			assert(char.groundAoeSpell == "2120", "inserting an earlier spell keeps the chosen ID")
+			learned[2120] = nil
+			sim:event("PLAYER_SPECIALIZATION_CHANGED", "player")
+			Check(2, 1, "Choose a spell")
+			assert(not button:GetAttribute("macrotext"), "no replacement cast")
+			assert(char.groundAoeSpell == "2120", "a temporary absence keeps the choice")
+			learned[10] = nil
+			sim:event("SPELLS_CHANGED")
+			Check(1, 1, "None learned yet")
+			learned[2120] = true
+			sim:event("SPELLS_CHANGED")
+			Check(2, 2, "Flamestrike")
+			assert(button:GetAttribute("macrotext"):find("Flamestrike", 1, true))
+			learned[2120] = nil
+			sim:event("SPELLS_CHANGED")
+			sim:input(function()
+				G.SettingsPanel:SetCurrentCategorySettingsToDefaults()
+			end)
+			sim:expectNoErrors(ADDON)
+			assert(char.groundAoeSpell == "", "reset clears a spell even when it is unavailable")
+		end)
+	end
+end
+
+scenario("with no ground spell learned, the Spell row's text fits its dropdown in every language", function(sim)
+	dofile("tests/sim/forever_core.lua").install(sim)
+	local text = SpellRow(sim, {}).Control.Dropdown.Text
 	assert(text and text:GetText() == "None learned yet", "the Spell row says no spell is learned")
 	assert(not text:IsTruncated(), "the English text fits")
 	for _, code in ipairs({ "deDE", "esES", "esMX", "frFR", "koKR", "ptBR", "ruRU", "zhCN", "zhTW" }) do
 		local ns = { L = {} }
 		local chunk = assert(loadfile("Locales/" .. code .. ".lua"))
-		setfenv(chunk, {
-			GetLocale = function()
-				return code
-			end,
-		})(ADDON, ns)
+		-- The packaged locale is wrapped by the embed step, whose wrapper reads the globals.
+		setfenv(
+			chunk,
+			setmetatable({
+				GetLocale = function()
+					return code
+				end,
+			}, { __index = _G })
+		)(ADDON, ns)
 		text:SetText(assert(ns.L["None learned yet"], code))
 		assert(not text:IsTruncated(), code .. " does not fit: " .. text:GetText())
 	end

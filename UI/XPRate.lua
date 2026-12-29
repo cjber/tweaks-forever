@@ -225,7 +225,11 @@ ns.Init(function()
 	end)
 	ns.On("PLAYER_XP_UPDATE", function()
 		if active then
-			Model.Update(GetTime(), UnitXP("player"), UnitXPMax("player"), UnitAffectingCombat("player"))
+			local combat = UnitAffectingCombat("player")
+			if ns.isRetail and not ns.ReadableArgs(combat) then
+				return
+			end
+			Model.Update(GetTime(), UnitXP("player"), UnitXPMax("player"), combat)
 		end
 	end)
 

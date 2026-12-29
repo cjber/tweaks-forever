@@ -83,6 +83,9 @@ local function Plan()
 	local items, firsts, sections = {}, {}, {}
 	for _, button in ns.BagItems(bag) do
 		local itemID = C_Container.GetContainerItemID(button:GetBagID(), button:GetID())
+		if ns.isRetail then
+			itemID = ns.Readable(itemID)
+		end
 		local mark = itemID and ns.Gear.MarksOf(itemID)[1]
 		local key = mark and mark.kind .. ":" .. mark.name
 		if key and not firsts[key] then

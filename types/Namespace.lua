@@ -262,6 +262,8 @@ TweaksForeverCharDB = nil
 ---@field cvar? string[]
 
 ---@class TFFeature
+---@field foreverOnly? boolean
+---@field retailTooltip? string
 ---@field key string
 ---@field category string
 ---@field section string
@@ -271,6 +273,7 @@ TweaksForeverCharDB = nil
 ---@field formerDefault? boolean|string|number an earlier default every profile saved; once, a profile still holding it gets `default`
 ---@field conflicts? TFConflict[]
 ---@field options? [string, string][]|fun(): [string, string][] a function for a list the character decides, read as the dropdown opens
+---@field watchOptions? fun(refresh: fun()) subscribe to changes to the available choices
 ---@field perCharacter? boolean the choice is saved per character in TweaksForeverCharDB, not account-wide
 ---@field slider? { min: number, max: number, step?: number, format?: string } format: the label's string.format pattern, "%d%%" when absent
 ---@field parent? string
@@ -324,6 +327,7 @@ TweaksForeverCharDB = nil
 
 -- A saved chat line: the rendered text, its colour and when it arrived (Chat/History.lua).
 ---@class TFChatHistoryLine
+---@field event? string Retail chat event, empty for plain lines and absent when unknown
 ---@field text string
 ---@field r number
 ---@field g number
@@ -361,6 +365,14 @@ TweaksForeverCharDB = nil
 ---@field Apply fun(owner: Button, bag: integer, slot: integer)
 
 ---@class TFNamespace
+---@field isRetail? boolean
+---@field GuildMembers fun(): (fun(): string?, number?, string?, boolean?) one per client, in Core/Forever.lua and Core/Retail.lua
+---@field GreetingLevel fun(index: integer, active: boolean): number? Forever only
+---@field QuestsSecured fun(): boolean Retail only
+---@field BookSpells fun(harmfulOnly: boolean): integer[] Retail only
+---@field ReadableArgs fun(...: any): boolean
+---@field ReadableChat fun(...: any): boolean
+---@field ChatRestricted fun(): boolean
 ---@field Credits ForeverCreditsData the player credits Data/Credits.lua generates for the shared Thanks page
 ---@field broken? boolean true when ForeverCore is missing a member this addon calls, so the addon's own files stop
 ---@field ForeverRequire fun(ready: boolean): boolean the shared out-of-date warning, from Core/ForeverRequire.lua
@@ -387,7 +399,6 @@ TweaksForeverCharDB = nil
 ---@field ChatHistory TFChatHistory
 ---@field ChatPlayerRecord TFChatPlayerRecord
 ---@field ChatWhisperTabs TFChatWhisperTabs
----@field ChatWhisperUnread TFChatWhisperUnread
 ---@field ChatLastGrouped TFChatLastGrouped
 ---@field ChatPlayerCard TFChatPlayerCard
 ---@field ChatBagLinks TFChatBagLinks

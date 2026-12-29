@@ -1,11 +1,16 @@
 # AGENTS.md
 
-Tweaks Forever is a WoW: Forever addon (Interface 16001) that replaces single-purpose addons with options in the
-game's own settings. It needs ForeverCore (declared in `## OptionalDeps` so it can load and explain a missing core; the
+Tweaks Forever adds settings to WoW Retail (Interface 120107) and WoW: Forever (16001) from one TOC and one CurseForge project. It needs ForeverCore (declared in `## OptionalDeps` so it can load and explain a missing core; the
 release pinned in `tools/forever-core.txt` ships in the zip). ForeverCore owns the shared tracker column, error journal,
 report window and settings chrome. `Core/Require.lua` stops the addon with one on-screen line when the loaded core lacks
 a member this addon calls (`APIKit.Hub`, `APIKit.NotReady`), never by version. Players install the zip the BigWigs
 packager builds on a `v*` tag.
+
+Use [AllowLoadGameType standard] for Retail and [AllowLoadGameType camelot] for Forever. Both match mainline.
+Only Core/Retail.lua sets ns.isRetail. The pinned core has no flavor field. Keep class and pet trainer tools,
+spell ranks, Beast Training, camps, Forever quest highlights, Questie extras, nearby recipes, dungeon art and
+entrances, zone ranges, unexplored overlays, talent reminders, quiet combat errors, gossip skipping, lures
+and weapon swaps on Forever only. See docs/retail.md for each decision.
 
 ## Commands
 
@@ -39,8 +44,8 @@ A change's player-facing notes go in `changes/<issue>.md`; only the release comm
 - Tracker sections follow WFA-5. Test event ordering and reuse.
 - Player-visible text goes through `L["whole sentence"]`, or a Blizzard GlobalString that says exactly the same;
   `ns.Feature`/`ns.ClickMode` text stays plain English.
-- A feature another loaded addon already provides is greyed out with that addon named, never run alongside it. Repairs,
-  selling junk and faster auto loot start on; every other automation that acts for the player is off by default.
+- A feature another loaded addon already provides is greyed out with that addon named, never run alongside it. Faster auto loot starts on in both games. Repairs and junk sales start on only in Forever.
+  Retail guild repairs must cover the full cost. Read private values through ns.Readable or ns.ReadableArgs.
 - Never touch Blizzard's Lua state (WFA-38): no `hooksecurefunc(object, ...)`, replaced method or field written on a
   Blizzard table; to restyle a Blizzard element, draw our own frame on top and set theirs to alpha 0.
 - Never stretch art: draw icons and atlases at native aspect through `UI/Art.lua` (`Art.Fit`, `Art.Markup`);
@@ -62,6 +67,11 @@ The flows players rely on; WFA-41 says how a change to one ships.
 - At a pet trainer, the abilities your pet has not learned are named with a Beast Training button: `tests/sim/pet_trainer_scenario.lua`
 - Beside the Group Finder's Browse tab, the listings whose leader is at the dungeon, with Invite and Whisper: `tests/sim/at_the_dungeon_scenario.lua`
 - Hold the Aim and cast key to aim a ground spell with the camera, and release it to cast at the cursor: `tests/sim/ground_aoe_scenario.lua`
+
+For Retail use FOREVER_SIM_FLAVOR=retail and run the merchant, automation and reward walks in
+tests/sim/retail_*_scenario.lua. The gear group, gamepad settings, dungeon list and aim walks exercise both
+clients. Pet training is Forever only. Check Retail calls against the same simulator build with
+python3 tools/check_retail_client.py. CI fetches both builds.
 
 ## Waivers
 

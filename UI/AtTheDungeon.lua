@@ -42,7 +42,20 @@ local function Selected()
 	end
 end
 
+local function CanInvite()
+	if ns.isRetail then
+		return ns.Readable(C_PartyInfo.CanInvite()) == true
+	end
+	if not IsInGroup() then
+		return true
+	end
+	return UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")
+end
+
 local function InviteSelected()
+	if ns.isRetail and (InCombatLockdown() or ns.ChatRestricted() or not CanInvite()) then
+		return
+	end
 	local entry = Selected()
 	local leader = entry and (entry.leader or entry.name)
 	if entry and leader and not entry.hasSelf and entry.numMembers == 1 then
@@ -51,6 +64,9 @@ local function InviteSelected()
 end
 
 local function WhisperSelected()
+	if ns.isRetail and ns.ChatRestricted() then
+		return
+	end
 	local entry = Selected()
 	local leader = entry and (entry.leader or entry.name)
 	if leader then
@@ -181,7 +197,10 @@ function Panel.Paint()
 	local count = #Panel.entries
 	if not Panel.searched then
 		Panel.summary:SetText(L["No Group Finder results yet."])
-		Panel.empty:SetText(L["Search the Group Finder on the Browse tab to see who is at the dungeon."])
+		Panel.empty:SetText(
+			ns.isRetail and L["Search Premade Groups to see who is at the dungeon."]
+				or L["Search the Group Finder on the Browse tab to see who is at the dungeon."]
+		)
 	elseif count == 0 then
 		Panel.summary:SetText(L["No one in this search is at the dungeon."])
 		Panel.empty:SetText(L["Everyone in this search is elsewhere, or the game does not show where they are."])
@@ -214,12 +233,7 @@ function Panel.Paint()
 		end
 	end
 	local selected = Selected()
-	Panel.invite:SetEnabled(
-		selected ~= nil
-			and selected.numMembers == 1
-			and not selected.hasSelf
-			and (not IsInGroup() or UnitIsGroupLeader("player") or UnitIsGroupAssistant("player"))
-	)
+	Panel.invite:SetEnabled(selected ~= nil and selected.numMembers == 1 and not selected.hasSelf and CanInvite())
 	Panel.whisper:SetEnabled(selected ~= nil and (selected.leader or selected.name) ~= nil)
 end
 
@@ -244,10 +258,17 @@ function Panel.Refresh()
 end
 
 -- Beside the Group Finder when it is open, on whichever side has room; centred when shown on its own.
+local function Finder()
+	if ns.isRetail then
+		return LFGListFrame, LFGListFrame and LFGListFrame.SearchPanel
+	end
+	return LFGParentFrame, LFGBrowseFrame
+end
+
 local function Anchor()
 	local frame = Panel.frame --[[@as TFAtTheDungeonFrame]]
 	frame:ClearAllPoints()
-	local parent = LFGParentFrame
+	local parent = Finder()
 	if parent and parent:IsShown() then
 		local right = parent:GetRight()
 		if right and right + WIDTH + 16 <= UIParent:GetWidth() then
@@ -284,8 +305,14 @@ end
 -- Follows the Browse tab: shown beside it while it shows, hidden when the Group Finder closes or another tab opens.
 -- A panel opened on its own by /tweaks dungeon stays while the Group Finder is closed.
 local function Follow()
-	local parent, browse = LFGParentFrame, LFGBrowseFrame
-	if ns.Active(KEY) and parent and parent:IsShown() and (browse == nil or browse:IsShown()) then
+	local parent, browse = Finder()
+	if
+		ns.Active(KEY)
+		and parent
+		and parent:IsShown()
+		and (browse == nil or browse:IsShown())
+		and (not ns.isRetail or parent:IsVisible())
+	then
 		Panel.Show()
 	else
 		Panel.Hide()
@@ -295,7 +322,7 @@ end
 local function SettingChanged()
 	if not ns.Active(KEY) then
 		Panel.Hide()
-	elseif LFGParentFrame and LFGParentFrame:IsShown() then
+	elseif Finder() and Finder():IsShown() then
 		Follow()
 	else
 		Panel.Refresh()
@@ -317,7 +344,7 @@ end
 
 local hooked = false
 local function HookGroupFinder()
-	local parent, browse = LFGParentFrame, LFGBrowseFrame
+	local parent, browse = Finder()
 	if hooked or parent == nil then
 		return
 	end
@@ -335,6 +362,14 @@ local function HookGroupFinder()
 	if parent:IsShown() then
 		Follow()
 	end
+end
+
+if ns.isRetail then
+	ns.On("ADDON_RESTRICTION_STATE_CHANGED", function(kind)
+		if kind == Enum.AddOnRestrictionType.Chat then
+			RequestRefresh()
+		end
+	end)
 end
 
 ns.On("ADDON_LOADED", function(name)

@@ -20,7 +20,11 @@ ns.Feature({
 -- version says nothing new but still moves the remembered version on. Rewrite both lines for each release that has a
 -- headline (whatsnew_spec checks them against CHANGELOG.md).
 ns.WHATS_NEW_VERSION = "2.10.2"
-ns.WHATS_NEW = L["The spellbook no longer offers later ranks of a talent you don't have."]
+if ns.isRetail then
+	ns.WHATS_NEW = L["Automatic repairs and junk sales are off by default."]
+else
+	ns.WHATS_NEW = L["The spellbook no longer offers later ranks of a talent you don't have."]
+end
 
 -- The packager's placeholder, left as is in a dev checkout.
 local UNPACKAGED = "@" .. "project-version@"

@@ -6,6 +6,7 @@
 
 local now = 1000
 local readable = true
+local restricted = false
 
 local function Pack(...)
 	return { n = select("#", ...), ... }
@@ -132,6 +133,13 @@ local friends =
 local who = { { fullName = "Who", level = 18 } }
 
 local env = setmetatable({
+	Enum = { AddOnRestrictionType = { Chat = 5 } },
+	C_RestrictedActions = {
+		IsAddOnRestrictionActive = function(kind)
+			assert(kind == 5)
+			return restricted
+		end,
+	},
 	canaccessvalue = function(value)
 		return readable or value ~= "secret"
 	end,
@@ -312,14 +320,10 @@ local ns = {
 		end,
 	},
 }
-function ns.Readable(value)
-	if not env.canaccessvalue(value) then
-		return nil
-	end
-	return value
-end
 
 for _, path in ipairs({
+	"Core/Forever.lua",
+	"Core/Secret.lua",
 	"Chat/Shared.lua",
 	"Chat/ShortNames.lua",
 	"Chat/ClassLevels.lua",
@@ -445,7 +449,8 @@ local channelLine = 0
 local function Channel(name, index, base, lineID)
 	channelLine = channelLine + 1
 	local link = "|Hchannel:channel:" .. index .. "|h[" .. name .. "]|h"
-	channelFrame:AddMessage(link .. " Alice: hi", 1, 1, 1, 5, 6, 7, "CHAT_MSG_CHANNEL", { [11] = lineID })
+	local payload = { "hi", "Alice", [11] = lineID }
+	channelFrame:AddMessage(link .. " Alice: hi", 1, 1, 1, 5, 6, 7, "CHAT_MSG_CHANNEL", payload)
 	local text, author, _, channel =
 		Fire("CHAT_MSG_CHANNEL", channelFrame, "hi", "Alice", "", name, "", "", 0, index, base, 0, lineID)
 	assert(text == "hi" and author == "Alice", "the channel line's text and sender are unchanged")
@@ -496,14 +501,45 @@ end
 env.CHAT_GUILD_GET = "|Hchannel:GUILD|h[Guild]|h %s: "
 
 local headerFrame = Frame("ChatFrame2")
-headerFrame:AddMessage("|Hchannel:GUILD|h[Guild]|h Bob: hello", 1, 1, 1, 5, 6, 7, "CHAT_MSG_GUILD", { [11] = 77 })
+headerFrame:AddMessage(shown .. " Bob: hello", 1, 1, 1, 5, 6, 7, "CHAT_MSG_GUILD", { "hello", "Bob", [11] = 77 })
 Fire("CHAT_MSG_GUILD", headerFrame, "hello", "Bob", "", "", "", "", 0, 0, "", 0, 77)
 RunTimers()
 assert(headerFrame.messages[1].text == "|Hchannel:GUILD|h[G]|h Bob: hello", "the guild header is shortened")
-headerFrame:AddMessage("|Hchannel:GUILD|h[Guild]|h Bob: other", 1, 1, 1, 5, 6, 7, "CHAT_MSG_GUILD", { [11] = 78 })
+headerFrame:AddMessage(shown .. " Bob: other", 1, 1, 1, 5, 6, 7, "CHAT_MSG_GUILD", { "other", "Bob", [11] = 78 })
 Fire("CHAT_MSG_GUILD", headerFrame, "other", "Bob", "", "", "", "", 0, 0, "", 0, 79)
 RunTimers()
 assert(headerFrame.messages[2].text:find("[Guild]", 1, true), "a line with another line ID is not touched")
+
+-- Chat access can change between the message filter and its zero-delay timer.
+for _, retail in ipairs({ true, false }) do
+	ns.isRetail = retail
+	local frame = Frame("ChatFrame3")
+	local visits = 0
+	local transform = frame.TransformMessages
+	function frame:TransformMessages(...)
+		visits = visits + 1
+		return transform(self, ...)
+	end
+	Fire("CHAT_MSG_GUILD", frame, "one", "Bob", "", "", "", "", 0, 0, "", 0, 80)
+	frame:AddMessage(shown .. " one", 1, 1, 1, 5, 6, 7, "CHAT_MSG_GUILD", { "one", "Bob", [11] = 80 })
+	restricted = true
+	RunTimers()
+	assert(visits == 0, "a queued header must not visit restricted chat")
+	restricted = false
+	Fire("CHAT_MSG_GUILD", frame, "two", "Bob", "", "", "", "", 0, 0, "", 0, 81)
+	frame:AddMessage(shown .. " two", 1, 1, 1, 5, 6, 7, "CHAT_MSG_GUILD", { "two", "Bob", [11] = 81 })
+	RunTimers()
+	assert(frame:GetMessageInfo(1) == shown .. " one", "a blocked job is discarded")
+	assert(frame:GetMessageInfo(2) == replacement .. " two", "the next job can schedule a fresh timer")
+	-- The client's stored event includes fields beyond the 14 supplied to message filters.
+	Fire("CHAT_MSG_GUILD", frame, "three", "Bob", "", "", "", "", 0, 0, "", 0, 82)
+	local payload = { "three", "Bob", [11] = 82, [18] = "secret" }
+	frame:AddMessage(shown .. " three", 1, 1, 1, 5, 6, 7, "CHAT_MSG_GUILD", payload)
+	readable = false
+	RunTimers()
+	readable = true
+	assert(frame:GetMessageInfo(3) == shown .. " three", "private stored metadata prevents a header change")
+end
 
 -- Levels: only the client's own sources fill the cache, and the name filter adds the level it knows.
 local levels = ns.ChatClassLevels
@@ -726,12 +762,52 @@ local kept = history.Keep(many)
 assert(#kept == 200 and kept[1].text == "51" and kept[200].text == "250", "the newest 200 lines are kept")
 local saveFrame = Frame("ChatFrame4")
 saveFrame:AddMessage("first", 0.1, 0.2, 0.3, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "first", [2] = "Alice", [11] = 21 })
-saveFrame:AddMessage("second", 0.4, 0.5, 0.6, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "second", [2] = "Alice", [11] = 22 })
 saveFrame:AddMessage("secret", 1, 1, 1, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "secret", [2] = "Alice", [11] = 23 })
+saveFrame:AddMessage("second", 0.4, 0.5, 0.6, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "second", [2] = "Alice", [11] = 22 })
 readable = false
-env.canaccessvalue = function(value)
-	return value ~= "secret"
+ns.isRetail = true
+local privateFrame = Frame("ChatFrame5")
+privateFrame:AddMessage("public", 1, 1, 1, 1, 2, 3, "CHAT_MSG_SAY", { [1] = "public", [15] = "secret" })
+local privateArgs = setmetatable({}, { __index = error })
+env.canaccesstable = function(value)
+	return value ~= privateArgs
 end
+privateFrame:AddMessage("private table", 1, 1, 1, 1, 2, 3, "CHAT_MSG_SAY", privateArgs)
+assert(#history.Read(privateFrame) == 0, "private metadata prevents saving a public line")
+privateFrame:AddMessage("last", 1, 1, 1)
+local compact = history.Read(saveFrame)
+assert(#compact == 2 and compact[1].text == "first" and compact[2].text == "second", "no hole at a private line")
+assert(history.Read(privateFrame)[1].text == "last", "readable lines follow skipped metadata without a gap")
+local masks = { groupMessageMasking = true }
+env.ChatFrameUtil.IsMaskingEnabled = function(setting)
+	return masks[setting] == true
+end
+env.UnitGUID = function(unit)
+	assert(unit == "player")
+	return "Player-1"
+end
+local party = Frame("ChatFrame6")
+party:AddMessage("mine", 1, 1, 1, 1, 2, 3, "CHAT_MSG_PARTY", { "mine", [12] = "Player-1" })
+party:AddMessage("private event", 1, 1, 1, 1, 2, 3, "secret", { "private event" })
+party:AddMessage("theirs", 1, 1, 1, 1, 2, 3, "CHAT_MSG_RAID_LEADER", { "theirs", [12] = "Player-2" })
+local group = history.Read(party)
+assert(#group == 2 and group[2].text == "theirs", "skipping a private event keeps later messages")
+local replay = Frame("ChatFrame6")
+history.Show(replay, { group[1], { text = "private", event = "secret" }, group[2], { text = "legacy" } })
+assert(#replay.messages == 4, "private saved events are skipped")
+assert(replay:GetMessageInfo(1) == "mine", "the player's own group messages are exempt")
+assert(replay:GetMessageInfo(2) == "*****" and replay:GetMessageInfo(3) == "*****", "hide group and unknown lines")
+local resaved = history.Read(replay)
+assert(#resaved == 3 and resaved[3].event == nil, "an unknown event stays unknown across reloads")
+masks = { whisperMessageMasking = true }
+local again = Frame("ChatFrame6")
+history.Show(again, resaved)
+assert(again:GetMessageInfo(2) == "theirs" and again:GetMessageInfo(3) == "*****", "replay uses the current masks")
+links.Copy = error
+linkHandlers.tweaksurl("link", "text", { options = "secret" })
+links.Copy = originalCopy
+ns.isRetail = false
+assert(#history.Read(privateFrame) == 1, "Forever also leaves private metadata out of history")
 now = 500
 db.chatHistory = true
 docked = { saveFrame }
@@ -743,6 +819,26 @@ assert(#saved == 2, "the secret line is not saved")
 assert(saved[1].text == "first" and saved[2].text == "second", "saved lines keep their order")
 assert(saved[1].r == 0.1 and saved[1].g == 0.2 and saved[1].b == 0.3, "saved lines keep their colour")
 assert(saved[1].time == 500 and saved[2].time == 500, "saved lines keep the time they arrived")
+ns.isRetail = true
+restricted = true
+docked = { Frame("ChatFrame4") }
+Emit("PLAYER_LOGOUT")
+assert(env.TweaksForeverCharDB.chatHistory.ChatFrame4 == saved, "restricted chat keeps the last capture")
+restricted = false
+docked[1].IsForbidden = function()
+	return true
+end
+Emit("PLAYER_LOGOUT")
+assert(env.TweaksForeverCharDB.chatHistory.ChatFrame4 == saved, "an inaccessible window keeps its history")
+docked[1].IsForbidden = nil
+local getMessageInfo = docked[1].GetMessageInfo
+docked[1].GetMessageInfo = nil
+Emit("PLAYER_LOGOUT")
+assert(env.TweaksForeverCharDB.chatHistory.ChatFrame4 == saved, "a window without a reader keeps its history")
+docked[1].GetMessageInfo = getMessageInfo
+Emit("PLAYER_LOGOUT")
+assert(not env.TweaksForeverCharDB.chatHistory.ChatFrame4, "a readable empty window clears old lines")
+ns.isRetail = false
 db.chatHistory = false
 history.Save()
 env.TweaksForeverCharDB.chatHistory = nil
@@ -750,7 +846,7 @@ env.TweaksForeverCharDB.chatHistory = nil
 -- Replay once, above everything the client already printed: the oldest saved line at the top, then the newest
 -- saved line, then the divider, then the line that arrived during login.
 local replayFrame = Frame("ChatFrame4")
-replayFrame:AddMessage("login", 0.9, 0.9, 0.9, 5, 6, 7, "CHAT_MSG_SYSTEM", { [11] = 90 })
+replayFrame:AddMessage("login", 0.9, 0.9, 0.9, 5, 6, 7, "CHAT_MSG_SYSTEM", { "login", [11] = 90 })
 docked = { replayFrame }
 env.TweaksForeverCharDB.chatHistory = {
 	ChatFrame4 = {
@@ -774,6 +870,24 @@ assert(replayFrame.messages[3].text:find("Before your /reload", 1, true), "the d
 assert(replayFrame.messages[4].text == "login", "the line from login stays below the divider")
 history.Replay()
 assert(#replayFrame.messages == 4, "a second world entry does not replay again")
+
+Emit("PLAYER_LOGOUT")
+local captured = env.TweaksForeverCharDB.chatHistory.ChatFrame4
+assert(#captured == 3 and captured[3].text == "login", "the reload divider stays out of saved history")
+local divider = replayFrame.messages[3]
+local restored = Frame("ChatFrame4")
+history.Show(restored, { captured[1], divider, captured[2], divider })
+assert(#restored.messages == 3 and restored.messages[3].text == divider.text, "one divider replaces saved dividers")
+local empty = Frame("ChatFrame5")
+history.Show(empty, { divider })
+assert(#empty.messages == 0, "saved dividers alone do not make a history")
+ns.L["Before your /reload"] = "Vor Eurem /reload"
+local translated = Frame("ChatFrame6")
+history.Show(translated, { divider, { text = "Before your /reload", r = 1, g = 1, b = 1 } })
+assert(#translated.messages == 2, "a saved divider in another language is replaced")
+assert(translated.messages[1].text == "Before your /reload", "a chat message with the same words survives")
+assert(translated.messages[2].text:find("Vor Eurem /reload", 1, true), "the divider uses the current language")
+ns.L["Before your /reload"] = nil
 
 -- Timestamps: the link row opens the game's own Chat Timestamps setting.
 db.chatTimestamps = true

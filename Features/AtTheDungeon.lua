@@ -22,6 +22,7 @@ ns.Feature({
 	category = "Interface",
 	section = "Group Finder",
 	name = "At the Dungeon list",
+	retailTooltip = "Show groups whose leader is at the dungeon beside the Premade Groups search results.",
 	tooltip = "Beside the Group Finder's Browse tab, list only the listings whose players are at the dungeon or in "
 		.. "its zone.",
 	default = true,
@@ -97,9 +98,25 @@ function AtTheDungeon.AllowedFor(activity, mapName)
 	end
 	local mapID = tonumber(ns.Readable(activity.mapID))
 	if mapID and mapID > 0 then
-		Add(inside, mapName(mapID))
-		for _, zoneMapID in ipairs(ns.DungeonZones[mapID] or {}) do
-			Add(zone, mapName(zoneMapID))
+		if ns.isRetail then
+			-- GroupFinderActivityInfo gives a game map. The journal's seventh result
+			-- is the UI map, as used by Blizzard_EncounterJournal.
+			local instance = C_EncounterJournal.GetInstanceForGameMap(mapID)
+			if instance then
+				local name, _, _, _, _, _, uiMap = EJ_GetInstanceInfo(instance)
+				Add(inside, name)
+				local info = uiMap and C_Map.GetMapInfo(uiMap)
+				local parent = info and info.parentMapID
+				local outdoor = parent and parent > 0 and C_Map.GetMapInfo(parent)
+				if outdoor and outdoor.mapType == Enum.UIMapType.Zone then
+					Add(zone, outdoor.name)
+				end
+			end
+		else
+			Add(inside, mapName(mapID))
+			for _, zoneMapID in ipairs(ns.DungeonZones[mapID] or {}) do
+				Add(zone, mapName(zoneMapID))
+			end
 		end
 	end
 	return inside, zone
@@ -166,6 +183,9 @@ end
 ---@return TFAtTheDungeonScan
 function AtTheDungeon.Scan()
 	local scan = { total = 0, searched = false, entries = {} }
+	if ns.isRetail and ns.ChatRestricted() then
+		return scan
+	end
 	local total, results = C_LFGList.GetFilteredSearchResults()
 	scan.searched = (tonumber(ns.Readable(total)) or 0) > 0
 	results = ns.Readable(results)
@@ -196,7 +216,7 @@ function AtTheDungeon.Scan()
 				scan.total = scan.total + 1
 				local activityIDs = ns.Readable(info.activityIDs)
 				local leaderInfo = ns.Readable(C_LFGList.GetSearchResultLeaderInfo(resultID))
-				if type(leaderInfo) ~= "table" then
+				if not ns.isRetail and type(leaderInfo) ~= "table" then
 					leaderInfo = ns.Readable(C_LFGList.GetSearchResultPlayerInfo(resultID, 1))
 				end
 				if type(leaderInfo) ~= "table" then
@@ -218,7 +238,17 @@ function AtTheDungeon.Scan()
 						end
 					end
 				end
-				if matches then
+				if
+					matches
+					and (
+						not ns.isRetail
+						or (
+							ns.Readable(info.numMembers)
+							and ns.Readable(info.hasSelf) ~= nil
+							and ns.Readable(info.isDelisted) == false
+						)
+					)
+				then
 					local numMembers = tonumber(ns.Readable(info.numMembers)) or 1
 					local leaderName = ns.Readable(info.leaderName)
 					local memberName = ns.Readable(leaderInfo.name)
@@ -246,7 +276,7 @@ end
 -- player's two choices over, once, so they still hold after that addon is removed.
 ns.Init(function()
 	local old = AtTheDungeonForeverDB
-	if type(old) ~= "table" or ns.db.atTheDungeonMigrated then
+	if ns.isRetail or type(old) ~= "table" or ns.db.atTheDungeonMigrated then
 		return
 	end
 	ns.db[KEY] = old.showPanel ~= false

@@ -15,12 +15,37 @@ local function attach(sim)
 		G.LFGParentFrame:Hide()
 		G.LFGBrowseFrame = G.CreateFrame("Frame", "LFGBrowseFrame", G.LFGParentFrame)
 		G.LFGBrowseFrame:SetAllPoints(G.LFGParentFrame)
+		if sim.flavor == "retail" then
+			G.LFGListFrame = G.LFGParentFrame
+			G.LFGListFrame.SearchPanel = G.LFGBrowseFrame
+		end
 	end)
 	local names = { [36] = "Deadmines", [1436] = "Westfall" }
 	sim.impl["C_Map.GetMapInfo"] = function(id)
 		return names[id] and { mapID = id, name = names[id], mapType = 3, parentMapID = 0, flags = 0 }
 	end
-	sim:event("ADDON_LOADED", "Blizzard_GroupFinder_VanillaStyle", false)
+	if sim.flavor == "retail" then
+		G.C_RestrictedActions.IsAddOnRestrictionActive = function()
+			return false
+		end
+		G.C_PartyInfo.CanInvite = function()
+			return true
+		end
+		G.C_EncounterJournal.GetInstanceForGameMap = function(id)
+			assert(id == 36)
+			return 7
+		end
+		G.EJ_GetInstanceInfo = function(id)
+			assert(id == 7)
+			return names[36], nil, nil, nil, nil, nil, 70
+		end
+		G.C_Map.GetMapInfo = function(id)
+			return { name = names[id], parentMapID = id == 70 and 1436 or 0, mapType = G.Enum.UIMapType.Zone }
+		end
+		sim:event("ADDON_LOADED", "Blizzard_GroupFinder", false)
+	else
+		sim:event("ADDON_LOADED", "Blizzard_GroupFinder_VanillaStyle", false)
+	end
 	return G
 end
 
@@ -41,7 +66,14 @@ local function search(sim, list)
 	end
 	sim.impl["C_LFGList.GetSearchResultInfo"] = function(id)
 		local r = find(id)
-		return r and { activityIDs = { 799 }, numMembers = #r.members, leaderName = r.members[1].name }
+		return r
+			and {
+				activityIDs = { 799 },
+				hasSelf = false,
+				isDelisted = false,
+				numMembers = #r.members,
+				leaderName = r.members[1].name,
+			}
 	end
 	local function player(id, index)
 		local member = find(id) and find(id).members[index]
@@ -91,8 +123,7 @@ local SEARCH = {
 
 for _, gamepad in ipairs({ false, true }) do
 	local label = gamepad and "gamepad interface on" or "gamepad interface off"
-	scenario("the At the Dungeon list shows only players at the dungeon (" .. label .. ")", function(sim)
-		dofile("tests/sim/forever_core.lua").install(sim)
+	local function walk(sim)
 		sim:setGamepad(gamepad)
 		sim:login()
 		local G, ns = attach(sim), Namespace(sim)
@@ -155,7 +186,15 @@ for _, gamepad in ipairs({ false, true }) do
 		if gamepad then
 			sim:expectNoGamepadTaint(ADDON)
 		end
-	end)
+	end
+	local selected = os.getenv("FOREVER_SIM_FLAVOR")
+	for _, flavor in ipairs(selected and { selected } or { "forever", "retail" }) do
+		scenario(
+			flavor .. " " .. ("the At the Dungeon list shows only players at the dungeon (" .. label .. ")"),
+			{ flavor = flavor, addons = dofile("tests/forever_core.lua").addons() },
+			walk
+		)
+	end
 end
 
 scenario("At the Dungeon Forever's settings carry over once", function(sim)

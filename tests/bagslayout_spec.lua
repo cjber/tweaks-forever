@@ -219,7 +219,7 @@ local env = setmetatable({
 		return false
 	end,
 }, { __index = _G })
-for _, file in ipairs({ "Bags/CombinedBag.lua", "Bags/Sections.lua", "Bags/Reagents.lua" }) do
+for _, file in ipairs({ "Core/Secret.lua", "Bags/CombinedBag.lua", "Bags/Sections.lua", "Bags/Reagents.lua" }) do
 	setfenv(assert(loadfile(file)), env)("TweaksForever", ns)
 end
 for _, fn in ipairs(inits) do
@@ -356,4 +356,11 @@ assert(reagents:GetParent() == bag)
 reagents:Hide()
 hooks["ContainerFrame.CloseBag"](nil, reagents)
 assert(reagents:GetParent() ~= bag, "unfolded on close")
+ns.isRetail = true
+env.InputUtil.IsGamepadUIEnabled = function()
+	return true
+end
+env.GetBindingKey = error
+settings.combinedReagents()
+assert(reagents:GetParent() ~= bag, "Retail gamepad keeps its native bags and backpack binding")
 print("bagslayout: ok")

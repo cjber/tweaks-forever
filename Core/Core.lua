@@ -21,7 +21,7 @@ ns.core = ForeverCore.Register(addonName, {
 
 -- Hands the generated player credits to the shared Thanks page (WFA-31). An older core has no Credits module, and the
 -- addon loads as before.
-if type(ForeverCore.Credits) == "table" then
+if ns.Credits and type(ForeverCore.Credits) == "table" then
 	ns.core.SafeCall("credits", ForeverCore.Credits.Register, "Tweaks Forever", ns.Credits)
 end
 
@@ -135,7 +135,17 @@ function ns.OnTooltip(dataType, getters, fn)
 			return
 		end
 		local info = tooltip:GetProcessingTooltipInfo()
+		if ns.isRetail and (not ns.Readable(info) or not ns.ReadableArgs(info.getterName, info.getterArgs)) then
+			return
+		end
 		local args = info and info.getterArgs
+		if
+			ns.isRetail
+			and args
+			and (not ns.ReadableArgs(args.n) or not ns.ReadableArgs(unpack(args, 1, args.n or #args)))
+		then
+			return
+		end
 		if info and getters[info.getterName] then
 			ns.core.SafeCall(
 				"tooltip",
@@ -157,6 +167,12 @@ end
 -- names it (an L[...] phrase, as it is shown to the player).
 ---@param feature TFFeature
 function ns.Feature(feature)
+	if ns.isRetail then
+		if feature.foreverOnly then
+			return
+		end
+		feature.tooltip = feature.retailTooltip or feature.tooltip
+	end
 	assert(not byKey[feature.key], "duplicate feature " .. feature.key)
 	feature.conflicts = feature.conflicts or {}
 	for _, conflict in ipairs(feature.conflicts) do
@@ -322,6 +338,9 @@ local events = CreateFrame("Frame")
 -- Each handler runs through ns.core.SafeCall: one that fails is kept for /tweaks report, reaches the game's error
 -- handler, and doesn't stop the rest.
 events:SetScript("OnEvent", function(_, event, ...)
+	if ns.isRetail and not ns.ReadableArgs(...) then
+		return
+	end
 	for _, fn in ipairs(handlers[event]) do
 		ns.core.SafeCall(event, fn, ...)
 	end
@@ -346,6 +365,9 @@ end
 function ns.OnUnit(event, unit, fn)
 	local frame = CreateFrame("Frame")
 	frame:SetScript("OnEvent", function(_, _, ...)
+		if ns.isRetail and not ns.ReadableArgs(...) then
+			return
+		end
 		ns.core.SafeCall(event, fn, ...)
 	end)
 	frame:RegisterUnitEvent(event, unit)
@@ -369,6 +391,9 @@ local function IsModifiedBagClick(button, mouseButton)
 	end
 	if mouseButton ~= "LeftButton" and IsModifiedClick("AUTOLOOTTOGGLE") then
 		local info = C_Container.GetContainerItemInfo(button:GetBagID(), button:GetID())
+		if ns.isRetail then
+			return ns.Readable(info) ~= nil and ns.Readable(info.hasLoot) == false
+		end
 		return not (info and info.hasLoot)
 	end
 	return true

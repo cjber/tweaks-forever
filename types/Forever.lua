@@ -131,6 +131,19 @@ GENERAL_CHAT_DOCK = nil
 ---@field chatTarget? string the partner or channel it is dedicated to
 ---@field editBox? EditBox the box the client made for this window (FloatingChatFrame.xml)
 
+-- Retail ChatFrameUtil checks both Streamer Mode and the destination window's docking state.
+---@param cvar string
+---@param chatFrame ScrollingMessageFrame
+---@return boolean
+function ChatFrameUtil.IsMaskingEnabled(cvar, chatFrame) end
+
+-- ForbiddenAspectConstantsDocumentation and SimpleFrameScriptObjectAPIDocumentation.
+---@enum Enum.ForbiddenAspect
+Enum.ForbiddenAspect = { ScriptBindings = 2, ScriptedInput = 64 }
+
+---@class FrameScriptObject
+---@field HasAnyForbiddenAspects fun(self: FrameScriptObject, aspects?: Enum.ForbiddenAspect): boolean
+
 -- The relative time strings the friends list's own formatter uses (Blizzard_SharedXML/TimeUtil.lua).
 ---@type string
 LASTONLINE_SECS = ""
@@ -184,6 +197,11 @@ FACTION_HORDE = ""
 -- Forever's pet trainer rows add an alternate cost line beside the rank text, absent from pinned Retail FrameXML.
 ---@class ClassTrainerSkillButtonTemplate
 ---@field alternateCost FontString
+
+-- Retail QuestMapFrame.lua uses this member. The client supplies the value.
+---@type Enum.GameRule?
+---@diagnostic disable-next-line: inject-field -- Absent from the pinned enum.
+Enum.GameRule.SecuredQuests = nil
 
 -- Forever's TrainerDocumentation/TrainerConstantsDocumentation; absent from the pinned Retail API.
 C_Trainer = {}
@@ -272,7 +290,7 @@ function GetTrainerServiceInfo(index) end
 ---@field widgetsOnlyMode boolean?
 ---@field IsShowOnlyName fun(self: NamePlateUnitFrame): boolean
 
----@class NamePlateFrame
+---@class NamePlateFrame : Frame
 ---@field UnitFrame NamePlateUnitFrame?
 
 -- Our future-spell entries borrow the spellbook item template and keep their own state on it.

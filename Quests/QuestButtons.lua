@@ -13,6 +13,8 @@ ns.Feature({
 	category = "Quests and maps",
 	section = "Quests",
 	name = "Quest item and target keys",
+	retailTooltip = "Bind keys under Key Bindings > AddOns to use the nearest quest item or cycle through quest "
+		.. "creatures with visible nameplates. In combat the keys keep their last assignments.",
 	tooltip = "Two keys you can bind under Key Bindings > AddOns: one uses the quest item of your nearest quest, "
 		.. "the other targets a creature your nearest quest still needs, a different one each press. In combat "
 		.. "they keep what they had at your last press before it.",
@@ -26,7 +28,8 @@ local ITEM_FIELDS = { "sourceItemId", "requiredSourceItems" }
 
 BINDING_HEADER_TWEAKSFOREVER = "Tweaks Forever"
 _G["BINDING_NAME_CLICK " .. ITEM .. ":LeftButton"] = L["Use the nearest quest item"]
-_G["BINDING_NAME_CLICK " .. TARGET .. ":LeftButton"] = L["Target a creature for the nearest quest"]
+_G["BINDING_NAME_CLICK " .. TARGET .. ":LeftButton"] = ns.isRetail and L["Target a visible quest creature"]
+	or L["Target a creature for the nearest quest"]
 
 ---@class TFQuestButtons
 local Model = {}
@@ -45,6 +48,9 @@ function Model.Quests()
 		local info = C_QuestLog.GetInfo(index)
 		if info and not info.isHeader and not info.isHidden and info.questID and info.questID ~= 0 then
 			local distance, onContinent = C_QuestLog.GetDistanceSqToQuest(info.questID)
+			if ns.isRetail then
+				distance, onContinent = ns.Readable(distance), ns.Readable(onContinent)
+			end
 			list[#list + 1] = { id = info.questID, index = index, distance = onContinent and distance or nil }
 		end
 	end
@@ -89,10 +95,19 @@ end
 ---@param quest TFQuestEntry
 ---@return string?
 local function QuestItem(quest)
-	local link = GetQuestLogSpecialItemInfo(quest.index)
+	local link, _, _, showWhenComplete = GetQuestLogSpecialItemInfo(quest.index)
+	if ns.isRetail then
+		if C_QuestLog.IsComplete(quest.id) and not ns.Readable(showWhenComplete) then
+			return nil
+		end
+		link = ns.Readable(link)
+	end
 	local id = type(link) == "string" and link:match("item:(%d+)")
 	if id then
 		return "item:" .. id
+	end
+	if ns.isRetail then
+		return nil
 	end
 	local db = ns.QuestieDB()
 	local values = db and db.Quest and db.Quest.GetAll(quest.id, ITEM_FIELDS)
@@ -154,6 +169,47 @@ function Model.Next(names, last)
 	return names[1]
 end
 
+-- Retail's quest objectives have no creature IDs. Ask the game about each visible unit
+-- instead. Bind its name, since nameplate tokens can be reassigned during combat.
+local visible = {}
+if ns.isRetail then
+	ns.On("NAME_PLATE_UNIT_ADDED", function(unit)
+		unit = ns.Readable(unit)
+		if unit then
+			visible[unit] = true
+		end
+	end)
+	ns.On("NAME_PLATE_UNIT_REMOVED", function(unit)
+		unit = ns.Readable(unit)
+		if unit then
+			visible[unit] = nil
+		end
+	end)
+end
+
+local function TargetNames()
+	if not ns.isRetail then
+		return Model.Nearest(Model.Quests(), KillNames)
+	end
+	local names, seen = {}, {}
+	for unit in pairs(visible) do
+		if
+			ns.Readable(UnitIsPlayer(unit)) == false
+			and ns.Readable(UnitCanAttack("player", unit))
+			and ns.Readable(UnitIsDead(unit)) == false
+			and ns.Readable(C_QuestLog.UnitIsRelatedToActiveQuest(unit))
+		then
+			local name = ns.Readable(UnitName(unit))
+			if name and not seen[name] and not name:find("[\r\n]") then
+				seen[name] = true
+				names[#names + 1] = name
+			end
+		end
+	end
+	table.sort(names)
+	return #names > 0 and names or nil
+end
+
 ns.Init(function()
 	-- Our own secure buttons, clicked by their key bindings. Their attributes are set out of combat only, just
 	-- before each press, so the item and target are the nearest at that moment.
@@ -164,6 +220,17 @@ ns.Init(function()
 	target:RegisterForClicks("AnyDown", "AnyUp")
 	target:SetAttribute("type", "macro")
 	local lastName
+
+	-- The secure handler can still use the last assignments in combat without another PreClick update.
+	local function ClearDisabled()
+		if not ns.Active(KEY) and not InCombatLockdown() then
+			item:SetAttribute("item", nil)
+			target:SetAttribute("macrotext", nil)
+			lastName = nil
+		end
+	end
+	ns.OnSettingChanged(KEY, ClearDisabled)
+	ns.On("PLAYER_REGEN_ENABLED", ClearDisabled)
 
 	-- A key press clicks twice (down and up) and the secure handler acts on one, as ActionButtonUseKeyDown says;
 	-- only that one picks, so the target cycle moves once per press.
@@ -183,7 +250,7 @@ ns.Init(function()
 	target:SetScript("PreClick", function(self, _, down)
 		if Acting(down) then
 			ns.core.SafeCall("quest target key", function()
-				local names = ns.Active(KEY) and Model.Nearest(Model.Quests(), KillNames)
+				local names = ns.Active(KEY) and TargetNames()
 				lastName = names and Model.Next(names, lastName) or nil
 				self:SetAttribute("macrotext", lastName and "/targetexact " .. lastName or nil)
 			end)

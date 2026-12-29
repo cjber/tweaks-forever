@@ -106,8 +106,8 @@ local chimed
 ---@param guid string
 ---@return string?
 local function MarkerOf(guid)
-	for _, id in ipairs(C_VignetteInfo and C_VignetteInfo.GetVignettes() or {}) do
-		local info = C_VignetteInfo.GetVignetteInfo(id)
+	for _, id in ipairs(C_VignetteInfo and ns.Readable(C_VignetteInfo.GetVignettes()) or {}) do
+		local info = ns.Readable(id) and ns.Readable(C_VignetteInfo.GetVignetteInfo(id))
 		if info and ns.Readable(info.objectGUID) == guid then
 			return ns.Readable(id)
 		end
@@ -120,12 +120,12 @@ end
 ---@return integer? map
 ---@return Vector2DMixin? position
 local function Position(vignette)
-	local map = C_Map.GetBestMapForUnit("player")
+	local map = ns.Readable(C_Map.GetBestMapForUnit("player"))
 	if not map then
 		return
 	end
-	local position = vignette and C_VignetteInfo.GetVignettePosition(vignette, map)
-	return map, position or C_Map.GetPlayerMapPosition(map, "player")
+	local position = vignette and ns.Readable(C_VignetteInfo.GetVignettePosition(vignette, map))
+	return map, position or ns.Readable(C_Map.GetPlayerMapPosition(map, "player"))
 end
 
 -- Where the rare is now: its marker's position while the marker is up and living, else where it last was.
@@ -133,10 +133,10 @@ end
 ---@return number x
 ---@return number y
 local function Live(place)
-	local info = place.vignette and C_VignetteInfo.GetVignetteInfo(place.vignette)
-	if info and not info.isDead then
-		local position = C_VignetteInfo.GetVignettePosition(place.vignette, place.map)
-		if position then
+	local info = place.vignette and ns.Readable(C_VignetteInfo.GetVignetteInfo(place.vignette))
+	if info and (not ns.isRetail or ns.ReadableArgs(info.isDead)) and not info.isDead then
+		local position = ns.Readable(C_VignetteInfo.GetVignettePosition(place.vignette, place.map))
+		if position and ns.Readable(position.x) and ns.Readable(position.y) then
 			return position.x, position.y
 		end
 	end
@@ -205,7 +205,7 @@ end
 local function Alert(guid, name, vignette, now)
 	vignette = vignette or MarkerOf(guid)
 	local map, position = Position(vignette)
-	if map and position then
+	if map and position and ns.Readable(position.x) and ns.Readable(position.y) then
 		lastPlace = { map = map, x = position.x, y = position.y, name = name, vignette = vignette }
 	end
 	if found then
@@ -224,13 +224,13 @@ local function Alert(guid, name, vignette, now)
 end
 
 local function Ready()
-	return ns.Active(KEY) and not UnitAffectingCombat("player")
+	return ns.Active(KEY) and ns.Readable(UnitAffectingCombat("player")) == false
 end
 
 -- A nameplate whose creature the game classes as rare; its GUID and name may be secret, and then it is skipped.
 ---@param unit string
 local function CheckUnit(unit)
-	if not Ready() or not RARE[UnitClassification(unit) or ""] then
+	if not Ready() or not RARE[ns.Readable(UnitClassification(unit)) or ""] then
 		return
 	end
 	local guid, name = ns.Readable(UnitGUID(unit)), ns.Readable(UnitName(unit)) -- multi-value: Readable keeps the name
@@ -243,8 +243,14 @@ end
 -- One map marker: a living rare's, shown on the minimap (so near you), with a readable name and GUID.
 ---@param id string
 local function CheckVignette(id)
-	local info = C_VignetteInfo.GetVignetteInfo(id)
-	if not info or info.isDead or info.onMinimap == false or not VIGNETTE_ATLAS[info.atlasName or ""] then
+	local info = ns.Readable(id) and ns.Readable(C_VignetteInfo.GetVignetteInfo(id))
+	if
+		not info
+		or (ns.isRetail and not ns.ReadableArgs(info.isDead, info.onMinimap, info.atlasName))
+		or info.isDead
+		or info.onMinimap == false
+		or not VIGNETTE_ATLAS[info.atlasName or ""]
+	then
 		return
 	end
 	local guid, name = ns.Readable(info.objectGUID), ns.Readable(info.name)
@@ -258,7 +264,7 @@ local function CheckVignettes()
 	if not Ready() or not C_VignetteInfo then
 		return
 	end
-	for _, id in ipairs(C_VignetteInfo.GetVignettes() or {}) do
+	for _, id in ipairs(ns.Readable(C_VignetteInfo.GetVignettes()) or {}) do
 		CheckVignette(id)
 	end
 end
@@ -269,7 +275,11 @@ local function AfterCombat()
 		return
 	end
 	for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
-		local unit = plate.namePlateUnitToken or (plate.UnitFrame and plate.UnitFrame.unit)
+		local unit
+		if not ns.isRetail or ns.Usable(plate) then
+			unit = ns.Readable(plate.namePlateUnitToken)
+				or (ns.Usable(plate.UnitFrame) and ns.Readable(plate.UnitFrame.unit))
+		end
 		if unit then
 			CheckUnit(unit)
 		end

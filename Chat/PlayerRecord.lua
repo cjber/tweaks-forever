@@ -191,7 +191,7 @@ function Record.Group()
 	local written, players
 	for index = 1, members do
 		local unit = (raid and "raid" or "party") .. index
-		if UnitExists(unit) and UnitIsPlayer(unit) then
+		if ns.Readable(UnitExists(unit)) and ns.Readable(UnitIsPlayer(unit)) then
 			local name = Chat.ShortName(ns.Readable(UnitName(unit))) -- multi-value: Readable keeps the name
 			if name and name:lower() ~= me:lower() then
 				local record, key, store = Write(name)

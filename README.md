@@ -3,14 +3,20 @@
 <h1 align="center">Tweaks Forever</h1>
 
 <p align="center">
-Small quality-of-life tweaks for WoW: Forever that look like they came with the game.<br>
+Small changes to bags, quests, chat and the interface for WoW Retail and WoW: Forever.<br>
 <a href="https://github.com/cjber/tweaks-forever/actions/workflows/ci.yml"><img src="https://github.com/cjber/tweaks-forever/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="https://github.com/cjber/tweaks-forever/releases/latest"><img src="https://img.shields.io/github/v/release/cjber/tweaks-forever" alt="Latest release"></a>
 <a href="https://www.curseforge.com/wow/addons/tweaks-forever"><img src="https://img.shields.io/curseforge/dt/1708506?label=CurseForge%20downloads" alt="CurseForge downloads"></a>
 <br><br><a href="https://github.com/sponsors/cjber"><img src="docs/github-sponsors-button.png" alt="Sponsor me on GitHub"></a> <a href="https://ko-fi.com/cjber"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
 </p>
 
-Tweaks Forever can accept and turn in quests, standing down while Polestar does. It can warn you on screen about rares near you, and it repairs and sells junk at merchants. Gear groups, maps, nameplates and more sit beside them in the game’s settings.
+Use one download for WoW Retail and WoW: Forever. Open **Options > AddOns > Tweaks Forever** or type `/tweaks` to choose what you want.
+
+On Retail, automatic repairs, junk sales and double right-click fishing start off. Guild repairs require enough guild funds and allowance for the whole bill. Automatic sales leave gear, bound items and crafting reagents in your bags. Hold Shift when you open a merchant to skip repairs and sales.
+
+**Only in WoW: Forever** you can train class spells in bulk, see future ranks and pet trainer hints, mark known ranks in Beast Training, check camp benefits, highlight Forever quests, find nearby recipes and add Questie pins and progress tips. Forever also has the dungeon maps and entrance data, custom zone levels, unexplored map overlays, talent reminders, combat error filter, gossip skipping, lure tools and saved weapons for fishing.
+
+[Compare features and see the client sources](docs/retail.md).
 
 When another addon already does one of these jobs, that feature is greyed out and its tooltip names the addon, so the two never fight.
 
@@ -40,11 +46,11 @@ When another addon already does one of these jobs, that feature is greyed out an
 
 ## Features
 
-Every feature has its own setting; [docs/features.md](docs/features.md) has the detail.
+These examples cover WoW: Forever. See [the full guide](docs/features.md) and [Retail availability](docs/retail.md).
 
 - **Quests.** Levels on maps, the tracker and dialogs, the best reward marked, **Abandon quests**, and the tracker sorted nearest first.
 - **Automation.** Accepts and turns in quests, skips one-option gossip, takes summons and declines duels. Hold Shift to talk normally.
-- **Repairs and junk.** Repairs at merchants and sells junk through the game's own Sell All Junk. Everything stays in buyback.
+- **Repairs and junk.** Repair gear and sell junk automatically at merchants. Buyback has 12 slots. Further sales can push earlier items off the list.
 - **Faster auto loot.** Takes everything at once.
 - **Gear groups.** **Ctrl+Right-click** a bag item to group it, then equip the group in one click.
 - **Maps.** Zone level ranges, coordinates, unexplored areas in blue, and the client's painted map inside dungeons and raids.
@@ -57,11 +63,11 @@ Every feature has its own setting; [docs/features.md](docs/features.md) has the 
 - **Spellbook and trainers.** Unlearned spells, a pet trainer hint, Train all and known ranks in Beast Training.
 - **Aim and cast at the cursor.** Hold a key to aim a ground spell, release to cast.
 - **At the Dungeon list.** Group Finder listings whose leader is at the dungeon.
-- **Fishing, camps and chat.** Double right-click to cast, camp tooltips, and optional chat fixes, all off until you turn them on.
+- **Fishing, camps and chat.** Double right-click to cast, see camp benefits and choose chat options.
 
 ## Install
 
-Download the zip from [Releases](https://github.com/cjber/tweaks-forever/releases) and extract it into the WoW: Forever client's `Interface/AddOns/` folder, so you end up with `AddOns/TweaksForever/TweaksForever.toc`. Questie features stay greyed out until Questie (or QuestieDB) is installed.
+Download the zip from [Releases](https://github.com/cjber/tweaks-forever/releases) and extract it into your game's `Interface/AddOns/` folder, so you end up with `AddOns/TweaksForever/TweaksForever.toc`. On Forever, Questie features stay greyed out until Questie (or QuestieDB) is installed.
 
 ## Usage
 
@@ -69,11 +75,11 @@ Download the zip from [Releases](https://github.com/cjber/tweaks-forever/release
 - `/tweaks report` shows a report to copy into a bug report.
 - `/tweaks issue` shows a filled-in GitHub issue link.
 
-Repairs, selling junk and faster auto loot start on; everything else that acts for you starts off. Translated into German, French, Spanish, Korean, Brazilian Portuguese, Russian and Chinese (machine translated; corrections welcome through the [translation form](https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml)).
+Faster auto loot starts on in both games. On Forever, repairs and junk sales also start on. Translated into German, French, Spanish, Korean, Brazilian Portuguese, Russian and Chinese (machine translated; corrections welcome through the [translation form](https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml)).
 
 ## For addon authors
 
-`TweaksForever.API` gives other addons class trainer spells, trainers, dungeon entrances, junk marks, zone ranges, the XP rate, the last rare and the best quest reward. [docs/api.md](docs/api.md) has the details.
+`TweaksForever.API` shares junk marks, zone ranges, the XP rate, the last rare and the best quest reward. On Forever it also shares trainer spells, trainers and dungeon entrances. [docs/api.md](docs/api.md) has the details.
 
 ## Works alongside
 

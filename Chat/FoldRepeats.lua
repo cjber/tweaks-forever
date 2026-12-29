@@ -102,7 +102,8 @@ local function Remove(frame, lineID)
 		return
 	end
 	pcall(frame.RemoveMessagesByPredicate, frame, function(_, _, _, _, _, _, _, _, eventArgs)
-		return type(eventArgs) == "table" and eventArgs[11] == lineID
+		eventArgs = ns.Readable(eventArgs)
+		return type(eventArgs) == "table" and ns.Readable(eventArgs[11]) == lineID
 	end)
 end
 

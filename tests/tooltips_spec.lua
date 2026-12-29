@@ -344,3 +344,20 @@ assert(BarColor(0, 0.6, 0.1), "a reaction colour with a secret channel is not us
 isPlayer, classColor = true, { r = "secret", g = "secret", b = "secret" }
 assert(BarColor(0, 0.6, 0.1), "a secret class colour is not used")
 print("tooltips: a secret bar colour is never used: ok")
+ns.isRetail = true
+env.UnitHealth = function()
+	return "secret"
+end
+env.BreakUpLargeNumbers = function()
+	error("formatted a private health value")
+end
+onUnit(GameTooltip, "GetWorldCursor")
+isPlayer = false
+env.UnitReaction = function()
+	return "secret"
+end
+env.UnitHealthPercent = function()
+	return "secret"
+end
+assert(BarColor(0, 0.6, 0.1))
+print("tooltips: Retail leaves private health and reaction alone: ok")

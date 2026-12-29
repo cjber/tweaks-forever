@@ -58,7 +58,8 @@ local function Line(frame, lineID)
 	end
 	for index = frame:GetNumMessages(), 1, -1 do
 		local _, _, _, _, _, _, _, _, eventArgs = frame:GetMessageInfo(index)
-		if type(eventArgs) == "table" and eventArgs[11] == lineID then
+		eventArgs = ns.Readable(eventArgs)
+		if type(eventArgs) == "table" and ns.Readable(eventArgs[11]) == lineID then
 			return eventArgs
 		end
 	end
@@ -109,8 +110,7 @@ local function Place(name)
 	local guild, zone
 	if IsInGuild and IsInGuild() then
 		local guildName = GetGuildInfo and GetGuildInfo("player")
-		for index = 1, GetNumGuildMembers and GetNumGuildMembers() or 0 do
-			local member, _, _, _, _, memberZone, _, _, online = GetGuildRosterInfo(index)
+		for member, _, memberZone, online in ns.GuildMembers() do
 			if Chat.ShortName(member) == name then
 				guild = Stated(guildName)
 				-- A roster entry keeps the zone it was last in, which is stale for someone offline.
@@ -123,13 +123,13 @@ local function Place(name)
 	end
 	if not zone and C_FriendList and C_FriendList.GetFriendInfo then
 		local info = C_FriendList.GetFriendInfo(name)
-		if info and info.connected then
+		if ns.Readable(info) and ns.Readable(info.connected) then
 			zone = Stated(info.area)
 		end
 	end
 	if (not guild or not zone) and C_FriendList and C_FriendList.GetNumWhoResults and C_FriendList.GetWhoInfo then
 		for index = 1, C_FriendList.GetNumWhoResults() do
-			local info = C_FriendList.GetWhoInfo(index)
+			local info = ns.Readable(C_FriendList.GetWhoInfo(index))
 			if info and Chat.ShortName(info.fullName) == name then
 				guild = guild or Stated(info.fullGuildName)
 				zone = zone or Stated(info.area)
@@ -222,7 +222,7 @@ end
 ---@param frame ScrollingMessageFrame
 ---@param link any
 function Model.Enter(frame, link)
-	if not ns.Active(KEY) then
+	if not ns.Active(KEY) or ns.ChatRestricted() or not ns.Usable(frame) then
 		return
 	end
 	local name, lineID = Link(link)
@@ -237,11 +237,10 @@ end
 local hooked = setmetatable({}, { __mode = "k" })
 
 -- Hook a chat frame's own hyperlink scripts once. The client's ChatFrameMixin:OnHyperlinkEnter sets the frame's
--- script, so the hook runs after it and never replaces it. Frames the client creates later are hooked as it sets a
--- whisper window up.
+-- script, so the hook runs after it and never replaces it. Hook new temporary frames as the client sets them up.
 ---@param frame ScrollingMessageFrame
 function Model.Hook(frame)
-	if not (frame and frame.HookScript and not hooked[frame]) then
+	if not Chat.CanHook(frame) or hooked[frame] then
 		return
 	end
 	hooked[frame] = true
@@ -253,15 +252,13 @@ function Model.Hook(frame)
 	end)
 end
 
--- One whisper, received or sent, is one whisper between this character and the other character. The event's first
--- argument is the sender on a received whisper and the recipient on a sent one (Core.lua calls a handler with the
--- event's arguments only, not the event name). Battle.net whispers are keyed by a Battle.net name, which no player:
--- link names, so they are not counted here.
-local function Whisper(_, name)
-	if not ns.Active(KEY) then
+-- Both whisper events carry the other character's name in argument two.
+-- A direct event fires once even when several chat windows display the message.
+local function Whisper(text, name, ...)
+	if not ns.Active(KEY) or not ns.ReadableChat(text, name, ...) then
 		return
 	end
-	ns.core.SafeCall("whisper count", Record.Whispered, name)
+	Record.Whispered(name)
 end
 
 ns.On("CHAT_MSG_WHISPER", Whisper)
@@ -277,7 +274,5 @@ ns.Init(function()
 	for _, frame in ipairs(Chat.Frames()) do
 		Model.Hook(frame)
 	end
-	Chat.OnWhisperWindow(function(frame)
-		Model.Hook(frame)
-	end)
+	Chat.OnTemporaryWindow(Model.Hook)
 end)

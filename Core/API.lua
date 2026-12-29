@@ -44,6 +44,9 @@ end
 ---@return TFAPITrainableSpell[]?
 ---@return TFAPIReason?
 function API.TrainableSpells()
+	if ns.isRetail then
+		return {}
+	end
 	if not ns.db or InCombatLockdown() then
 		return NotReady("loading")
 	end
@@ -75,6 +78,9 @@ end
 ---@return TFAPITrainer[]
 ---@return string? install
 function API.Trainers()
+	if ns.isRetail then
+		return {}
+	end
 	local _, class = UnitClass("player")
 	local baked = ns.ClassSpells[class]
 	local trainers = {}
@@ -100,7 +106,7 @@ end
 ---@return TFDungeonEntrance?
 ---@return TFAPIReason?
 function API.DungeonEntrance(instanceID)
-	local entrance = ns.InstanceEntrances[instanceID]
+	local entrance = not ns.isRetail and ns.InstanceEntrances[instanceID]
 	if entrance then
 		return { map = entrance.map, x = entrance.x, y = entrance.y }
 	end
@@ -180,8 +186,9 @@ function API.ZoneLevels(map)
 	if not mapID then
 		return NotReady("none")
 	end
-	local low, high = ns.ZoneLevels.Range(mapID)
-	if not (low and high) then
+	local levels = ns.isRetail and C_Map.GetMapLevels or ns.ZoneLevels.Range
+	local low, high = levels(mapID)
+	if not (low and high and low > 0 and high > 0) then
 		return NotReady("none")
 	end
 	return { low = low, high = high }
@@ -237,6 +244,9 @@ end
 function API.Unexplored(map)
 	if map ~= nil and not IsInteger(map) then
 		return APIKit.Invalid()
+	end
+	if ns.isRetail then
+		return NotReady("none")
 	end
 	local mapID = map or C_Map.GetBestMapForUnit("player")
 	if not mapID then
@@ -324,9 +334,11 @@ API.Subscribe = hub.Subscribe
 local function TrainableChanged()
 	hub.Queue()
 end
-ns.On("PLAYER_LEVEL_UP", TrainableChanged)
-ns.On("SPELLS_CHANGED", TrainableChanged)
-ns.On("PLAYER_REGEN_ENABLED", TrainableChanged)
+if not ns.isRetail then
+	ns.On("PLAYER_LEVEL_UP", TrainableChanged)
+	ns.On("SPELLS_CHANGED", TrainableChanged)
+	ns.On("PLAYER_REGEN_ENABLED", TrainableChanged)
+end
 
 TweaksForever = TweaksForever or {}
 TweaksForever.API = API
@@ -338,4 +350,6 @@ if (ForeverCore.APIKit.minor or 1) >= 2 then
 end
 
 -- Books the read of the player's own trainers at login, so the first caller usually finds them placed.
-ns.Init(API.Trainers)
+if not ns.isRetail then
+	ns.Init(API.Trainers)
+end

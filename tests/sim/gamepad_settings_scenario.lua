@@ -25,8 +25,7 @@ local CHOICES = {
 	["Invite keyword"] = { key = "whisperInviteKeyword", values = { "inv", "invite", "group" } },
 }
 
-scenario("gamepad through the Tweaks settings leaves the binding stack to the game", function(sim)
-	dofile("tests/sim/forever_core.lua").install(sim)
+local function walk(sim)
 	local G = sim.G
 	local W = sim.widgets
 	-- The client opens the panel itself: a C function that calls SettingsPanel:OpenToCategory.
@@ -66,6 +65,31 @@ scenario("gamepad through the Tweaks settings leaves the binding stack to the ga
 	sim:setGamepad(true)
 	sim:login({ savedVariables = { TweaksForeverDB = { whisperInvite = true } } })
 	assert(G.InputUtil.IsGamepadUIEnabled(), "the gamepad interface is on")
+	for _, key in ipairs({
+		"beastTrainingKnown",
+		"petTrainerHint",
+		"trainableSpells",
+		"trainAll",
+		"recipeScout",
+		"foreverQuests",
+		"campTooltips",
+		"campAlerts",
+		"zoneLevels",
+		"dungeonMaps",
+		"exploration",
+		"nativeQuestiePins",
+		"giverTooltips",
+		"questTooltips",
+		"talentReminder",
+		"quietErrors",
+		"gossip",
+		"applyLure",
+		"lureWarning",
+		"beforeFishing",
+	}) do
+		local setting = G.Settings.GetSetting("TweaksForever_" .. key)
+		assert((setting ~= nil) == (sim.flavor == "forever"), key)
+	end
 
 	-- Every write to the binding stack, and the taint it ran under.
 	local IBM = G.GamepadSharedUtility.InputBindingManager
@@ -198,4 +222,12 @@ scenario("gamepad through the Tweaks settings leaves the binding stack to the ga
 	sim:expectNoErrors(ADDON)
 	assert(writes > 0, "the walk reached the binding stack")
 	assert(#tainted == 0, "binding stack written under our taint:\n" .. table.concat(tainted, "\n"))
-end)
+end
+local selected = os.getenv("FOREVER_SIM_FLAVOR")
+for _, flavor in ipairs(selected and { selected } or { "forever", "retail" }) do
+	scenario(
+		flavor .. " " .. "gamepad through the Tweaks settings leaves the binding stack to the game",
+		{ flavor = flavor, addons = dofile("tests/forever_core.lua").addons() },
+		walk
+	)
+end

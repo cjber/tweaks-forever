@@ -20,7 +20,17 @@ ROOT = Path(__file__).resolve().parent.parent
 POLICY = package.Policy(
     addons=("TweaksForever",),
     specs=tuple(sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob("tests/*_spec.lua")))
-    + ("tests/sim/exercise_scenario.lua", "tests/embedded_scenario.lua"),
+    + (
+        "tests/sim/exercise_scenario.lua",
+        "tests/embedded_scenario.lua",
+        "tests/sim/retail_merchant_scenario.lua",
+        "tests/sim/retail_automation_scenario.lua",
+        "tests/sim/retail_reward_scenario.lua",
+        "tests/sim/gear_groups_scenario.lua",
+        "tests/sim/gamepad_settings_scenario.lua",
+        "tests/sim/ground_aoe_scenario.lua",
+        "tests/sim/at_the_dungeon_scenario.lua",
+    ),
     support=("tests", "tools/forever_sim"),
 )
 

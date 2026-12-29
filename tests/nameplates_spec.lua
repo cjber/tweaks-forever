@@ -28,6 +28,12 @@ local function Region(fields)
 	function region:SetAlpha(alpha)
 		self.alpha = alpha
 	end
+	function region:IsShown()
+		return self.shown == true
+	end
+	function region:SetText(value)
+		self.text = value
+	end
 	function region:SetAlphaFromBoolean(value, whenTrue, whenFalse)
 		self.alpha = nil
 		self.fromBoolean = { value, whenTrue, whenFalse }
@@ -74,6 +80,11 @@ local function Plate(unit, alphas)
 	function frame.IsShowOnlyName(_)
 		return false
 	end
+	function frame:CreateFontString()
+		assert(not self.label, "reuse the level label")
+		self.label = Region()
+		return self.label
+	end
 	function frame.SetAlpha(_, alpha)
 		alphas[#alphas + 1] = alpha
 	end
@@ -89,7 +100,7 @@ local textureKitConstants = { IgnoreAtlasSize = false }
 -- Loads UI/Nameplates.lua against plates for `units` (false for a frame with no unit), asks `isUnit` for target and
 -- focus and `canAccess` whether the answer can be read, then runs the file's initializer. Returns the plates and every
 -- alpha the file put on a unit frame.
-local function Boot(units, isUnit, canAccess)
+local function Boot(units, isUnit, canAccess, retail)
 	local alphas = {}
 	local plates = {}
 	local initializer
@@ -137,6 +148,25 @@ local function Boot(units, isUnit, canAccess)
 	}
 	for index = 1, #units do
 		plates[index] = { UnitFrame = Plate(units[index] or nil, alphas) }
+	end
+	if retail then
+		ns.isRetail = true
+		env.UnitIsPlayer = function(unit)
+			assert(unit ~= "private")
+			return unit == "player"
+		end
+		env.UnitLevel = function(unit)
+			return unit == "hidden" and "private" or unit == "player" and 40 or 42
+		end
+		env.GetRelativeDifficultyColor = function(player, creature)
+			assert(player == 40 and creature == 42)
+			return { r = 1, g = 0.5, b = 0 }
+		end
+		plates[1].IsForbidden = function()
+			return true
+		end
+		plates[1].UnitFrame = setmetatable({}, { __index = error })
+		setfenv(assert(loadfile("Core/Secret.lua")), env)("TweaksForever", ns)
 	end
 	setfenv(assert(loadfile("UI/Nameplates.lua")), env)("TweaksForever", ns)
 	initializer()
@@ -252,3 +282,24 @@ do
 end
 
 print("nameplates_spec: outline, overlay, both no-target and secret paths passed")
+
+local retail = Boot({ "forbidden", "private", "public" }, function()
+	error("Retail owns the outline")
+end, function(value)
+	return value ~= "private"
+end, true)
+local plate = retail.plates[3].UnitFrame
+assert(plate.label and plate.label.shown and plate.label.text == "42", "Retail creatures show their level")
+assert(plate.label.green == 0.5)
+for _, unit in ipairs({ "hidden", "player", "private" }) do
+	plate.unit = unit
+	plate.handlers.OnEvent(plate, "UNIT_FACTION")
+	assert(not plate.label.shown, "pooled plate keeps no creature level for " .. unit)
+	plate.unit = "public"
+	plate.handlers.OnEvent(plate, "UNIT_FACTION")
+	assert(plate.label.shown)
+end
+plate.LevelFrame:Show()
+plate.handlers.OnEvent(plate, "UNIT_LEVEL")
+assert(not plate.label.shown and plate.LevelFrame.alpha ~= 0, "keep a visible native level without duplicating it")
+print("nameplates: Retail skips forbidden frames and private units")

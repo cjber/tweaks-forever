@@ -7,6 +7,7 @@ end
 local L = ns.L
 
 ns.Feature({
+	foreverOnly = true,
 	key = "foreverQuests",
 	category = "Quests and maps",
 	section = "Quests",
@@ -20,6 +21,8 @@ ns.Feature({
 	category = "Quests and maps",
 	section = "Quests",
 	name = "Abandon multiple quests",
+	retailTooltip = "Choose quests in the log and confirm the selection. "
+		.. "The batch stops if the game asks you to confirm removing items.",
 	tooltip = "Adds an Abandon quests button to the quest log. Choose quests, then confirm once for the whole selection.",
 	default = true,
 })
@@ -43,6 +46,16 @@ end
 ---@param id integer
 ---@return boolean
 function Model.CanAbandon(id)
+	if
+		ns.isRetail
+		and (
+			ns.QuestsSecured()
+			or ns.Readable(C_CampaignInfo.IsCampaignQuest(id)) ~= false
+			or ns.Readable(C_QuestLog.IsAccountQuest(id)) ~= false
+		)
+	then
+		return false
+	end
 	return (C_QuestLog.GetLogIndexForQuestID(id) or 0) > 0
 		and not C_QuestLog.IsQuestDisabledForSession(id)
 		and C_QuestLog.CanAbandonQuest(id)
@@ -66,11 +79,29 @@ function Model.Abandon(ids)
 	if InCombatLockdown() then
 		return
 	end
+	-- Both native confirmation dialogs act on the client's single pending quest.
+	if ns.isRetail and (StaticPopup_Visible("ABANDON_QUEST") or StaticPopup_Visible("ABANDON_QUEST_WITH_ITEMS")) then
+		return
+	end
 	local previous = C_QuestLog.GetSelectedQuest()
 	for _, id in ipairs(ids) do
 		if Model.CanAbandon(id) then
 			C_QuestLog.SetSelectedQuest(id)
 			C_QuestLog.SetAbandonQuest()
+			if ns.isRetail then
+				if ns.Readable(C_QuestLog.GetAbandonQuest()) ~= id then
+					break
+				end
+				local items = C_QuestLog.GetAbandonQuestItems()
+				if not ns.ReadableArgs(items) then
+					break
+				end
+				if items and #items > 0 then
+					-- Leave the item list and final decision to the game's own dialog.
+					QuestMapQuestOptions_AbandonQuest(id)
+					break
+				end
+			end
 			C_QuestLog.AbandonQuest()
 		end
 	end
@@ -88,7 +119,7 @@ ns.Init(function()
 		if not frame then
 			return
 		end
-		local show = ns.Active("foreverQuests") and id and ns.ForeverQuests[id]
+		local show = not ns.isRetail and ns.Active("foreverQuests") and id and ns.ForeverQuests[id]
 		local texture = tints[frame]
 		if show and not texture then
 			texture = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
@@ -113,14 +144,16 @@ ns.Init(function()
 		Tint(QuestLogPopupDetailFrame, QuestLogPopupDetailFrame.questID)
 		Tint(QuestFrameDetailPanel, QuestFrame:IsShown() and GetQuestID() or nil)
 	end
-	hooksecurefunc("QuestLogQuests_Update", RefreshTint)
-	hooksecurefunc("QuestMapFrame_ShowQuestDetails", RefreshTint)
-	QuestLogPopupDetailFrame:HookScript("OnShow", RefreshTint)
-	QuestFrameDetailPanel:HookScript("OnShow", RefreshTint)
-	ns.On("QUEST_DETAIL", function()
-		C_Timer.After(0, RefreshTint)
-	end)
-	ns.OnSettingChanged("foreverQuests", RefreshTint)
+	if not ns.isRetail then
+		hooksecurefunc("QuestLogQuests_Update", RefreshTint)
+		hooksecurefunc("QuestMapFrame_ShowQuestDetails", RefreshTint)
+		QuestLogPopupDetailFrame:HookScript("OnShow", RefreshTint)
+		QuestFrameDetailPanel:HookScript("OnShow", RefreshTint)
+		ns.On("QUEST_DETAIL", function()
+			C_Timer.After(0, RefreshTint)
+		end)
+		ns.OnSettingChanged("foreverQuests", RefreshTint)
+	end
 
 	local panel = CreateFrame("Frame", nil, UIParent, "BasicFrameTemplateWithInset")
 	-- The template's CloseButton runs UIPanelCloseButton_OnClick, which closes it through HideUIPanel: that
@@ -288,5 +321,7 @@ ns.Init(function()
 		end)
 	end
 	Setting()
-	RefreshTint()
+	if not ns.isRetail then
+		RefreshTint()
+	end
 end)

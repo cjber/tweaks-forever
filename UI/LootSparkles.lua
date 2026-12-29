@@ -16,6 +16,9 @@ local WANTED = {
 }
 local watched = { graphicsquality = true, raidgraphicsquality = true }
 for _, setting in ipairs(WANTED) do
+	if ns.isRetail and C_CVar.GetCVar(setting[1]) == nil then
+		return
+	end
 	watched[setting[1]:lower()] = true
 end
 

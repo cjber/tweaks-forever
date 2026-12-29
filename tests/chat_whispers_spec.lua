@@ -7,7 +7,7 @@
 
 local now = 1000
 local groupSize, guildName, inInstance, instanceName, zone = 0, "Silver Hand", true, "Deadmines", "Elwynn Forest"
-local selected
+local selected, restricted = nil, false
 local cvarWrites = {}
 local cvars = { whisperMode = "inline" }
 local features, filters, handlers, settingHandlers = {}, {}, {}, {}
@@ -30,15 +30,12 @@ local people = {
 local function Frame(frameName, fields)
 	-- GetName is the client's frame name (ChatFrame5); `name` is the window's display name, which the client also
 	-- sets from the whisper partner, exactly as FCF_SetWindowName does.
-	local frame = { id = tonumber(frameName:match("(%d+)$")), messages = {} }
+	local frame = { messages = {} }
 	for key, value in pairs(fields or {}) do
 		frame[key] = value
 	end
 	function frame.GetName()
 		return frameName
-	end
-	function frame:GetID()
-		return self.id
 	end
 	function frame:AddMessage(text, r, g, b)
 		self.messages[#self.messages + 1] = { text = text, r = r, g = g, b = b }
@@ -66,21 +63,17 @@ local function Frame(frameName, fields)
 	return frame
 end
 
-local function Tab(id)
-	local tab = { id = id, text = "", sizePadding = 0, Text = {} }
-	function tab:GetID()
-		return self.id
-	end
-	function tab:GetText()
-		return self.text
-	end
-	function tab:SetText(text)
-		self.text = text
-	end
-	return tab
-end
-
 local env = setmetatable({
+	Enum = {
+		AddOnRestrictionType = { Chat = 5 },
+		AddOnRestrictionState = { Inactive = 0, Activating = 1 },
+		ForbiddenAspect = { ScriptBindings = 2 },
+	},
+	C_RestrictedActions = {
+		IsAddOnRestrictionActive = function()
+			return restricted
+		end,
+	},
 	canaccessvalue = function(value)
 		return value ~= "secret"
 	end,
@@ -177,7 +170,12 @@ local env = setmetatable({
 			fn(frame, chatType, target)
 		end
 	end,
-	FCF_Tab_OnClick = function() end,
+	FCFDock_SelectWindow = function(dock, frame)
+		selected = frame
+		for _, fn in ipairs(secured.FCFDock_SelectWindow or {}) do
+			fn(dock, frame)
+		end
+	end,
 	GENERAL_CHAT_DOCK = {},
 	CHAT_FRAMES = { "ChatFrame1", "ChatFrame5" },
 	GetTime = function()
@@ -241,19 +239,10 @@ local ns = {
 	end,
 	core = {
 		SafeCall = function(_, fn, ...)
-			return pcall(fn, ...)
+			return true, fn(...)
 		end,
 	},
 }
-function ns.Readable(value)
-	if not env.canaccessvalue(value) then
-		return nil
-	end
-	return value
-end
-function ns.Usable(frame)
-	return frame ~= nil
-end
 
 -- The card's tooltip: the real GameTooltip's methods the option uses.
 local tooltip = { lines = {} }
@@ -277,20 +266,23 @@ function tooltip:Reset()
 end
 env.GameTooltip = tooltip
 
-local general = Frame("ChatFrame1", { id = 1 })
+local general = Frame("ChatFrame1")
 local whisper = Frame("ChatFrame5", {
-	id = 5,
 	isTemporary = true,
 	chatType = "WHISPER",
 	chatTarget = "THRALL",
 	name = "Thrall",
 })
 env.ChatFrame1, env.ChatFrame5 = general, whisper
-local whisperTab = Tab(5)
-whisperTab.text = "Thrall"
+local whisperTab = { text = "Thrall" }
+function whisperTab:SetText(text)
+	self.text = text
+end
 env.ChatFrame5Tab = whisperTab
 
 for _, path in ipairs({
+	"Core/Forever.lua",
+	"Core/Secret.lua",
 	"Chat/Shared.lua",
 	"Chat/ClassLevels.lua",
 	"Chat/PlayerRecord.lua",
@@ -302,9 +294,9 @@ for _, path in ipairs({
 	setfenv(assert(loadfile(path)), env)("TweaksForever", ns)
 end
 
-local function Fire(event, ...)
+local function Fire(event, frame, ...)
 	for _, fn in ipairs(filters[event] or {}) do
-		fn(...)
+		fn(frame, event, ...)
 	end
 end
 
@@ -407,22 +399,56 @@ env.FCF_SetTemporaryWindowType(whisper, "WHISPER", "THRALL")
 selected = general
 Fire("CHAT_MSG_WHISPER", whisper, "one", "Thrall", "", "", "", "", 0, 0, "", 0, 2)
 assert(whisperTab.text == "Thrall (1)", "an unselected whisper tab counts its first whisper")
+Fire("CHAT_MSG_WHISPER", whisper, "other", "Jaina")
+Fire("CHAT_MSG_WHISPER", whisper, "another realm", "Thrall-Other")
+Fire("CHAT_MSG_BN_WHISPER", whisper, "other service", "Thrall")
+assert(whisperTab.text == "Thrall (1)", "only the tab's own whisper partner counts")
+Fire("CHAT_MSG_WHISPER", whisper, "public", "Thrall", "", "", "", "", 0, 0, "", 0, 3, "secret")
+assert(whisperTab.text == "Thrall (1)", "a private GUID prevents an unread count")
 Fire("CHAT_MSG_WHISPER", whisper, "two", "Thrall", "", "", "", "", 0, 0, "", 0, 3)
 assert(whisperTab.text == "Thrall (2)", "the count goes up")
 Fire("CHAT_MSG_WHISPER", general, "three", "Thrall", "", "", "", "", 0, 0, "", 0, 4)
 assert(whisperTab.text == "Thrall (2)", "a whisper to another frame does not count")
+
+-- FCF_SetWindowName has already set the new name when the temporary window hook runs.
+local function Reuse(name, target, blocked)
+	restricted, whisper.name, whisper.chatTarget = blocked, name, target
+	whisperTab.text = name
+	env.FCF_SetTemporaryWindowType(whisper, "WHISPER", target)
+	restricted, whisper.chatTarget = false, name:upper()
+	Fire("CHAT_MSG_WHISPER", whisper, "hi", name)
+	assert(whisperTab.text == name .. " (1)", "reused tab starts at one for " .. name .. ", got " .. whisperTab.text)
+end
+Reuse("Jaina", "JAINA", true)
+Reuse("Thrall", "secret", false)
 selected = whisper
 Fire("CHAT_MSG_WHISPER", whisper, "four", "Thrall", "", "", "", "", 0, 0, "", 0, 5)
-assert(whisperTab.text == "Thrall (2)", "a whisper in the selected tab does not count")
-assert(#(secured.FCF_Tab_OnClick or {}) == 1, "the client's tab click is hooked")
-secured.FCF_Tab_OnClick[1](whisperTab, "LeftButton")
+assert(whisperTab.text == "Thrall (1)", "a whisper in the selected tab does not count")
+env.FCFDock_SelectWindow(env.GENERAL_CHAT_DOCK, whisper)
 assert(whisperTab.text == "Thrall", "selecting the tab clears the count and keeps the client's name")
 selected = general
 Fire("CHAT_MSG_WHISPER", whisper, "five", "Thrall", "", "", "", "", 0, 0, "", 0, 6)
 assert(whisperTab.text == "Thrall (1)", "the count starts again after the tab was read")
-db.chatWhisperUnread = false
+restricted, db.chatWhisperUnread = true, false
 settingHandlers.chatWhisperUnread()
-assert(whisperTab.text == "Thrall", "turning the option off puts the client's name back")
+assert(whisperTab.text == "Thrall (1)", "a restricted tab is left alone")
+restricted = false
+Emit("ADDON_RESTRICTION_STATE_CHANGED", 5, env.Enum.AddOnRestrictionState.Activating)
+assert(whisperTab.text == "Thrall (1)", "the start of restrictions does not flush a pending clear")
+Emit("ADDON_RESTRICTION_STATE_CHANGED", 5, env.Enum.AddOnRestrictionState.Inactive)
+assert(whisperTab.text == "Thrall", "ending restrictions restores the name even with counts disabled")
+
+db.chatWhisperUnread = true
+whisper.chatType, whisper.chatTarget, whisper.name = "BN_WHISPER", "Friend", "Friend"
+env.FCF_SetTemporaryWindowType(whisper, "BN_WHISPER", "Friend")
+Fire("CHAT_MSG_BN_WHISPER", whisper, "one", "Friend")
+Fire("CHAT_MSG_BN_WHISPER", whisper, "other", "Someone")
+whisper.chatTarget = "secret"
+Fire("CHAT_MSG_BN_WHISPER", whisper, "private", "secret")
+assert(whisperTab.text == "Friend (1)", "a reused Battle.net tab counts only its readable target")
+whisper.chatType, whisper.chatTarget, whisper.name = "WHISPER", "THRALL", "Thrall"
+env.FCF_SetTemporaryWindowType(whisper, "WHISPER", "THRALL")
+db.chatWhisperUnread = false
 
 -- The group record: every other player in the group, with the moment and the instance's name, never the player.
 db.chatLastGrouped = true
@@ -455,12 +481,20 @@ assert(ns.ChatPlayerRecord.Get("Thrall") and ns.ChatPlayerRecord.Get("Jaina"), "
 now = 1000 + 3 * 24 * 60 * 60
 assert(ns.ChatLastGrouped.Summary(record) == "Grouped with you 3 days ago in Deadmines", "the grouped line")
 local lineFrame = Frame("ChatFrame6", {
-	id = 6,
 	isTemporary = true,
 	chatType = "WHISPER",
 	chatTarget = "THRALL",
 })
-ns.ChatLastGrouped.Attach(lineFrame, "THRALL")
+restricted = true
+env.FCF_SetTemporaryWindowType(lineFrame, "WHISPER", "THRALL")
+assert(#lineFrame.messages == 0, "a restricted window gets no grouped line")
+assert(
+	lineFrame.hooks and lineFrame.hooks.OnHyperlinkEnter and lineFrame.hooks.OnHyperlinkLeave,
+	"card hooks installed"
+)
+restricted = false
+env.FCF_SetTemporaryWindowType(lineFrame, "WHISPER", "THRALL")
+assert(#lineFrame.hooks.OnHyperlinkEnter == 1, "reuse does not install duplicate card hooks")
 assert(#lineFrame.messages == 1, "the line is added once")
 assert(lineFrame.messages[1].text == "Grouped with you 3 days ago in Deadmines", "the window's first line")
 assert(lineFrame.messages[1].r == 0.5 and lineFrame.messages[1].g == 0.5, "the line is grey")
@@ -468,14 +502,14 @@ lineFrame:AddMessage("hi", 1, 1, 1)
 ns.ChatLastGrouped.Attach(lineFrame, "THRALL")
 assert(#lineFrame.messages == 2, "a window that already holds lines gets no second line")
 assert(lineFrame.messages[1].text:find("Grouped with you", 1, true), "the line stays first")
-local nobody = Frame("ChatFrame7", { id = 7, isTemporary = true, chatType = "WHISPER", chatTarget = "NOBODY" })
+local nobody = Frame("ChatFrame7", { isTemporary = true, chatType = "WHISPER", chatTarget = "NOBODY" })
 ns.ChatLastGrouped.Attach(nobody, "NOBODY")
 assert(#nobody.messages == 0, "no record, no line")
-local chatty = Frame("ChatFrame8", { id = 8, isTemporary = true, chatType = "WHISPER", chatTarget = "CHATTY" })
+local chatty = Frame("ChatFrame8", { isTemporary = true, chatType = "WHISPER", chatTarget = "CHATTY" })
 ns.ChatPlayerRecord.Whispered("Chatty")
 ns.ChatLastGrouped.Attach(chatty, "CHATTY")
 assert(#chatty.messages == 0, "a whisper count without a group time adds no line")
-local unplaced = Frame("ChatFrame9", { id = 9, isTemporary = true, chatType = "WHISPER", chatTarget = "UNPLACED" })
+local unplaced = Frame("ChatFrame9", { isTemporary = true, chatType = "WHISPER", chatTarget = "UNPLACED" })
 ns.ChatPlayerRecord.Grouped("Unplaced", nil, now)
 ns.ChatLastGrouped.Attach(unplaced, "UNPLACED")
 assert(
@@ -483,7 +517,7 @@ assert(
 	"a group with no place keeps the time and leaves the place out"
 )
 db.chatLastGrouped = false
-local offFrame = Frame("ChatFrame10", { id = 10, isTemporary = true, chatType = "WHISPER", chatTarget = "THRALL" })
+local offFrame = Frame("ChatFrame10", { isTemporary = true, chatType = "WHISPER", chatTarget = "THRALL" })
 ns.ChatLastGrouped.Attach(offFrame, "THRALL")
 assert(#offFrame.messages == 0, "the option off adds no line")
 
@@ -526,11 +560,25 @@ ns.ChatClassLevels.Remember("Thrall", 39)
 units.party1 = { name = "Thrall", level = 39 }
 guild = { { name = "Thrall", level = 39, zone = "Stranglethorn Vale", online = true } }
 
-local cardFrame = Frame("ChatFrame11", { id = 11 })
+local cardFrame = Frame("ChatFrame11", { isTemporary = true, chatType = "WHISPER" })
+local bindingsBlocked = true
+function cardFrame.HasAnyForbiddenAspects(_, aspect)
+	assert(aspect == env.Enum.ForbiddenAspect.ScriptBindings)
+	return bindingsBlocked
+end
+ns.isRetail = true
+env.FCF_SetTemporaryWindowType(cardFrame, "WHISPER", "secret")
+assert(not cardFrame.hooks, "the player card respects forbidden script bindings")
+bindingsBlocked, restricted = false, true
+env.FCF_SetTemporaryWindowType(cardFrame, "WHISPER", "secret")
+assert(cardFrame.hooks and cardFrame.hooks.OnHyperlinkEnter, "a private target still gets card hooks")
+tooltip:Reset()
+cardFrame:Fire("OnHyperlinkEnter", "player:Thrall:55:WHISPER:THRALL", "[Thrall]")
+assert(not tooltip.shown, "the card stays hidden during restrictions")
+restricted, ns.isRetail = false, false
 cardFrame:AddMessage("|Hplayer:Thrall:55|h[Thrall]|h hello", 1, 1, 1)
 cardFrame.messages[1].lineID = 55
 cardFrame.messages[1].eventArgs = { [2] = "Thrall", [11] = 55, [12] = "Player-1" }
-ns.ChatPlayerCard.Hook(cardFrame)
 
 -- The client's relative formatter wins while the friends list is loaded; without it the client's own strings do.
 env.FriendsListUtil = {
@@ -556,7 +604,7 @@ assert(lines:find("Whispers: 14", 1, true), "the record's whisper count")
 assert(not lines:find("nil", 1, true), "no placeholder is shown")
 
 -- No GUID and no record: only the name, and never a made-up level, place, group or count.
-local bare = Frame("ChatFrame12", { id = 12 })
+local bare = Frame("ChatFrame12")
 bare:AddMessage("|Hplayer:Nobody:77|h[Nobody]|h hi", 1, 1, 1)
 bare.messages[1].lineID = 77
 bare.messages[1].eventArgs = { [2] = "Bobby", [11] = 77, [12] = "Player-9" }
@@ -567,7 +615,7 @@ assert(tooltip.shown and tooltip.title == "Nobody", "the name alone is still a c
 assert(#tooltip.lines == 0, "an unknown player gets no level, place, group or whisper lines")
 
 -- A secret GUID is never read: the identity fields are left out rather than guessed.
-local hidden = Frame("ChatFrame13", { id = 13 })
+local hidden = Frame("ChatFrame13")
 hidden:AddMessage("|Hplayer:Thrall:88|h[Thrall]|h hi", 1, 1, 1)
 hidden.messages[1].lineID = 88
 hidden.messages[1].eventArgs = { [2] = "Thrall", [11] = 88, [12] = "secret" }

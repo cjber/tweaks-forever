@@ -16,7 +16,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from tools.forever_tools import pkgmeta
+from tools.forever_tools import pkgmeta, toc
 from tools.forever_tools.lua import LuaSyntaxError, Token, tokenize
 
 PHRASES = Path("Locales/phrases.txt")
@@ -37,7 +37,7 @@ local L = ns.L
 PACKAGER_KEYWORD = "@local" + "ization"
 # Declarations whose English text is translated where it is shown, and the fields that hold it.
 DECLARATIONS = {
-    "Feature": {"category", "section", "name", "tooltip", "buttonName", "buttonText"},
+    "Feature": {"category", "section", "name", "tooltip", "buttonName", "buttonText", "retailTooltip"},
     "ClickMode": {"label", "tooltip"},
 }
 # UI calls and the argument (from 1) that is shown to the player.
@@ -84,9 +84,9 @@ class Finding:
 def toc_paths() -> list[Path]:
     # Follow the release's actual load list, including generated runtime data; XML templates carry no Lua.
     return [
-        Path(line.replace("\\", "/"))
-        for line in Path("TweaksForever.toc").read_text().splitlines()
-        if line.strip().endswith(".lua") and not line.startswith("#")
+        Path(entry.path)
+        for entry in toc.file_lines(Path("TweaksForever.toc").read_text())
+        if entry.path.endswith(".lua")
     ]
 
 
@@ -262,7 +262,9 @@ def layout(paths: list[Path], tracked: list[str], root: Path = Path(".")) -> lis
     findings = []
     listed = set(paths)
     manifest = pkgmeta.read(root)
-    project_tocs = set(pkgmeta.localization_toc_files(root))
+    # Check every project TOC for raw localization directives, including a shared
+    # TOC whose Interface field contains more than one client build.
+    project_tocs = set(pkgmeta.project_toc_files(root))
     for name in tracked:
         path = Path(name)
         if path.parent == Path("Locales") and path.suffix == ".lua" and path not in listed:

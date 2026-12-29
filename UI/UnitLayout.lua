@@ -55,9 +55,15 @@ local editing = false
 ---@param frame Frame
 ---@return any[]
 local function Points(frame)
+	if ns.isRetail and not ns.Usable(frame) then
+		return {}
+	end
 	local points = {}
 	for index = 1, frame:GetNumPoints() do
 		local point, relativeTo, relativePoint, x, y = frame:GetPoint(index)
+		if ns.isRetail and not ns.ReadableArgs(point, relativeTo, relativePoint, x, y) then
+			return {}
+		end
 		points[index] = { point, relativeTo, relativePoint, x, y }
 	end
 	return points
@@ -86,7 +92,7 @@ local function Restore(frame)
 	local record = moved[frame]
 	moved[frame] = nil
 	local current = Points(frame)
-	if not record or not SamePoints(current, record.applied) then
+	if not record or (ns.isRetail and #current == 0) or not SamePoints(current, record.applied) then
 		return
 	end
 	frame:ClearAllPoints()
@@ -107,7 +113,13 @@ local function FrameRect(frame)
 	if type(frame) ~= "table" and type(frame) ~= "userdata" then
 		return nil
 	end
+	if ns.isRetail and not ns.Usable(frame) then
+		return nil
+	end
 	local ok, left, bottom, width, height = pcall(frame.GetScaledRect, frame)
+	if ns.isRetail and not ns.ReadableArgs(left, bottom, width, height) then
+		return nil
+	end
 	if not ok or type(left) ~= "number" or type(bottom) ~= "number" or width <= 0 or height <= 0 then
 		return nil
 	end
@@ -206,8 +218,10 @@ local function Update()
 		if not item.fixed and (math.abs(dx) > EPS or math.abs(dy) > EPS) then
 			local frame = item.frame
 			local original = Points(frame)
-			Place(frame, placement.left, placement.bottom, uiLeft, uiBottom)
-			moved[frame] = { original = original, applied = Points(frame) }
+			if not ns.isRetail or #original > 0 then
+				Place(frame, placement.left, placement.bottom, uiLeft, uiBottom)
+				moved[frame] = { original = original, applied = Points(frame) }
+			end
 		end
 	end
 end

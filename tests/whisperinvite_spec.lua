@@ -13,7 +13,15 @@ local ns = {
 }
 local invited, grouped, leader, assistant = nil, false, false, false
 local readable = true
+local restricted = false
 local env = setmetatable({
+	Enum = { AddOnRestrictionType = { Chat = 5 } },
+	C_RestrictedActions = {
+		IsAddOnRestrictionActive = function(kind)
+			assert(kind == 5)
+			return restricted
+		end,
+	},
 	C_PartyInfo = {
 		InviteUnit = function(name)
 			invited = name
@@ -28,13 +36,14 @@ local env = setmetatable({
 	UnitIsGroupAssistant = function()
 		return assistant
 	end,
-	canaccessvalue = function()
-		return readable
+	canaccessvalue = function(value)
+		return readable and value ~= "secret"
 	end,
 	strtrim = function(text)
 		return (text:gsub("^%s*(.-)%s*$", "%1"))
 	end,
 }, { __index = _G })
+setfenv(assert(loadfile("Core/Secret.lua")), env)("TweaksForever", ns)
 setfenv(assert(loadfile("Features/WhisperInvite.lua")), env)("TweaksForever", ns)
 assert(features.whisperInvite.default == false and features.whisperInvite.category == "Automation")
 assert(features.whisperInviteKeyword.default == "inv" and features.whisperInviteKeyword.parent == "whisperInvite")
@@ -77,6 +86,11 @@ invited = nil
 handlers.CHAT_MSG_WHISPER("inv", "Bob")
 assert(invited == nil, "a whisper the client hides is left alone")
 readable = true
+handlers.CHAT_MSG_WHISPER("inv", "Bob", nil, nil, "secret")
+assert(invited == nil, "a private field prevents an invite")
+restricted = true
+handlers.CHAT_MSG_WHISPER("inv", "Bob")
+assert(invited == nil, "restricted chat cannot trigger an invite")
 
 local leatrix = features.whisperInvite.conflicts[1].when
 assert(not leatrix())

@@ -13,8 +13,8 @@ ns.Feature({
 	category = "Chat",
 	section = "Messages",
 	name = "Chat history after a reload",
-	tooltip = "The last 200 lines of each chat window come back after a reload or logging out, above a Before your "
-		.. "/reload line. Kept for this character only, and lines the game keeps secret are left out.",
+	tooltip = "Saves up to 200 lines per docked chat window for this character, skipping lines the game keeps private. "
+		.. "After a reload or login, the newest lines that fit appear above the divider.",
 	default = false,
 	conflicts = {
 		Chat.NATTER_FOREVER,
@@ -27,8 +27,7 @@ ns.Feature({
 local Model = {}
 ns.ChatHistory = Model
 
--- Two screens of chat, about what a player reads after a reload. Older lines make the saved variable grow without
--- showing anything a player would scroll back to.
+-- The save limit also applies to larger buffers. Standard chat windows have 128 slots including the divider.
 local CAP = 200
 
 -- [line ID] = when the client showed it, for the saved line's time. The client does not expose its own message
@@ -37,14 +36,17 @@ local CAP = 200
 local stamps = {}
 local stamped = 0
 
--- The divider the client's own Communities chat uses for a date: a line 165 by 8 with three texels of padding, the
--- shape Blizzard_Communities gives it. Its label follows on the same line.
----@return string
+-- BackFillMessage puts the divider in the message buffer. The atlas and colour identify it
+-- even when the player saved the line in another language.
+local DIVIDER_GREY = 0.5
+
 function Model.Divider()
-	if CreateAtlasMarkup then -- art-ok: the client's own chat date line uses this atlas at 165 by 8
-		return CreateAtlasMarkup("communities-chat-date-line", 165, 8, 0, 3)
-	end
-	return ""
+	-- art-ok: Blizzard_Communities draws its date line at 165 by 8 with three texels of padding
+	return CreateAtlasMarkup("communities-chat-date-line", 165, 8, 0, 3)
+end
+
+local function IsDivider(mark, text, r, g, b)
+	return r == DIVIDER_GREY and g == DIVIDER_GREY and b == DIVIDER_GREY and text:sub(1, #mark) == mark
 end
 
 -- The newest `CAP` lines, oldest first.
@@ -61,37 +63,70 @@ function Model.Keep(lines)
 	return kept
 end
 
+-- Retail's ChatFrameUtil.RefreshMaskedChatFrame revisits these events when settings or docking change.
+-- Battle.net names can also be masked on outgoing whispers.
+local messageMasks = {
+	CHAT_MSG_WHISPER = "whisperMessageMasking",
+	CHAT_MSG_BN_WHISPER = "whisperMessageMasking",
+	CHAT_MSG_PARTY = "groupMessageMasking",
+	CHAT_MSG_PARTY_LEADER = "groupMessageMasking",
+	CHAT_MSG_RAID = "groupMessageMasking",
+	CHAT_MSG_RAID_LEADER = "groupMessageMasking",
+	CHAT_MSG_RAID_WARNING = "groupMessageMasking",
+}
+
+-- RefreshMaskedChatFrame changes the displayed text but keeps the argument table. Only lines we
+-- restored have a previously saved copy. Never take the hidden body from a live message's arguments.
+local restored = setmetatable({}, { __mode = "k" })
+
 -- The lines a frame holds now, oldest first, skipping a line that is or contains a secret value and keeping its
 -- colours and the time it arrived.
 ---@param frame ScrollingMessageFrame
----@return TFChatHistoryLine[]
+---@return TFChatHistoryLine[]? nil when the frame cannot be captured
 function Model.Read(frame)
-	local lines = {}
-	if not (frame.GetNumMessages and frame.GetMessageInfo) then
-		return lines
+	if ns.ChatRestricted() or not ns.Usable(frame) then
+		return nil
 	end
+	if not (frame.GetNumMessages and frame.GetMessageInfo) then
+		if ns.isRetail then
+			return nil
+		end
+		return {}
+	end
+	local lines = {}
 	local now = time and time() or 0
-	for index = 1, frame:GetNumMessages() do
-		local text, r, g, b, _, _, _, _, eventArgs = frame:GetMessageInfo(index)
-		local body = ns.Readable(text)
-		local secret = not body
-		if eventArgs then
-			if not ns.Readable(eventArgs[1]) then
-				secret = true
-			elseif eventArgs[2] ~= nil and not ns.Readable(eventArgs[2]) then
-				secret = true
+	local mark = Model.Divider() .. " "
+	-- An empty event marks a known plain line. Older saves lack the field.
+	local function Capture(...)
+		if not Chat.ReadableLine(...) then
+			return
+		end
+		local text, r, g, b, _, _, _, event, args = ...
+		if IsDivider(mark, text, r, g, b) or (event ~= nil and type(event) ~= "string") then
+			return
+		end
+		if restored[args] then
+			lines[#lines + 1] = restored[args]
+			return
+		end
+		local lineID = args and ns.Readable(args[11])
+		local line = { text = text, r = r, g = g, b = b, time = lineID and stamps[lineID] or now }
+		if ns.isRetail then
+			line.event = event or ""
+			-- GetMaskedMessageDisplayText exempts the local player's own group messages.
+			if
+				messageMasks[event] == "groupMessageMasking"
+				and args
+				and args[12]
+				and args[12] == ns.Readable(UnitGUID("player"))
+			then
+				line.event = ""
 			end
 		end
-		if not secret then
-			local lineID = eventArgs and eventArgs[11]
-			lines[#lines + 1] = {
-				text = body,
-				r = r,
-				g = g,
-				b = b,
-				time = lineID and stamps[lineID] or now,
-			}
-		end
+		lines[#lines + 1] = line
+	end
+	for index = 1, frame:GetNumMessages() do
+		Capture(frame:GetMessageInfo(index))
 	end
 	return Model.Keep(lines)
 end
@@ -108,13 +143,51 @@ function Model.Save()
 	end
 	db.chatHistory = db.chatHistory or {}
 	for _, frame in ipairs(Chat.Docked()) do
-		local name = Chat.Name(frame)
-		if name then
-			local lines = Model.Read(frame)
+		local lines = Model.Read(frame)
+		local name = lines and Chat.Name(frame)
+		if name and lines then
 			db.chatHistory[name] = #lines > 0 and lines or nil
 		end
 	end
 	stamps, stamped = {}, 0
+end
+
+-- Saved text can contain links, names and message text in one string. Hide the entire line when any
+-- applicable mask is on. A line without a source event could be either a whisper or a group message.
+local function Masked(frame, event)
+	local function Enabled(setting)
+		return ns.Readable(ChatFrameUtil.IsMaskingEnabled(setting, frame)) ~= false
+	end
+	if not event and (Enabled("whisperMessageMasking") or Enabled("groupMessageMasking")) then
+		return true
+	end
+	if messageMasks[event] and Enabled(messageMasks[event]) then
+		return true
+	end
+	if not event or event == "CHAT_MSG_BN_WHISPER" or event == "CHAT_MSG_BN_WHISPER_INFORM" then
+		return Enabled("battleTagNameMasking") or Enabled("realIDNameMasking") or Enabled("playerBattleTagNameMasking")
+	end
+	return false
+end
+
+local function Backfill(frame, line)
+	local event = line.event
+	if not ns.isRetail or (event and not messageMasks[event] and event ~= "CHAT_MSG_BN_WHISPER_INFORM") then
+		frame:BackFillMessage(line.text, line.r, line.g, line.b)
+		return
+	end
+	-- RefreshMaskedChatFrame calls the formatter with the destination frame. Use its Battle.net refresh
+	-- path for unclassified lines too, retaining their stricter policy across subsequent reloads.
+	local function Format(_, _, destination)
+		if not ns.Usable(destination) or Masked(destination, event) then
+			return "*****"
+		end
+		return line.text
+	end
+	local text = Format(nil, true, frame)
+	local args = { text }
+	restored[args] = line
+	frame:BackFillMessage(text, line.r, line.g, line.b, nil, nil, nil, event or "CHAT_MSG_BN_WHISPER", args, Format)
 end
 
 -- Replay the saved lines above what the client already printed. BackFillMessage puts each line above the frame's
@@ -123,11 +196,22 @@ end
 ---@param frame ScrollingMessageFrame
 ---@param lines TFChatHistoryLine[]
 function Model.Show(frame, lines)
-	frame:BackFillMessage(Model.Divider() .. " " .. L["Before your /reload"], 0.5, 0.5, 0.5)
+	local mark = Model.Divider() .. " "
+	local started = false
 	for index = #lines, 1, -1 do
-		local line = lines[index]
-		if ns.Readable(line.text) then
-			frame:BackFillMessage(line.text, line.r, line.g, line.b)
+		local line = ns.Readable(lines[index])
+		local text = type(line) == "table" and ns.Readable(line.text)
+		if
+			type(text) == "string"
+			and ns.ReadableArgs(line.r, line.g, line.b, line.event, line.time)
+			and (line.event == nil or type(line.event) == "string")
+			and not IsDivider(mark, text, line.r, line.g, line.b)
+		then
+			if not started then
+				frame:BackFillMessage(mark .. L["Before your /reload"], DIVIDER_GREY, DIVIDER_GREY, DIVIDER_GREY)
+				started = true
+			end
+			Backfill(frame, line)
 		end
 	end
 end
@@ -167,7 +251,7 @@ local function Stamp(_, _, ...)
 	if not ns.Active(KEY) then
 		return
 	end
-	local lineID = select(11, ...)
+	local lineID = ns.Readable((select(11, ...)))
 	if lineID and lineID ~= 0 then
 		if stamped >= 2000 then
 			stamps, stamped = {}, 0

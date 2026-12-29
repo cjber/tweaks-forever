@@ -6,7 +6,7 @@ if ns.broken then
 end
 local L = ns.L
 
--- Marked stacks per merchant visit and per confirmed sale. Blizzard sells all grey junk.
+-- Stacks per visit and per confirmed sale. Only Forever delegates automatic grey sales to Blizzard.
 local BATCH_SIZE = 12
 
 local conflicts = {
@@ -38,6 +38,11 @@ ns.Feature({
 	conflicts = bagConflicts,
 })
 
+local saleNote = " "
+	.. L["With another addon selling junk, only marked non-grey items are sold here."]
+	.. " "
+	.. L["Hold Shift while a merchant opens to skip automatic selling there."]
+
 ns.Feature({
 	key = "sellJunk",
 	category = "Bags and vendors",
@@ -45,12 +50,11 @@ ns.Feature({
 	name = "Sell junk automatically",
 	tooltip = L["Sell grey junk through the game when available, plus up to %d marked non-grey stacks per visit."]:format(
 		BATCH_SIZE
-	)
-		.. " "
-		.. L["With another addon selling junk, only marked non-grey items are sold here."]
-		.. " "
-		.. L["Hold Shift while a merchant opens to skip automatic selling there."],
-	default = true,
+	) .. saleNote,
+	retailTooltip = L["Sell up to %d grey or marked stacks per visit. Keep gear, bound items and reagents."]:format(
+		BATCH_SIZE
+	) .. saleNote,
+	default = not ns.isRetail,
 	-- Leatrix, Polestar and Naowh Forever sell only greys; disabling this feature entirely would strand our marks.
 	conflicts = conflicts,
 })
@@ -67,15 +71,83 @@ ns.Feature({
 
 local POOR = 0
 
+-- A mark is account-wide by item ID. Retail appearances, craft ranks and binding can differ
+-- between copies, so inspect the actual stack again immediately before using its slot.
+local function Absent(value)
+	return (not canaccessvalue or canaccessvalue(value)) and value == nil
+end
+
+local function RetailSale(bag, slot, info)
+	local read = ns.Readable
+	if bag == 0 then
+		if read(C_Container.GetBackpackSellJunkDisabled()) ~= false then
+			return false
+		end
+	elseif read(C_Container.GetBagSlotFlag(bag, Enum.BagSlotFlags.ExcludeJunkSell)) ~= false then
+		return false
+	end
+	local link = info.hyperlink
+	local _, _, _, _, _, _, _, _, equip, _, _, _, _, bind, _, _, reagent = C_Item.GetItemInfo(link)
+	equip = read(equip)
+	-- Leave every wearable to the player, including grey items with uncollected appearances. The game marks an
+	-- ordinary item with INVTYPE_NON_EQUIP_IGNORE (Blizzard_PerksProgramElements.lua); an empty slot means the same.
+	if
+		(equip ~= "INVTYPE_NON_EQUIP_IGNORE" and equip ~= "")
+		or read(bind) ~= Enum.ItemBind.None
+		or read(reagent) ~= false
+	then
+		return false
+	end
+	local location = ItemLocation:CreateFromBagAndSlot(bag, slot) --[[@as ItemLocation]]
+	local quest = read(C_Container.GetContainerItemQuestInfo(bag, slot))
+	return quest
+		and read(quest.isQuestItem) == false
+		and read(quest.isActive) == false
+		and Absent(quest.questID)
+		and read(info.isBound) == false
+		and read(info.hasLoot) == false
+		and read(C_Item.IsCosmeticItem(link)) == false
+		and read(C_Item.IsItemBindToAccount(link)) == false
+		and read(C_Item.IsBoundToAccountUntilEquip(location)) == false
+		and read(C_Item.CanBeRefunded(location)) == false
+		and read(C_Container.GetContainerItemEquipmentSetInfo(bag, slot)) == false
+		and Absent(C_Item.GetItemLearnTransmogSet(link))
+		and Absent(C_TradeSkillUI.GetItemCraftedQualityByItemInfo(link))
+		and Absent(C_TradeSkillUI.GetItemReagentQualityByItemInfo(link))
+end
+
+local function EmptySlot(bag, slot)
+	return Absent(C_Container.GetContainerItemInfo(bag, slot))
+end
+
+local function Stack(bag, slot)
+	local info = C_Container.GetContainerItemInfo(bag, slot)
+	if ns.isRetail then
+		local read = ns.Readable
+		if
+			not read(info)
+			or not read(info.itemID)
+			or not read(info.hyperlink)
+			or not read(info.stackCount)
+			or read(info.isLocked) == nil
+			or read(info.hasNoValue) == nil
+			or (canaccessvalue and not canaccessvalue(info.quality))
+		then
+			return nil
+		end
+	end
+	return info
+end
+
 ---@param info ContainerItemInfo?
 ---@param marks TFMarks
 ---@return boolean
-local function IsJunk(info, marks)
+local function IsJunk(info, marks, greys)
 	if not info or not info.itemID or info.quality == nil then
 		return false
 	end
 	if info.quality == POOR then
-		return false
+		return greys == true
 	end
 	return marks[info.itemID] == true
 end
@@ -84,9 +156,9 @@ end
 ---@param price number?
 ---@param marks TFMarks
 ---@return number?
-local function SaleValue(info, price, marks)
+local function SaleValue(info, price, marks, greys)
 	if
-		not IsJunk(info, marks)
+		not IsJunk(info, marks, greys)
 		or info.isLocked
 		or info.hasNoValue
 		or not price
@@ -133,7 +205,7 @@ local extendedButton = false
 
 ---@param button ContainerFrameItemButtonTemplate
 local function Info(button)
-	return C_Container.GetContainerItemInfo(button:GetBagID(), button:GetID())
+	return Stack(button:GetBagID(), button:GetID())
 end
 
 -- Our own coin over each button, where the game draws its junk coin, never the game's JunkIcon itself: its redraw
@@ -171,7 +243,7 @@ end
 ---@param bag integer
 ---@param slot integer
 local function Toggle(bag, slot)
-	local info = C_Container.GetContainerItemInfo(bag, slot)
+	local info = Stack(bag, slot)
 	if not info or info.isLocked then
 		return false
 	end
@@ -209,7 +281,10 @@ end
 -- Refundable purchases belong to Blizzard's confirmation flow.
 ---@param bag integer
 ---@param slot integer
-local function Refundable(bag, slot)
+local function ProtectedStack(bag, slot, info)
+	if ns.isRetail then
+		return not RetailSale(bag, slot, info)
+	end
 	local purchase = C_Container.GetContainerItemPurchaseInfo(bag, slot, false)
 	return purchase and purchase.refundSeconds and purchase.refundSeconds > 0
 end
@@ -218,25 +293,28 @@ end
 local OnItemInfo
 
 ---@param limit integer
-local function Scan(limit)
+local function Scan(limit, greys)
 	local result, pending = {}, false
 	local marks = Marks()
 	for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS do
 		for slot = 1, C_Container.GetContainerNumSlots(bag) do
-			local info = C_Container.GetContainerItemInfo(bag, slot)
+			local info = Stack(bag, slot)
 			if info and info.quality == nil then
 				C_Item.GetItemInfo(info.hyperlink)
 				ns.AwaitItem(info.itemID, OnItemInfo)
 				pending = true
 			end
-			if info and IsJunk(info, marks) and not info.hasNoValue and not info.isLocked then
+			if info and IsJunk(info, marks, greys) and not info.hasNoValue and not info.isLocked then
 				local price = select(11, C_Item.GetItemInfo(info.hyperlink))
+				if ns.isRetail then
+					price = ns.Readable(price)
+				end
 				if price == nil then
 					ns.AwaitItem(info.itemID, OnItemInfo)
 					pending = true
 				end
-				local value = SaleValue(info, price, marks)
-				if value and not Refundable(bag, slot) then
+				local value = SaleValue(info, price, marks, greys)
+				if value and not ProtectedStack(bag, slot, info) then
 					result[#result + 1] = { bag = bag, slot = slot, info = info, value = value }
 					if #result == limit then
 						return result, pending
@@ -253,7 +331,7 @@ local function ManualEnabled()
 end
 
 UpdateMerchantButton = function()
-	if not MerchantFrame:IsShown() then
+	if not MerchantFrame:IsShown() or (ns.isRetail and InCombatLockdown()) then
 		return
 	end
 	local marked = ManualEnabled() and #Scan(1) > 0
@@ -272,7 +350,7 @@ local function Finish(run)
 	end
 	batch = nil
 	local waiting = run.waiting
-	if waiting and not C_Container.GetContainerItemInfo(waiting.bag, waiting.slot) then
+	if waiting and EmptySlot(waiting.bag, waiting.slot) then
 		run.sold, run.money = run.sold + 1, run.money + waiting.value
 	end
 	if run.sold > 0 then
@@ -297,6 +375,7 @@ local function Allowed(run)
 		and MerchantFrame:IsShown()
 		and MerchantFrame.selectedTab == 1
 		and not InCombatLockdown()
+		and (not ns.isRetail or ns.Readable(C_MerchantFrame.IsSellAllJunkEnabled()) == true)
 		and not CursorHasItem()
 		and not InRepairMode()
 		and ((run.manual and ManualEnabled()) or (not run.manual and ns.Active("sellJunk")))
@@ -328,15 +407,14 @@ Step = function(run)
 	end
 	if not run.items then
 		local pending
-		run.items, pending = Scan(run.manual and BATCH_SIZE or merchant.remaining)
+		run.items, pending = Scan(run.manual and BATCH_SIZE or merchant.remaining, run.greys)
 		if not run.manual then
 			merchant.pending, merchant.deferred = pending, nil
 		end
 	end
 	if run.waiting then
 		local item = run.waiting
-		local info = C_Container.GetContainerItemInfo(item.bag, item.slot)
-		if not info then
+		if EmptySlot(item.bag, item.slot) then
 			run.sold, run.money = run.sold + 1, run.money + item.value
 			run.waiting = nil
 		elseif run.polls < 10 then
@@ -354,9 +432,14 @@ Step = function(run)
 	while run.index <= #run.items do
 		local item = run.items[run.index]
 		run.index = run.index + 1
-		local info = C_Container.GetContainerItemInfo(item.bag, item.slot)
+		local info = Stack(item.bag, item.slot)
 		local price = item.value / item.info.stackCount
-		if SameStack(item.info, info) and SaleValue(info, price, Marks()) and not Refundable(item.bag, item.slot) then
+		if
+			info
+			and SameStack(item.info, info)
+			and SaleValue(info, price, Marks(), run.greys)
+			and not ProtectedStack(item.bag, item.slot, info)
+		then
 			run.waiting, run.polls = item, 0
 			if not run.manual then
 				merchant.remaining = merchant.remaining - 1
@@ -387,7 +470,9 @@ Start = function(manual)
 		return
 	end
 	local count = C_MerchantFrame.GetNumJunkItems()
-	if
+	if ns.isRetail and not manual then
+		run.greys = not OtherSellsGreys()
+	elseif
 		not manual
 		and not merchant.native
 		and not OtherSellsGreys()
@@ -406,32 +491,7 @@ Start = function(manual)
 	Step(run)
 end
 
-ns.Init(function()
-	ns.ClickMode({
-		feature = "markJunk",
-		label = "Mark junk",
-		tooltip = "Click bag items to mark or unmark them as junk. Right-click or close your bags to stop.",
-		cursor = "Interface\\MoneyFrame\\UI-GoldIcon",
-		Apply = function(_, bag, slot)
-			Toggle(bag, slot)
-		end,
-	})
-
-	ns.HookBagButtons(UpdateIcon, Mark)
-	ns.OnTooltip(Enum.TooltipDataType.Item, { GetBagItem = true }, function(tooltip, _, bag, slot)
-		local itemID = C_Container.GetContainerItemID(bag, slot)
-		if itemID and Marks()[itemID] then
-			tooltip:AddLine(L["Marked as junk. Alt+Right-click to unmark."], 1, 0.82, 0, true)
-			tooltip:Show()
-		end
-	end)
-	hooksecurefunc("MerchantFrame_Update", function()
-		UpdateMerchantButton()
-		-- Item info that arrived while the merchant could not sell (the Buyback tab) runs once the vendor tab is back.
-		if merchant and merchant.deferred and not batch and MerchantFrame.selectedTab == 1 then
-			Start(false)
-		end
-	end)
+local function HookConfirmation()
 	MerchantSellAllJunkButton:HookScript("OnClick", function()
 		confirmationVisit = merchant
 	end)
@@ -441,6 +501,15 @@ ns.Init(function()
 			GameTooltip:Show()
 		end
 	end)
+	if ns.isRetail then
+		EventRegistry:RegisterCallback("MerchantFrame.SellAllJunkButtonConfirmed", function()
+			if confirmationVisit == merchant and ManualEnabled() then
+				confirmationVisit = nil
+				Start(true)
+			end
+		end, ns)
+		return
+	end
 	-- The native popup captures its callback, so its accept button tells us the sale was confirmed, after Blizzard
 	-- has sold the greys. Not a hook on the GENERIC_CONFIRMATION dialog: that put addon code in the accept of every
 	-- confirmation Blizzard shows. Enter does not accept this dialog, so the button is the only way.
@@ -462,6 +531,38 @@ ns.Init(function()
 		end)
 		index = index + 1
 	end
+end
+
+ns.Init(function()
+	ns.ClickMode({
+		feature = "markJunk",
+		label = "Mark junk",
+		tooltip = "Click bag items to mark or unmark them as junk. Right-click or close your bags to stop.",
+		cursor = "Interface\\MoneyFrame\\UI-GoldIcon",
+		Apply = function(_, bag, slot)
+			Toggle(bag, slot)
+		end,
+	})
+
+	ns.HookBagButtons(UpdateIcon, Mark)
+	ns.OnTooltip(Enum.TooltipDataType.Item, { GetBagItem = true }, function(tooltip, _, bag, slot)
+		local itemID = C_Container.GetContainerItemID(bag, slot)
+		if ns.isRetail then
+			itemID = ns.Readable(itemID)
+		end
+		if itemID and Marks()[itemID] then
+			tooltip:AddLine(L["Marked as junk. Alt+Right-click to unmark."], 1, 0.82, 0, true)
+			tooltip:Show()
+		end
+	end)
+	hooksecurefunc("MerchantFrame_Update", function()
+		UpdateMerchantButton()
+		-- Item info that arrived while the merchant could not sell (the Buyback tab) runs once the vendor tab is back.
+		if merchant and merchant.deferred and not batch and MerchantFrame.selectedTab == 1 then
+			Start(false)
+		end
+	end)
+	HookConfirmation()
 	ns.On("MERCHANT_SHOW", function()
 		-- Shift held as the merchant opens skips automatic selling for this visit; Sell All Junk still works.
 		merchant = { remaining = BATCH_SIZE, skipped = IsShiftKeyDown() }

@@ -100,7 +100,7 @@ end
 
 ---@param unit string
 local function RememberUnit(unit)
-	if not (UnitExists(unit) and UnitIsPlayer(unit)) then
+	if not (ns.Readable(UnitExists(unit)) and ns.Readable(UnitIsPlayer(unit))) then
 		return
 	end
 	Model.Remember(ns.Readable(UnitName(unit)), ns.Readable((UnitLevel(unit)))) -- multi-value: Readable keeps the name
@@ -110,7 +110,7 @@ end
 ---@param level any
 ---@param online any
 local function RememberCharacter(name, level, online)
-	if online then
+	if ns.Readable(online) then
 		Model.Remember(name, level)
 	end
 end
@@ -132,8 +132,7 @@ function Model.RefreshGuild()
 	if not (IsInGuild and IsInGuild()) then
 		return
 	end
-	for index = 1, GetNumGuildMembers and GetNumGuildMembers() or 0 do
-		local name, _, _, level = GetGuildRosterInfo(index)
+	for name, level in ns.GuildMembers() do
 		Model.Remember(name, level)
 	end
 end
@@ -144,7 +143,7 @@ function Model.RefreshFriends()
 		return
 	end
 	for index = 1, C_FriendList.GetNumFriends() do
-		local info = C_FriendList.GetFriendInfoByIndex(index)
+		local info = ns.Readable(C_FriendList.GetFriendInfoByIndex(index))
 		if info then
 			RememberCharacter(info.name, info.level, info.connected)
 		end
@@ -155,7 +154,7 @@ end
 function Model.RefreshWho()
 	local who = C_FriendList and C_FriendList.GetNumWhoResults and C_FriendList.GetNumWhoResults() or 0
 	for index = 1, who do
-		local info = C_FriendList.GetWhoInfo and C_FriendList.GetWhoInfo(index)
+		local info = C_FriendList.GetWhoInfo and ns.Readable(C_FriendList.GetWhoInfo(index))
 		if info then
 			Model.Remember(info.fullName, info.level)
 		end

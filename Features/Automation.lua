@@ -22,6 +22,8 @@ ns.Feature({
 	category = "Automation",
 	section = "Dialogue and loot",
 	name = "Accept and turn in quests",
+	retailTooltip = "Accepts ordinary quests and turns them in if they cost nothing and offer no reward choice. "
+		.. "Hold Shift to answer yourself.",
 	tooltip = "Quests are accepted and turned in for you as you talk to an NPC. Hold Shift while talking to skip "
 		.. "it. A quest with a choice of rewards is left for you to pick, and so is one that flags you for PvP or "
 		.. "costs gold to hand in.",
@@ -48,6 +50,7 @@ ns.Feature({
 	key = "gossip",
 	category = "Automation",
 	section = "Dialogue and loot",
+	foreverOnly = true,
 	name = "Skip single-option gossip",
 	tooltip = "Goes straight to the only thing an NPC offers, or a flight master's flight map. Hold Shift to see it.",
 	default = false,
@@ -144,8 +147,36 @@ ns.Feature({
 	},
 })
 
+-- Normal NPC quests only. Retail uses the same panels for campaign, account,
+-- adventure map, item and shared offers, including choices that affect other characters.
+local function OrdinaryQuest(id)
+	id = ns.Readable(id)
+	return id
+		and id > 0
+		and ns.Readable(C_QuestInfoSystem.GetQuestClassification(id)) == Enum.QuestClassification.Normal
+		and ns.Readable(C_CampaignInfo.IsCampaignQuest(id)) == false
+		and ns.Readable(C_QuestLog.IsAccountQuest(id)) == false
+		and ns.Readable(C_QuestLog.IsQuestFlaggedCompletedOnAccount(id)) == false
+		and ns.Readable(C_QuestLog.IsRepeatableQuest(id)) == false
+end
+
+local function OrdinaryPanel()
+	return ns.Readable(UnitExists("npc"))
+		and ns.Readable(UnitIsPlayer("npc")) == false
+		and ns.Readable(QuestIsFromAdventureMap()) == false
+		and ns.Readable(QuestFlagsPVP()) == false
+		and OrdinaryQuest(GetQuestID())
+end
+
+local function FreeQuest()
+	return OrdinaryPanel()
+		and ns.Readable(GetQuestMoneyToGet()) == 0
+		and ns.Readable(GetNumQuestItems()) == 0
+		and ns.Readable(GetNumQuestCurrencies()) == 0
+end
+
 local function Quests()
-	return ns.Active("quests") and not IsShiftKeyDown()
+	return ns.Active("quests") and not IsShiftKeyDown() and not (ns.isRetail and ns.QuestsSecured())
 end
 
 -- Quests left open this session because they flag you for PvP, by quest ID, so the NPC's list goes on to the next
@@ -155,13 +186,17 @@ local leftForYou = {}
 -- Completed quests first, then new ones, one per window: each pick reopens the NPC's list.
 local function PickGossipQuest()
 	for _, quest in ipairs(C_GossipInfo.GetActiveQuests()) do
-		if quest.isComplete then
+		if quest.isComplete and (not ns.isRetail or OrdinaryQuest(quest.questID)) then
 			C_GossipInfo.SelectActiveQuest(quest.questID)
 			return true
 		end
 	end
 	for _, quest in ipairs(C_GossipInfo.GetAvailableQuests()) do
-		if not quest.isTrivial and not leftForYou[quest.questID] then
+		if
+			not quest.isTrivial
+			and (not ns.isRetail or OrdinaryQuest(quest.questID))
+			and not leftForYou[quest.questID]
+		then
 			C_GossipInfo.SelectAvailableQuest(quest.questID)
 			return true
 		end
@@ -205,7 +240,8 @@ ns.On("GOSSIP_SHOW", function()
 	if Quests() and PickGossipQuest() then
 		return
 	end
-	if ns.Active("gossip") and not IsShiftKeyDown() then
+	-- GossipOptionUIInfo has no action type. Retail already handles selectOptionWhenOnlyOption.
+	if not ns.isRetail and ns.Active("gossip") and not IsShiftKeyDown() then
 		SkipGossip()
 	end
 end)
@@ -216,7 +252,7 @@ ns.On("QUEST_GREETING", function()
 	end
 	for index = 1, GetNumActiveQuests() do
 		local _, isComplete = GetActiveTitle(index)
-		if isComplete then
+		if isComplete and (not ns.isRetail or OrdinaryQuest(GetActiveQuestID(index))) then
 			-- Forever's quest greeting takes an index; Ketho's legacy signature omits it.
 			---@diagnostic disable-next-line: redundant-parameter
 			SelectActiveQuest(index)
@@ -225,7 +261,7 @@ ns.On("QUEST_GREETING", function()
 	end
 	for index = 1, GetNumAvailableQuests() do
 		local isTrivial, _, _, _, questID = GetAvailableQuestInfo(index)
-		if not isTrivial and not leftForYou[questID] then
+		if not isTrivial and (not ns.isRetail or OrdinaryQuest(questID)) and not leftForYou[questID] then
 			-- Forever's quest greeting takes an index; Ketho's legacy signature omits it.
 			---@diagnostic disable-next-line: redundant-parameter
 			SelectAvailableQuest(index)
@@ -237,11 +273,20 @@ end)
 -- One the server has already accepted (an item that starts a quest) only needs acknowledging; Blizzard closes an
 -- area's own and offers it in a popup. A quest that flags you for PvP waits for you to accept it. The auto-accept
 -- calls are guarded: Ketho lists them for retail only.
-ns.On("QUEST_DETAIL", function()
+ns.On("QUEST_DETAIL", function(startItem)
 	if not Quests() then
 		return
 	end
-	if QuestGetAutoAccept and QuestGetAutoAccept() then
+	if ns.isRetail then
+		if
+			(startItem == nil or startItem == 0)
+			and FreeQuest()
+			and ns.Readable(QuestGetAutoAccept()) == false
+			and ns.Readable(QuestIsFromAreaTrigger()) == false
+		then
+			AcceptQuest()
+		end
+	elseif QuestGetAutoAccept and QuestGetAutoAccept() then
 		if AcknowledgeAutoAcceptQuest and not (QuestIsFromAreaTrigger and QuestIsFromAreaTrigger()) then
 			AcknowledgeAutoAcceptQuest()
 		end
@@ -252,24 +297,34 @@ ns.On("QUEST_DETAIL", function()
 	end
 end)
 
--- An escort or group quest someone else started.
-ns.On("QUEST_ACCEPT_CONFIRM", function()
-	if Quests() then
-		ConfirmAcceptQuest()
-		StaticPopup_Hide("QUEST_ACCEPT")
-	end
-end)
+-- Retail leaves shared quests to the player.
+if not ns.isRetail then
+	ns.On("QUEST_ACCEPT_CONFIRM", function()
+		if Quests() then
+			ConfirmAcceptQuest()
+			StaticPopup_Hide("QUEST_ACCEPT")
+		end
+	end)
+end
 
 ns.On("QUEST_PROGRESS", function()
-	if Quests() and IsQuestCompletable() then
+	if Quests() and (not ns.isRetail or FreeQuest()) and IsQuestCompletable() then
 		CompleteQuest()
 	end
 end)
 
 -- A hand-in that costs gold waits for you to pay it.
 ns.On("QUEST_COMPLETE", function()
+	if not Quests() then
+		return
+	end
 	local choices = GetNumQuestChoices()
-	if Quests() and choices <= 1 and (GetQuestMoneyToGet() or 0) <= 0 then
+	if ns.isRetail then
+		choices = ns.Readable(choices)
+		if (choices == 0 or choices == 1) and FreeQuest() then
+			GetQuestReward(choices)
+		end
+	elseif choices <= 1 and (GetQuestMoneyToGet() or 0) <= 0 then
 		GetQuestReward(choices)
 	end
 end)
@@ -294,12 +349,20 @@ end
 
 -- Not in combat, and not where the game won't let you teleport out. Shift leaves it for you to answer.
 local function Summon()
-	if
-		not ns.Active("summons")
-		or C_SummonInfo.GetSummonConfirmTimeLeft() <= 0
-		or UnitAffectingCombat("player")
-		or not PlayerCanTeleport()
-	then
+	if not ns.Active("summons") or C_SummonInfo.GetSummonConfirmTimeLeft() <= 0 then
+		return
+	end
+	if ns.isRetail then
+		if
+			ns.Readable(C_SummonInfo.GetSummonReason()) ~= Enum.SummonReason.Spell
+			or ns.Readable(C_SummonInfo.IsSummonSkippingStartExperience()) ~= false
+			or IsShiftKeyDown()
+		then
+			return
+		end
+	end
+	local combat = UnitAffectingCombat("player")
+	if (ns.isRetail and ns.Readable(combat) ~= false) or combat or not PlayerCanTeleport() then
 		return
 	end
 	C_SummonInfo.ConfirmSummon()
@@ -329,13 +392,25 @@ local resurrectWait = 0
 -- dying again soon), the accept waits it out, and goes ahead only if the same offer still stands. The game closes
 -- its resurrect popups itself once you are alive.
 local function Resurrect(offerer, wait)
-	if
-		not ns.Active("resurrections")
-		or (wait and wait ~= resurrectWait)
-		or ResurrectGetOfferer() ~= offerer
-		or not UnitExists(offerer)
-		or UnitAffectingCombat(offerer)
-	then
+	if not ns.Active("resurrections") or (wait and wait ~= resurrectWait) then
+		return
+	end
+	local current = ResurrectGetOfferer()
+	if ns.isRetail then
+		offerer, current = ns.Readable(offerer), ns.Readable(current)
+		if not offerer or IsShiftKeyDown() then
+			return
+		end
+	end
+	if current ~= offerer then
+		return
+	end
+	local exists = UnitExists(offerer)
+	if (ns.isRetail and not ns.Readable(exists)) or not exists then
+		return
+	end
+	local combat = UnitAffectingCombat(offerer)
+	if (ns.isRetail and ns.Readable(combat) ~= false) or combat then
 		return
 	end
 	local delay = GetCorpseRecoveryDelay()
@@ -365,7 +440,18 @@ ns.On("PLAYER_DEAD", function()
 	-- just after, keeps you where you fell.
 	local held = IsShiftKeyDown()
 	C_Timer.After(0.5, function()
-		if UnitIsDead("player") and not (held or IsShiftKeyDown()) and #C_DeathInfo.GetSelfResurrectOptions() == 0 then
+		local dead = UnitIsDead("player")
+		if ns.isRetail then
+			if
+				not ns.Active("releasePvP")
+				or not StaticPopup_Visible("DEATH")
+				or select(2, IsInInstance()) ~= "pvp"
+			then
+				return
+			end
+			dead = ns.Readable(dead)
+		end
+		if dead and not (held or IsShiftKeyDown()) and #C_DeathInfo.GetSelfResurrectOptions() == 0 then
 			RepopMe()
 		end
 	end)
@@ -387,7 +473,14 @@ end
 local function BattleNetFriend(full)
 	for index = 1, BNGetNumFriends() do
 		for slot = 1, C_BattleNet.GetFriendNumGameAccounts(index) do
-			local game = C_BattleNet.GetFriendGameAccountInfo(index, slot)
+			local game = ns.Readable(C_BattleNet.GetFriendGameAccountInfo(index, slot))
+			if
+				ns.isRetail
+				and game
+				and not ns.ReadableArgs(game.realmName, game.characterName, game.clientProgram, game.wowProjectID)
+			then
+				game = nil
+			end
 			local realm = game and game.realmName and (game.realmName:gsub("[%s%-]", ""))
 			local character = game and game.characterName
 			if
@@ -404,30 +497,51 @@ local function BattleNetFriend(full)
 	return false
 end
 
+local function FriendInfo(name)
+	local info = C_FriendList.GetFriendInfo(name)
+	if ns.isRetail then
+		return ns.Readable(info)
+	end
+	return info
+end
+
 -- Whether a player is your friend, Battle.net friend or guildmate. An invite carries the inviter's GUID; a duel
 -- request only a name, matched with its realm against the friends list, Battle.net friends' characters and the
 -- guild roster.
 ---@param name string?
 ---@param guid string?
----@return boolean
+---@return boolean?
 local function Known(name, guid)
+	local legacy = not ns.isRetail or C_FriendList.IsLegacyFriendSystemEnabled()
 	if guid and guid ~= "" then
-		if C_FriendList.IsFriend(guid) or IsGuildMember(guid) then
+		local friend = legacy and C_FriendList.IsFriend(guid)
+		local guild = IsGuildMember(guid)
+		if ns.isRetail and (ns.Readable(friend) == nil or ns.Readable(guild) == nil) then
+			return nil
+		end
+		if friend or guild then
 			return true
 		end
 		local account = C_BattleNet.GetAccountInfoByGUID(guid)
+		if ns.isRetail then
+			if not ns.ReadableArgs(account) then
+				return nil
+			end
+			if account then
+				return ns.Readable(account.isFriend)
+			end
+		end
 		return account and account.isFriend or false
 	end
 	if not name then
 		return false
 	end
 	local full = FullName(name)
-	if C_FriendList.GetFriendInfo(name) or C_FriendList.GetFriendInfo(full) or BattleNetFriend(full) then
+	if (legacy and (FriendInfo(name) or FriendInfo(full))) or BattleNetFriend(full) then
 		return true
 	end
 	if IsInGuild() then
-		for index = 1, GetNumGuildMembers() do
-			local member = GetGuildRosterInfo(index)
+		for member in ns.GuildMembers() do
 			if member and FullName(member) == full then
 				return true
 			end
@@ -444,6 +558,9 @@ ns.On("PLAYER_ENTERING_WORLD", function()
 end)
 
 ns.On("DUEL_REQUESTED", function(challenger)
+	if ns.isRetail and (ns.ChatRestricted() or not ns.Readable(challenger)) then
+		return
+	end
 	if ns.Active("declineDuels") and not (ns.Active("duelFriends") and Known(challenger)) then
 		CancelDuel()
 		StaticPopup_Hide("DUEL_REQUESTED")
@@ -478,7 +595,23 @@ local function HideInviteOnceGrouped(tries)
 end
 
 -- An ordinary invite only: one asking for a role or into a quest session has its own window and is left to you.
-ns.On("PARTY_INVITE_REQUEST", function(inviter, tank, healer, damage, _, _, guid, questSession)
+ns.On("PARTY_INVITE_REQUEST", function(inviter, tank, healer, damage, _, _, guid, questSession, retailSession)
+	-- Retail inserts allowMultipleRoles before inviterGUID.
+	if ns.isRetail then
+		guid, questSession = ns.Readable(questSession), ns.Readable(retailSession)
+		if
+			ns.ChatRestricted()
+			or not ns.Readable(inviter)
+			or not guid
+			or guid == ""
+			or questSession ~= false
+			or ns.Readable(tank) ~= false
+			or ns.Readable(healer) ~= false
+			or ns.Readable(damage) ~= false
+		then
+			return
+		end
+	end
 	local friends, strangers = ns.Active("partyFriends"), ns.Active("partyStrangers")
 	if not (friends or strangers) or IsShiftKeyDown() or tank or healer or damage or questSession then
 		return
@@ -487,7 +620,7 @@ ns.On("PARTY_INVITE_REQUEST", function(inviter, tank, healer, damage, _, _, guid
 	if known and friends and not Queued() then
 		AcceptGroup()
 		HideInviteOnceGrouped()
-	elseif not known and strangers then
+	elseif known == false and strangers then
 		DeclineGroup()
 		-- Next frame, after the game has shown its popup for the invite.
 		C_Timer.After(0, function()
@@ -503,6 +636,9 @@ local WINDOW = 1
 local requested, requestedAt = {}, nil
 
 ns.On("LOOT_READY", function(autoLoot)
+	if ns.isRetail then
+		autoLoot = ns.Readable(autoLoot)
+	end
 	if not (ns.Active("fastLoot") and autoLoot) then
 		return
 	end

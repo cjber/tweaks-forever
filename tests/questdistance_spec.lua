@@ -151,6 +151,9 @@ local function Load(watched, at)
 				end,
 			},
 			C_QuestLog = {
+				SortQuestWatches = function()
+					world.sorts = (world.sorts or 0) + 1
+				end,
 				GetNumQuestWatches = function()
 					return #world.watches
 				end,
@@ -371,4 +374,28 @@ cached.cached = true
 world.blocks = { long, cached }
 world.tick()
 assert(long.HeaderText.right == -40, "no column shift for a cached block: " .. long.HeaderText.right)
+-- The Retail tracker owns the order of campaign and manual watches.
+ns.isRetail = true
+local secured = false
+ns.QuestsSecured = function()
+	return secured
+end
+setfenv(
+	assert(loadfile("Core/Secret.lua")),
+	setmetatable({
+		canaccessvalue = function(v)
+			return v ~= "secret"
+		end,
+	}, { __index = _G })
+)("TweaksForever", ns)
+world = Load({ 2, 1 }, { 10, 90 })
+world.tick()
+assert(world.sorts == 1 and world.moves == 0)
+Order(world, { 2, 1 }, "Retail keeps manual watches")
+secured = true
+world = Load({ 2, 1 }, { 10, 90 })
+world.tick()
+assert(not world.sorts and world.moves == 0)
+world.x = "secret"
+world.tick()
 print("questdistance: ok")

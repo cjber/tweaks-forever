@@ -26,8 +26,10 @@ ns.Feature({
 	},
 })
 
+-- Retail poles occupy FishingToolSlot in Blizzard_ProfessionsCrafting.xml.
 ns.Feature({
 	key = "beforeFishing",
+	foreverOnly = true,
 	category = "Bags and vendors",
 	section = "Gear groups",
 	name = "Keep swapped weapons",
@@ -130,6 +132,14 @@ local SLOTS = {
 }
 -- A two-hander also needs the off-hand slot empty.
 local BLOCKS = { INVTYPE_2HWEAPON = 17 }
+-- PaperDollFrame hides the ranged slot on clients where bows and guns use both hands.
+local rangedInHand = ns.isRetail and not C_PaperDollInfo.IsRangedSlotShown()
+if rangedInHand then
+	SLOTS.INVTYPE_RANGED = SLOTS.INVTYPE_2HWEAPON
+	SLOTS.INVTYPE_RANGEDRIGHT = SLOTS.INVTYPE_2HWEAPON
+	BLOCKS.INVTYPE_RANGED = 17
+	BLOCKS.INVTYPE_RANGEDRIGHT = 17
+end
 
 ---@class TFGearMark
 ---@field kind string
@@ -278,11 +288,14 @@ local function StockSets()
 	local sets, ids = {}, {}
 	for _, id in ipairs(C_EquipmentSet.GetEquipmentSetIDs()) do
 		local name = C_EquipmentSet.GetEquipmentSetInfo(id)
-		local items = {}
-		for _, itemID in pairs(C_EquipmentSet.GetItemIDs(id)) do
-			items[itemID] = true
+		local members = C_EquipmentSet.GetItemIDs(id)
+		if name and members then
+			local items = {}
+			for _, itemID in pairs(members) do
+				items[itemID] = true
+			end
+			sets[name], ids[name] = items, id
 		end
-		sets[name], ids[name] = items, id
 	end
 	-- A deleted set frees its colour. Colours follow the set's ID, which survives a rename.
 	local live = {}
@@ -300,7 +313,7 @@ end
 
 local function BeforeFishing()
 	local items = {}
-	if ns.Active("beforeFishing") then
+	if not ns.isRetail and ns.Active("beforeFishing") then
 		for _, itemID in pairs(Char().beforeFishing or {}) do
 			items[itemID] = true
 		end
@@ -335,7 +348,11 @@ local function EquipGroup(name)
 		items[#items + 1] = itemID
 	end
 	EquipPlan(Model.Plan(items, function(itemID)
-		return (select(4, C_Item.GetItemInfoInstant(itemID)))
+		local _, _, _, loc, _, _, subclass = C_Item.GetItemInfoInstant(itemID)
+		if rangedInHand and loc == "INVTYPE_RANGEDRIGHT" and subclass == Enum.ItemWeaponSubclass.Wand then
+			return "INVTYPE_WEAPONMAINHAND"
+		end
+		return loc
 	end))
 end
 
@@ -488,6 +505,9 @@ local function UpdateMarks(button)
 		end
 	end
 	local itemID = C_Container.GetContainerItemID(button:GetBagID(), button:GetID())
+	if ns.isRetail then
+		itemID = ns.Readable(itemID)
+	end
 	if not ns.Active("gearGroups") or not itemID then
 		return
 	end
@@ -675,6 +695,9 @@ end
 ---@param slot integer
 local function OpenItemMenu(owner, bag, slot)
 	local itemID = C_Container.GetContainerItemID(bag, slot)
+	if ns.isRetail then
+		itemID = ns.Readable(itemID)
+	end
 	if itemID and SLOTS[select(4, C_Item.GetItemInfoInstant(itemID))] then
 		OpenMenu(owner, itemID)
 	end
@@ -704,6 +727,9 @@ local function InitTooltips()
 	---@param tooltip GameTooltip
 	---@param itemID integer?
 	local function AddTooltipLine(tooltip, itemID)
+		if ns.isRetail then
+			itemID = ns.Readable(itemID)
+		end
 		if not ns.Active("gearGroups") or not itemID then
 			return
 		end
@@ -729,15 +755,16 @@ local function InitTooltips()
 	)
 end
 
+local pending = false
+function Model.Settling()
+	return pending
+end
+
 local function TrackWeapons()
 	-- What the weapon slots held the last time they settled without a pole. Equipping a two-hander fires an
 	-- event per slot, so reading waits a moment for both to settle. A weapon held only between two events, such
 	-- as one swapped in just before the pole, is caught as it passes.
-	local worn, seen, pending = {}, nil, false
-	-- The bag's layout waits for this: the weapons a pole replaced reach the bag before they are known as Before fishing.
-	function Model.Settling()
-		return pending
-	end
+	local worn, seen = {}, nil
 	local function Weapons()
 		return {
 			[INVSLOT_MAINHAND] = GetInventoryItemID("player", INVSLOT_MAINHAND),
@@ -775,15 +802,25 @@ local function TrackWeapons()
 			C_Timer.After(0.2, Settle)
 		end
 	end)
+	if not ns.isRetail then
+		ns.OnSettingChanged("beforeFishing", RefreshBags)
+	end
+	Settle()
+end
+
+local function WatchBags()
 	ns.On("BAG_UPDATE_DELAYED", RefreshBags)
 	ns.On("EQUIPMENT_SETS_CHANGED", function()
 		stockSets = nil
 		RefreshBags()
 	end)
 	ns.OnSettingChanged("gearGroups", RefreshBags)
-	ns.OnSettingChanged("beforeFishing", RefreshBags)
 	ns.OnSettingChanged("gearMark", RefreshBags)
-	Settle()
+	if ns.isRetail then
+		RefreshBags()
+	else
+		TrackWeapons()
+	end
 end
 
 ns.Init(function()
@@ -802,5 +839,5 @@ ns.Init(function()
 	ns.HookBagButtons(UpdateMarks, Click)
 
 	InitTooltips()
-	TrackWeapons()
+	WatchBags()
 end)
