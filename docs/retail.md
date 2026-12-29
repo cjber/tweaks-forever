@@ -101,7 +101,7 @@ Blizzard's published source does not establish whether IsMouselooking, Mouselook
 | No screen glow | Adapted | Register only if the client exposes ffxGlow. See CVarDocumentation.lua. |
 | Hide macro names | Shared | Adjust the action button name region in ActionButton.lua. |
 | Type /rl to reload the UI | Shared | The alias calls the game's reload action. See Game.lua. |
-| What's new after an update | Adapted | Use a separate Retail headline. Keep the Forever Gazette history on the camelot load list. See AddOnsDocumentation.lua for version metadata. |
+| What's new after an update | Adapted | Use a separate Retail headline. The Gazette history covers both clients. See AddOnsDocumentation.lua for version metadata. |
 
 ## Chat
 
