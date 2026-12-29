@@ -278,11 +278,15 @@ scenario("with no ground spell learned, the Spell row's text fits its dropdown i
 	for _, code in ipairs({ "deDE", "esES", "esMX", "frFR", "koKR", "ptBR", "ruRU", "zhCN", "zhTW" }) do
 		local ns = { L = {} }
 		local chunk = assert(loadfile("Locales/" .. code .. ".lua"))
-		setfenv(chunk, {
-			GetLocale = function()
-				return code
-			end,
-		})(ADDON, ns)
+		-- The packaged locale is wrapped by the embed step, whose wrapper reads the globals.
+		setfenv(
+			chunk,
+			setmetatable({
+				GetLocale = function()
+					return code
+				end,
+			}, { __index = _G })
+		)(ADDON, ns)
 		text:SetText(assert(ns.L["None learned yet"], code))
 		assert(not text:IsTruncated(), code .. " does not fit: " .. text:GetText())
 	end
