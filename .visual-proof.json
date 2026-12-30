@@ -1,23 +1,23 @@
 {
-  "input_digest": "9eb075f04fdf4dd9a0a1378a492a4ad412513f4dae0338b72b2192090b0dbd71",
-  "runtime_sha256": "9eb075f04fdf4dd9a0a1378a492a4ad412513f4dae0338b72b2192090b0dbd71",
-  "candidate": "3ffc9b086908e2737e6297a6774a3f67d09f804cd4b02da05590b89673d0152a",
-  "client_build": "1.60.1.71619 (Interface 16001)",
+  "input_digest": "e11fa98fa68954487723f1b7a483f3b0d80012b3e580ed6465d5fb72d600d9ec",
+  "runtime_sha256": "e11fa98fa68954487723f1b7a483f3b0d80012b3e580ed6465d5fb72d600d9ec",
+  "candidate": "df2cb29032f6d7e09bbe357f79e9646da8d1d60a4923387ce378825c85f1f92b",
+  "client_build": "1.60.1.71619",
   "tested_artifact": "source-tree",
-  "source_commit": "aec3771553da476c2786d7bc5202d431776e4717",
+  "source_commit": "1117ea86fa34f81f4791e741ae44fafa4c75bc1d",
   "flows": [
     {
-      "name": "future",
+      "name": "window",
       "steps": [
-        "sha256:da7ada70152aa5f2bcb5067e839b5d40acd1cd4ed101c53414586c0602b1f8cd future.lua"
+        "/tweaks"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/62f5db384c93b270be5cc2fbbdc5eaa9/raw/a5207c02282f3283f20077cec268201ae29fe7cd/1-future.png",
-      "sha256": "3e07cf6e562318ecb3f463a1f6b6ee05a6c4bcf8014a31ea3e556f2780c0a97c"
+      "url": "https://gist.githubusercontent.com/cjber/7f68a2e4ca981870ba226e706b2cd354/raw/4f1f3f003c3a6b348c7bdc939a8aa2e8aeb0308b/1-window.png",
+      "sha256": "dd23c3478510af2dfad18e1f78cccd4af3c46b154ff298930baab5dd5381173c"
     }
   ]
 }
