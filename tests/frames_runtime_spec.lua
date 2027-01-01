@@ -67,6 +67,9 @@ local function Run(installed, early, fromEditor)
 	function methods:GetSize()
 		return self.width or 800, self.height or 496
 	end
+	function methods:SetWidth(w)
+		self.width = w
+	end
 	function methods:SetHeight(h)
 		self.height = h
 	end
