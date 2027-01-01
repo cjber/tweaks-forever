@@ -343,9 +343,10 @@ local function RefreshPreview(record)
 	local width, height = 360, 440 -- Placeholder only, until the window has loaded and been sized.
 	local scale = 1
 	if frame then
-		-- The game menu and Retail's professions are 1 unit high or wide until they first open.
+		-- The game menu and Retail's professions are 1 unit high or wide until they first open; the client returns that
+		-- as 1.00003 or so.
 		local frameWidth, frameHeight = frame:GetSize()
-		width, height = frameWidth > 1 and frameWidth or width, frameHeight > 1 and frameHeight or height
+		width, height = frameWidth >= 2 and frameWidth or width, frameHeight >= 2 and frameHeight or height
 		scale = record.scale * frame:GetParent():GetEffectiveScale() / UIParent:GetEffectiveScale()
 		if record.name == "CharacterFrame" and ns.isRetail then
 			width = 540 -- its Character tab, which it opens on; the hidden window keeps a narrower tab's width
@@ -354,7 +355,7 @@ local function RefreshPreview(record)
 			width = (frame --[[@as CharacterFrame]]):IsRightPaneCollapsed() and CHARACTER_FRAME_COLLAPSED_WIDTH
 				or CHARACTER_FRAME_WIDTH
 			height = CHARACTER_FRAME_HEIGHT
-		elseif record.name == "ProfessionsFrame" and frameWidth <= 1 then
+		elseif record.name == "ProfessionsFrame" and frameWidth < 2 then
 			width = 942 -- ProfessionsCraftingPageMixin:GetDesiredPageWidth
 		elseif record.name == "WorldMapFrame" then
 			-- Opened minimized, as the quest log (L) does, with the log beside the map when it is shown.

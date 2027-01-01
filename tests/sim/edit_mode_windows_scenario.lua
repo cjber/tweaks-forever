@@ -33,6 +33,12 @@ local function walk(sim)
 		return frame
 	end
 	G.C_AddOns.LoadAddOn("Blizzard_EditMode")
+	G.C_AddOns.LoadAddOn("Blizzard_Professions")
+	-- The client's own readings before these first open.
+	G.GameMenuFrame:SetHeight(1.000033259)
+	if sim.flavor == "retail" then
+		G.ProfessionsFrame:SetWidth(1.000000119)
+	end
 	sim:input(function()
 		G.ShowUIPanel(G.EditModeManagerFrame)
 	end)
