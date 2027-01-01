@@ -21,10 +21,13 @@ optional `### For addon authors` subsection after a version's player bullets.
 ### Changed
 
 - Ships with the same shared code as your other Forever addons, so they keep working together.
+- **The Abandon quests list is sorted by level.** The lowest quests come first, each with its quest log heading, such as its zone, below the title. Thanks to rainer81.
 - **Double right-click to fish.** Make both clicks in the world while unmounted and out of combat. A click on a bag or menu does not count.
 
 ### Fixed
 
+- **Abandon selected asks for confirmation in its own window.** It names the quests you are about to abandon and stays open when the quest log updates. Thanks to rainer81.
+- **The Windows tab in Edit Mode keeps its checkboxes inside the frame.** The last row is no longer cut in half.
 - **Chat history shows one divider after a reload.** Your saved messages appear above it.
 - **Each whisper tab counts only messages from that person.** Opening the tab from the overflow list or with a gamepad clears the count.
 - **Item icons appear beside item links in loot messages.**

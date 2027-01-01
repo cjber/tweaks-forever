@@ -3,7 +3,7 @@
   "producers": [
     {
       "source": "Quests/QuestLog.lua",
-      "sha256": "2c4f70badd6c4b959995f1d669197109226edeb101948eff32d9a43d1c6809d1",
+      "sha256": "698d69ea368a7b40bfcdea9de62d3bc56bc4f34b9fc555f00cece14c7588716c",
       "review": "Read panel creation, Button helper, every Button caller, the checklist rows, the confirmation dialog, Refresh, RefreshConfirm, event callbacks and the quest-log opener. The panel title and the dialog heading use GameFontNormal. note and the dialog list use GameFontHighlightSmall; Refresh and RefreshConfirm change only their text. Button, open and the dialog's accept and decline inherit SharedButtonSmallTemplate: pinned Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml gives normal GameFontNormal, highlight GameFontHighlight and disabled GameFontDisable through BigRedThreeSliceButtonTemplate and ThreeSliceButtonTemplate. Reviewed those templates and ThreeSliceButtonMixin/UIButtonMixin: no font replacement is configured here. Core/Core.lua FitButton only widens the button. All three font states are bound, including the dialog's Confirm abandon text. Row labels use GameFontHighlightSmall and row headings GameFontDisableSmall, and both show only client text. Dynamic quest titles, quest log headings and client PAGE_NUMBER_WITH_MAX are excluded.",
       "bindings": [
         {
@@ -524,7 +524,7 @@
     },
     {
       "source": "UI/Frames.lua",
-      "sha256": "1418170bea7a96309dd9343000076c926a576a11e75193d20f5429b9790cabee",
+      "sha256": "f9705b17d913f8c4a10728ab091fe45746344ea61737eb85ca95570287ae9261",
       "review": "Read windows table, Label helper, Select, BuildEditor and label/record.label callers; checked all font assignments. Label uses the exact font argument at each reviewed call. Select writes record.label to dialog.Title, created by Label with GameFontHighlightLarge, with no later font changes. Bound explicit editor labels and the translated window labels shown in dialog.Title. Client GlobalStrings and dynamic layout names are excluded. PanelTabButtonTemplate tabs are excluded: client PanelTemplates changes their disabled font after creation. EditMode checkbox labels and selection overlay labels delegate to template mixins and are not covered here; no inferred font is assigned to those separate consumers.",
       "bindings": [
         {
