@@ -75,7 +75,7 @@ Download the zip from [Releases](https://github.com/cjber/tweaks-forever/release
 - `/tweaks report` shows a report to copy into a bug report.
 - `/tweaks issue` shows a filled-in GitHub issue link.
 
-Faster auto loot starts on in both games. On Forever, repairs and junk sales also start on. Translated into German, French, Spanish, Korean, Brazilian Portuguese, Russian and Chinese (machine translated; corrections welcome through the [translation form](https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml)).
+Faster auto loot starts on in both games. On Forever, repairs, junk sales and double right-click fishing also start on. Translated into German, French, Spanish, Korean, Brazilian Portuguese, Russian and Chinese (machine translated; corrections welcome through the [translation form](https://github.com/cjber/tweaks-forever/issues/new?template=translation.yml)).
 
 ## For addon authors
 

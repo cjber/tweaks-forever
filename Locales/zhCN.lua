@@ -53,7 +53,6 @@ L["Alt+Right-click a bag item, or pick Mark junk from a bag's portrait menu, to 
 L["Announce camp benefits"] = "通告营地增益"
 L["At any merchant who repairs, with the cost shown in chat. If you are short, it repairs once what you sell there covers the cost. Hold Shift while a merchant opens to skip it there."] = "在任何可修理的商人处修理，并在聊天框显示费用。钱不够时，等你在那里卖出的物品足够支付后修理一次。打开商人时按住Shift可在该商人处跳过。"
 L["Auction house"] = "拍卖行"
-L["Automatic repairs and junk sales are off by default."] = "默认关闭自动修理和自动出售垃圾。"
 L["Automation"] = "自动化"
 L["Back to map"] = "返回地图"
 L["Before fishing"] = "钓鱼前"
@@ -239,7 +238,6 @@ L["Each segment names its attack. Off, with icons and the band label off too, th
 L["Show the range of attacks in your spellbook. Uncertain ranges appear dim."] = "显示法术书中攻击技能的射程。不确定的范围以暗色显示。"
 L["Spells"] = "法术"
 L["Target a visible quest creature"] = "选中可见的任务生物"
-L["The spellbook no longer offers later ranks of a talent you don't have."] = "法术书不再显示你尚未学会的天赋的后续等级。" -- mt
 L["Show band label"] = "显示区段名称"
 L["Show icons"] = "显示图标"
 L["Show quest item sparkles"] = "显示任务物品闪光"
@@ -304,6 +302,7 @@ L["With Combine Bags on, grouped gear sits together at the top of the bag under 
 L["With Combine Bags on, the reagent bag's slots sit at the bottom of the combined bag, tinted green under a thin rule, instead of in a small window beside it, and the backpack key opens and closes both. Opened on its own from the bag bar, it keeps its own window."] = "开启“组合背包”后，材料包的格子会放在组合背包底部，在一条细线下以绿色着色，而不是放在旁边的小窗口里，行囊按键会同时打开和关闭两者。从背包栏单独打开时，它保留自己的窗口。"
 L["With a rod in your Fishing tool slot, double right-click in the world to cast Fishing. Does nothing in combat or while mounted."] = "在钓鱼工具栏位装备鱼竿后，在游戏世界中双击鼠标右键即可钓鱼。战斗中或骑乘时无效。"
 L["With another addon selling junk, only marked non-grey items are sold here."] = "当其他插件出售垃圾时，这里只出售已标记的非灰色物品。"
+L["WoW Retail support."] = "现已支持魔兽世界正式服。" -- mt
 L["With a fishing pole equipped, double right-click anywhere in the world to cast Fishing. Does nothing in combat or while mounted."] = "装备鱼竿时，在世界中任意位置双击右键即可施放钓鱼。战斗中或骑乘时无效。"
 L["XP per hour on XP bar"] = "经验条上的每小时经验"
 L["XP per hour: %s"] = "每小时经验：%s"
