@@ -115,7 +115,7 @@ See [docs/api.md](api.md) for `TweaksForever.API`, its minor history and its not
 
 **Mark best-selling reward** puts a gold coin on the reward choice that sells to a merchant for the most, counting stacks. A tie, or nothing worth selling, marks none, and it never picks for you.
 
-**Abandon multiple quests** adds an Abandon quests button to the quest log. Select individual quests or Select all, then click Abandon selected and Confirm abandon. Progress and associated quest items are lost. Hidden and non-abandonable quests are excluded; combat prevents abandoning.
+**Abandon multiple quests** adds an Abandon quests button to the quest log. Select individual quests or Select all, then click Abandon selected. A window names the chosen quests; click Confirm abandon there. Progress and associated quest items are lost. Hidden and non-abandonable quests are excluded; combat prevents abandoning.
 
 **Native quest map icons** replaces Questie’s quest-marker artwork with stock pickup, turn-in and objective symbols at readable map/minimap sizes. It keeps Questie’s full marker coverage and tooltips, and leaves its saved settings untouched. Off restores its appearance. QuestieDB is read automatically when installed; the database alone does not draw these markers.
 
