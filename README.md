@@ -126,7 +126,7 @@ Game data comes from [wago.tools](https://wago.tools), [CMaNGOS classic-db](http
 
 <!-- forever-credits:start -->
 
-Thanks to Mouchoir, Sojiro84, SirGooie, NightIsolation, Tinter, jixxor, KiraAkashiya, Danescalis, TechnoHunter, t0mj4nk1ns, Taedas, Anonymous and everyone who reported a bug or asked for a feature.
+Thanks to Mouchoir, Sojiro84, rainer81, SirGooie, NightIsolation, Tinter, jixxor, KiraAkashiya, Danescalis, TechnoHunter, t0mj4nk1ns, Taedas, Anonymous and everyone who reported a bug or asked for a feature.
 
 <!-- forever-credits:end -->
 

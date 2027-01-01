@@ -61,6 +61,8 @@ Credit for the reports and requests behind the addon.
 | t0mj4nk1ns | Dungeon maps open inside the dungeon | Discord; #794 |
 | [Taedas](https://us.forums.blizzard.com/en/wow/t/only-invite-people-at-the-dungeon/2422256) | A Group Finder list only at the dungeon | Blizzard forum thread 2422256; peon.gg request 3 |
 | Anonymous | A small recipe card near a source, with a waypoint action | [peon.gg request 73](https://peon.gg/requests/73) |
+| [rainer81](https://github.com/rainer81) | Abandon selected confirms in its own window (code) | GitHub; PR #883 |
+| [rainer81](https://github.com/rainer81) | Abandon quests list sorted by level (code) | GitHub; PR #884 |
 
 ## Inspired by
 
