@@ -132,6 +132,7 @@ local function Run(installed, early, fromEditor)
 	end
 	function methods:SetLabelText(text)
 		self.label = text
+		self.Label = frame(self)
 	end
 	function methods:SetCallback(fn)
 		self.callback = fn
