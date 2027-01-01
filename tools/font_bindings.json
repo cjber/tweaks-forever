@@ -3,8 +3,8 @@
   "producers": [
     {
       "source": "Quests/QuestLog.lua",
-      "sha256": "5f19e882595adda1462f1e60da682347dc73f36eca9f2c174673a13df4a994ae",
-      "review": "Read panel creation, Button helper, every Button caller, Refresh, event callbacks and the quest-log opener. title uses GameFontNormal; note uses GameFontHighlightSmall and Refresh changes only its text. Button and open inherit SharedButtonSmallTemplate: pinned Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml gives normal GameFontNormal, highlight GameFontHighlight and disabled GameFontDisable through BigRedThreeSliceButtonTemplate and ThreeSliceButtonTemplate. Reviewed those templates and ThreeSliceButtonMixin/UIButtonMixin: no font replacement is configured here. Core/Core.lua FitButton only widens the button. All three font states are bound, including Refresh confirmation text. Dynamic quest titles and client PAGE_NUMBER_WITH_MAX are excluded.",
+      "sha256": "d6e38c649f30bad17a5a149bbff0a70bdf3935a97614103e3330c1abc8a60312",
+      "review": "Read panel creation, Button helper, every Button caller, the checklist rows, the confirmation dialog, Refresh, RefreshConfirm, event callbacks and the quest-log opener. The panel title and the dialog heading use GameFontNormal. note and the dialog list use GameFontHighlightSmall; Refresh and RefreshConfirm change only their text. Button, open and the dialog's accept and decline inherit SharedButtonSmallTemplate: pinned Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml gives normal GameFontNormal, highlight GameFontHighlight and disabled GameFontDisable through BigRedThreeSliceButtonTemplate and ThreeSliceButtonTemplate. Reviewed those templates and ThreeSliceButtonMixin/UIButtonMixin: no font replacement is configured here. Core/Core.lua FitButton only widens the button. All three font states are bound, including the dialog's Confirm abandon text. Row labels use GameFontHighlightSmall and row headings GameFontDisableSmall, and both show only client text. Dynamic quest titles, quest log headings and client PAGE_NUMBER_WITH_MAX are excluded.",
       "bindings": [
         {
           "font": "GameFontNormal",
@@ -12,8 +12,13 @@
           "phrase": "Abandon quests"
         },
         {
+          "font": "GameFontNormal",
+          "widget": "confirmation heading",
+          "phrase": "Abandon quests"
+        },
+        {
           "font": "GameFontHighlightSmall",
-          "widget": "Refresh note",
+          "widget": "confirmation list",
           "phrase": "Abandon these quests? Their progress and associated quest items will be lost."
         },
         {
@@ -113,7 +118,7 @@
         },
         {
           "font": "GameFontNormal",
-          "widget": "Refresh abandon button (normal)",
+          "widget": "confirmation accept button (normal)",
           "phrase": "Confirm abandon (%d)"
         },
         {
@@ -123,7 +128,7 @@
         },
         {
           "font": "GameFontHighlight",
-          "widget": "Refresh abandon button (highlight)",
+          "widget": "confirmation accept button (highlight)",
           "phrase": "Confirm abandon (%d)"
         },
         {
@@ -133,7 +138,7 @@
         },
         {
           "font": "GameFontDisable",
-          "widget": "Refresh abandon button (disabled)",
+          "widget": "confirmation accept button (disabled)",
           "phrase": "Confirm abandon (%d)"
         },
         {
@@ -155,6 +160,21 @@
           "font": "GameFontDisable",
           "widget": "quest-log open button (disabled)",
           "phrase": "Abandon quests"
+        },
+        {
+          "font": "GameFontNormal",
+          "widget": "confirmation decline button (normal)",
+          "phrase": "Cancel"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "confirmation decline button (highlight)",
+          "phrase": "Cancel"
+        },
+        {
+          "font": "GameFontDisable",
+          "widget": "confirmation decline button (disabled)",
+          "phrase": "Cancel"
         }
       ]
     },

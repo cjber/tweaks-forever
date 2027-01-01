@@ -920,43 +920,48 @@ def tooltips(ui):
 
 
 def quest_abandon(ui):
-    canvas, x, y = basic_panel(ui, "Abandon quests", 380, 460)
-    w = 380
+    """Quests/QuestLog.lua's checklist, with its confirmation open over the middle."""
+    small, grey = FONTS["GameFontHighlightSmall"], FONTS["GameFontDisableSmall"]
+    w, h = 380, 520
+    canvas, x, y = basic_panel(ui, "Abandon quests", w, h)
     for label, bx, by, bw in [
         ("Select all", 16, 34, 110),
         ("Clear selection", 132, 34, 130),
-        ("Previous", 16, 334, 110),
-        ("Next", 252, 334, 110),
-        ("Confirm abandon (3)", 16, 420, 210),
-        ("Cancel", 242, 420, 120),
+        ("Previous", 16, 394, 110),
+        ("Next", 252, 394, 110),
+        ("Abandon selected (2)", 16, 480, 210),
+        ("Cancel", 242, 480, 120),
     ]:
         ui_panel_button(canvas, x + bx, y + by, bw, 24, label)
     quests = [
         "[17] Assessing the Threat",
-        "[17] Show of Force",
         "[18] The Price of Shoes",
-        "[21] Blackrock Blockade",
         "[21] Blackrock Menace",
         "[21] Selling Fish",
         "[23] Solomon's Law",
         "[25+] WANTED: Gath'Ilzogg",
     ]
+    chosen = quests[2:4]
     for index, title in enumerate(quests):
-        cy = y + 64 + index * 26
+        cy = y + 64 + index * 32
         canvas.draw(ui.texture("interface/buttons/ui-checkbox-up.blp"), x + 16, cy, 26, 26)
-        if index in (3, 4, 5):
+        if title in chosen:
             canvas.draw(ui.texture("interface/buttons/ui-checkbox-check.blp"), x + 16, cy, 26, 26)
-        canvas.text(x + 44, cy + 7, title, FONTS["GameFontHighlightSmall"])
-    canvas.text(x, y + 340, "Page 1 of 1", FONTS["GameFontHighlightSmall"], justify="CENTER", width=w)
-    lines = wrap_text(
-        canvas,
-        "Abandon these quests? Their progress and associated quest items will be lost.",
-        FONTS["GameFontHighlightSmall"],
-        344,
-    )
+        canvas.text(x + 44, cy + 13 - small.height, title, small)
+        canvas.text(x + 44, cy + 13, "Redridge Mountains", grey)
+    canvas.text(x, y + 400, "Page 1 of 1", small, justify="CENTER", width=w)
+    note = "Choose quests to abandon. Nothing is removed until you confirm."
+    for index, line in enumerate(wrap_text(canvas, note, small, 344)):
+        canvas.text(x + 18, y + 428 + index * small.height, line, small)
+    warning = "Abandon these quests? Their progress and associated quest items will be lost."
+    lines = [*wrap_text(canvas, warning, small, 344), "", *chosen]
+    confirm_height = len(lines) * small.height + 90
+    confirm, cx, cy = basic_panel(ui, "Abandon quests", w, confirm_height)
     for index, line in enumerate(lines):
-        canvas.text(x + 18, y + 368 + index * 12, line, FONTS["GameFontHighlightSmall"])
-    scene(ui, [(canvas, 0, 0)], MARGIN).image.save(OUT / "quests.png")
+        confirm.text(cx + 18, cy + 36 + index * small.height, line, small)
+    ui_panel_button(confirm, cx + 16, cy + confirm_height - 38, 210, 24, "Confirm abandon (2)")
+    ui_panel_button(confirm, cx + w - 136, cy + confirm_height - 38, 120, 24, "Cancel")
+    scene(ui, [(canvas, 0, 0), (confirm, 0, (h - confirm_height) / 2)], MARGIN).image.save(OUT / "quests.png")
 
 
 # Chat: a docked ChatFrame1 with the Chat page's options on. The frame's own chrome is the stock ChatFrame art,

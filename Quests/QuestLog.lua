@@ -31,15 +31,44 @@ ns.Feature({
 local Model = {}
 ns.QuestLog = Model
 
----@return QuestInfo[]
+---@class TFQuestLogEntry
+---@field questID integer
+---@field title string
+---@field level number
+---@field heading string The quest log's own heading: a zone, or a class, profession or other group
+
+---@param a TFQuestLogEntry
+---@param b TFQuestLogEntry
+---@return boolean
+local function LowestLevelFirst(a, b)
+	if a.level ~= b.level then
+		return a.level < b.level
+	elseif a.heading ~= b.heading then
+		return a.heading < b.heading
+	elseif a.title ~= b.title then
+		return a.title < b.title
+	end
+	return a.questID < b.questID
+end
+
+---@return TFQuestLogEntry[]
 function Model.Entries()
-	local entries = {}
+	local entries = {} ---@type TFQuestLogEntry[]
+	local heading = "" -- the log lists each heading before its quests
 	for index = 1, C_QuestLog.GetNumQuestLogEntries() do
 		local info = C_QuestLog.GetInfo(index)
-		if info and not info.isHeader and not info.isHidden and info.questID > 0 then
-			entries[#entries + 1] = info
+		if info and info.isHeader then
+			heading = info.title or ""
+		elseif info and not info.isHidden and info.questID > 0 then
+			entries[#entries + 1] = {
+				questID = info.questID,
+				title = info.title,
+				level = C_QuestLog.GetQuestDifficultyLevel(info.questID) or 0,
+				heading = heading,
+			}
 		end
 	end
+	table.sort(entries, LowestLevelFirst)
 	return entries
 end
 
@@ -62,16 +91,19 @@ function Model.CanAbandon(id)
 end
 
 -- Snapshot IDs, never log indices: removing a quest changes every later index.
+---@param entries TFQuestLogEntry[]
 ---@param selected table<integer, boolean>
----@return integer[]
-function Model.Selection(selected)
-	local ids = {}
-	for _, info in ipairs(Model.Entries()) do
+---@return integer[] ids
+---@return string[] titles The same quests, as the confirmation names them
+function Model.Selection(entries, selected)
+	local ids, titles = {}, {}
+	for _, info in ipairs(entries) do
 		if selected[info.questID] and Model.CanAbandon(info.questID) then
 			ids[#ids + 1] = info.questID
+			titles[#titles + 1] = ns.QuestTitle(info.questID, info.title)
 		end
 	end
-	return ids
+	return ids, titles
 end
 
 ---@param ids integer[]
@@ -162,7 +194,7 @@ ns.Init(function()
 	panel.CloseButton:SetScript("OnClick", function()
 		panel:Hide()
 	end)
-	panel:SetSize(380, 460)
+	panel:SetSize(380, 520)
 	panel:SetPoint("CENTER")
 	panel:SetFrameStrata("DIALOG")
 	panel:Hide()
@@ -170,9 +202,12 @@ ns.Init(function()
 	title:SetPoint("TOP", 0, -7)
 	title:SetText(L["Abandon quests"])
 	local selected, page = {}, 1
-	local pending ---@type integer[]?
+	local confirming = false
+	local entries = {} ---@type TFQuestLogEntry[] as the last Refresh read them
 	local rows = {} ---@type CheckButton[]
+	local headings = {} ---@type FontString[]
 	local PAGE_SIZE = 10
+	local ROW_HEIGHT = 32 -- two lines of the small font, which is 15 high in Chinese
 	local Refresh
 	---@param text string
 	---@param x number
@@ -189,62 +224,70 @@ ns.Init(function()
 		return button
 	end
 	local selectAll = Button(L["Select all"], 16, -34, 110, function()
-		for _, info in ipairs(Model.Entries()) do
+		for _, info in ipairs(entries) do
 			selected[info.questID] = Model.CanAbandon(info.questID)
 		end
-		pending = nil
+		confirming = false
 		Refresh()
 	end)
 	local clear = Button(L["Clear selection"], 132, -34, 130, function()
-		selected, pending = {}, nil
+		selected, confirming = {}, false
 		Refresh()
 	end)
 	-- Beside Select all, however wide its label made it.
 	clear:ClearAllPoints()
 	clear:SetPoint("LEFT", selectAll, "RIGHT", 6, 0)
 	local note = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	note:SetPoint("TOPLEFT", 18, -368)
+	note:SetPoint("TOPLEFT", 18, -428)
 	note:SetSize(344, 42)
 	note:SetJustifyH("LEFT")
-	local abandon = Button(L["Abandon selected"], 16, -420, 210, function()
-		pending = Model.Selection(selected)
+	local abandon = Button(L["Abandon selected"], 16, -480, 210, function()
+		confirming = true
 		Refresh()
 	end)
-	Button(L["Cancel"], 242, -420, 120, function()
+	Button(L["Cancel"], 242, -480, 120, function()
 		panel:Hide()
 	end)
-	Button(L["Previous"], 16, -334, 110, function()
+	Button(L["Previous"], 16, -394, 110, function()
 		page = math.max(1, page - 1)
 		Refresh()
 	end)
-	Button(L["Next"], 252, -334, 110, function()
+	Button(L["Next"], 252, -394, 110, function()
 		page = page + 1
 		Refresh()
 	end)
 	local pages = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	pages:SetPoint("TOP", 0, -340)
+	pages:SetPoint("TOP", 0, -400)
 	for index = 1, PAGE_SIZE do
 		local row = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
 		row:SetSize(26, 26)
-		row:SetHitRectInsets(0, -312, 0, 0)
-		row:SetPoint("TOPLEFT", 16, -64 - (index - 1) * 26)
+		row:SetHitRectInsets(0, -312, -3, -3)
+		row:SetPoint("TOPLEFT", 16, -64 - (index - 1) * ROW_HEIGHT)
 		local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		label:SetPoint("LEFT", row, "RIGHT", 2, 0)
+		label:SetPoint("BOTTOMLEFT", row, "RIGHT", 2, 0)
 		label:SetWidth(310)
 		label:SetJustifyH("LEFT")
+		label:SetWordWrap(false)
 		row:SetFontString(label)
+		local heading = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+		heading:SetPoint("TOPLEFT", row, "RIGHT", 2, 0)
+		heading:SetWidth(310)
+		heading:SetJustifyH("LEFT")
+		heading:SetWordWrap(false)
+		headings[index] = heading
 		row:SetScript("OnClick", function()
-			local info = Model.Entries()[(page - 1) * PAGE_SIZE + index]
+			local info = entries[(page - 1) * PAGE_SIZE + index]
 			if info then
 				selected[info.questID] = row:GetChecked()
 			end
-			pending = nil
+			confirming = false
 			Refresh()
 		end)
 		rows[index] = row
 	end
-	-- The confirmation is a dialog of its own over the checklist. It keeps the IDs chosen when it opened, so the quest
-	-- log updating behind it doesn't take it away.
+	-- The confirmation is a dialog of its own over the checklist. A quest log update behind it leaves it open, naming
+	-- and counting only the quests that Confirm abandon would still remove.
+	local chosen = {} ---@type integer[] the quests it names
 	local confirm = CreateFrame("Frame", nil, panel, "BasicFrameTemplateWithInset")
 	confirm:SetFrameStrata("FULLSCREEN_DIALOG")
 	confirm:SetPoint("CENTER")
@@ -259,7 +302,7 @@ ns.Init(function()
 	list:SetWidth(344)
 	list:SetJustifyH("LEFT")
 	local function Dismiss()
-		pending = nil
+		confirming = false
 		Refresh()
 	end
 	confirm.CloseButton:SetScript("OnClick", Dismiss)
@@ -267,11 +310,8 @@ ns.Init(function()
 	accept:SetSize(210, 24)
 	accept:SetPoint("BOTTOMLEFT", 16, 14)
 	accept:SetScript("OnClick", function()
-		local ids = pending
-		selected, pending = {}, nil
-		if ids then
-			Model.Abandon(ids)
-		end
+		selected, confirming = {}, false
+		Model.Abandon(chosen)
 		Refresh()
 	end)
 	local decline = CreateFrame("Button", nil, confirm, "SharedButtonSmallTemplate")
@@ -280,30 +320,25 @@ ns.Init(function()
 	decline:SetText(L["Cancel"])
 	ns.FitButton(decline, 120)
 	decline:SetScript("OnClick", Dismiss)
-	local function RefreshConfirm()
-		if not pending or #pending == 0 or InCombatLockdown() then
-			pending = nil
+	---@param titles string[]
+	local function RefreshConfirm(titles)
+		confirming = confirming and #chosen > 0 and not InCombatLockdown()
+		if not confirming then
 			confirm:Hide()
 			return
 		end
-		local lines = { L["Abandon these quests? Their progress and associated quest items will be lost."], "" }
-		local chosen = {} ---@type table<integer, boolean>
-		for _, id in ipairs(pending) do
-			chosen[id] = true
-		end
-		for _, info in ipairs(Model.Entries()) do
-			if chosen[info.questID] then
-				lines[#lines + 1] = ns.QuestTitle(info.questID, info.title)
-			end
-		end
-		list:SetText(table.concat(lines, "\n"))
-		accept:SetText(L["Confirm abandon (%d)"]:format(#pending))
+		list:SetText(
+			L["Abandon these quests? Their progress and associated quest items will be lost."]
+				.. "\n\n"
+				.. table.concat(titles, "\n")
+		)
+		accept:SetText(L["Confirm abandon (%d)"]:format(#chosen))
 		ns.FitButton(accept, 210)
 		confirm:SetHeight(list:GetStringHeight() + 90)
 		confirm:Show()
 	end
 	Refresh = function()
-		local entries = Model.Entries()
+		entries = Model.Entries()
 		local count = math.max(1, math.ceil(#entries / PAGE_SIZE))
 		page = math.min(page, count)
 		pages:SetText(PAGE_NUMBER_WITH_MAX:format(page, count))
@@ -312,20 +347,22 @@ ns.Init(function()
 			row:SetShown(info ~= nil)
 			if info then
 				row:SetText(ns.QuestTitle(info.questID, info.title))
+				headings[index]:SetText(info.heading)
 				row:SetChecked(not not selected[info.questID])
 				row:SetEnabled(not InCombatLockdown() and Model.CanAbandon(info.questID))
 				Tint(row, info.questID)
 			end
 		end
-		local ids = Model.Selection(selected)
-		abandon:SetEnabled(#ids > 0 and not InCombatLockdown())
-		abandon:SetText(L["Abandon selected (%d)"]:format(#ids))
+		local titles
+		chosen, titles = Model.Selection(entries, selected)
+		abandon:SetEnabled(#chosen > 0 and not InCombatLockdown())
+		abandon:SetText(L["Abandon selected (%d)"]:format(#chosen))
 		ns.FitButton(abandon, 210)
 		note:SetText(L["Choose quests to abandon. Nothing is removed until you confirm."])
-		RefreshConfirm()
+		RefreshConfirm(titles)
 	end
 	panel:SetScript("OnHide", function()
-		selected, pending, page = {}, nil, 1
+		selected, confirming, page = {}, false, 1
 		confirm:Hide()
 	end)
 	panel:SetScript("OnShow", Refresh)
