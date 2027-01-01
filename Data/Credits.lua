@@ -20,6 +20,8 @@ ns.Credits = {
 		{ name = "t0mj4nk1ns", what = "Dungeon maps open inside the dungeon" },
 		{ name = "Taedas", what = "A Group Finder list only at the dungeon" },
 		{ name = "Anonymous", what = "A small recipe card near a source, with a waypoint action" },
+		{ name = "rainer81", what = "Abandon selected confirms in its own window (code)" },
+		{ name = "rainer81", what = "Abandon quests list sorted by level (code)" },
 	},
 	inspired = {
 		{ name = "Polestar by Fitz", what = "Ideas for many features" },

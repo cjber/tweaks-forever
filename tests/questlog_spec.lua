@@ -26,6 +26,8 @@ local log = {
 }
 local selected, target, combat, cvar = 102, nil, false, false
 local abandoned = {}
+local levels = { [101] = 19, [104] = 25 }
+local reads = 0
 local function Find(id)
 	for index, info in ipairs(log) do
 		if info.questID == id then
@@ -46,6 +48,7 @@ local env = setmetatable({
 	end,
 	C_QuestLog = {
 		GetNumQuestLogEntries = function()
+			reads = reads + 1
 			return #log
 		end,
 		GetInfo = function(index)
@@ -72,7 +75,7 @@ local env = setmetatable({
 			table.remove(log, assert(Find(target)))
 		end,
 		GetQuestDifficultyLevel = function(id)
-			return id == 101 and 19 or 0
+			return levels[id] or 0
 		end,
 	},
 }, { __index = _G })
@@ -93,8 +96,11 @@ settings.questLevels()
 assert(not cvar)
 local model = ns.QuestLog
 assert(#model.Entries() == 3, "headers and hidden quests never offered")
-local ids = model.Selection({ [101] = true, [102] = true, [103] = true, [104] = true, [999] = true })
+local ids, titles =
+	model.Selection(model.Entries(), { [101] = true, [102] = true, [103] = true, [104] = true, [999] = true })
 assert(table.concat(ids, ",") == "101,104", "only current visible abandonable selections")
+assert(table.concat(titles, ",") == "First,Last", "the titles name exactly the selected IDs")
+assert(Find(101) < Find(104), "abandoning the first quest moves the second one's log index")
 combat = true
 model.Abandon(ids)
 assert(#abandoned == 0, "no changes in combat")
@@ -113,6 +119,8 @@ for _, name in ipairs({
 	"SetFrameStrata",
 	"SetJustifyH",
 	"SetWidth",
+	"SetHeight",
+	"EnableMouse",
 	"SetHitRectInsets",
 	"SetFontString",
 	"HookScript",
@@ -122,6 +130,9 @@ for _, name in ipairs({
 end
 function methods:SetPoint(...)
 	self.point = { ... }
+end
+function methods:SetWordWrap(wrap)
+	self.wrap = wrap
 end
 function methods:ClearAllPoints()
 	self.point = nil
@@ -143,6 +154,12 @@ function methods:SetShown(shown)
 end
 function methods:Hide()
 	self:SetShown(false)
+end
+function methods:Show()
+	self:SetShown(true)
+end
+function methods.GetStringHeight()
+	return 40
 end
 function methods:IsShown()
 	return self.shown
@@ -183,9 +200,9 @@ local quests = Frame()
 quests.level = 3
 local scroll = Frame(quests)
 scroll.level = 5
-local function Button(text)
+local function Button(text, parent)
 	for _, frame in ipairs(frames) do
-		if frame.text == text and frame.scripts.OnClick then
+		if frame.text == text and frame.scripts.OnClick and (not parent or frame.parent == parent) then
 			return frame
 		end
 	end
@@ -216,8 +233,29 @@ env.QuestFrame = Frame()
 env.QuestFrame:Hide()
 env.hooksecurefunc = function() end
 env.PAGE_NUMBER_WITH_MAX = "%d / %d"
-ns.On = function() end
-log = { { title = "First", questID = 101 }, { title = "Last", questID = 104 } }
+local events = {}
+ns.On = function(event, fn)
+	events[event] = fn
+end
+log = {
+	{ isHeader = true, title = "Westfall", questID = 0 },
+	{ title = "Last", questID = 104 },
+	{ title = "First", questID = 101 },
+	{ title = "Anvil", questID = 107 },
+	{ isHeader = true, title = "Mage", questID = 0 },
+	{ title = "Same", questID = 106 },
+	{ title = "Same", questID = 105 },
+	{ title = "Early", questID = 108 },
+}
+local order = {}
+for index, entry in ipairs(model.Entries()) do
+	order[index] = entry.questID .. " " .. entry.heading
+end
+assert(
+	table.concat(order, ", ") == "108 Mage, 105 Mage, 106 Mage, 107 Westfall, 101 Westfall, 104 Westfall",
+	"lowest level first, then heading, title and ID"
+)
+log = { log[1], log[2], log[3] }
 init[2]()
 local open = Button("Abandon quests")
 -- The world map hides the quest list and shows one quest's details in its place; the button belongs to the list
@@ -250,16 +288,84 @@ assert(panel.CloseButton, "the checklist owns the template's close button")
 panel.CloseButton.scripts.OnClick(panel.CloseButton)
 assert(not panel.shown, "the close button hides the checklist")
 Click(open)
+-- Each row holds its title and heading on one line each, above and below the checkbox's middle. The small font is 15
+-- units high in Chinese, so rows closer than 30 would overlap, and a wrapping title would spill into the next row.
+local first, second = Button("First", panel), Button("Last", panel)
+assert(first.point[3] - second.point[3] >= 30, "two lines of the tallest small font fit a row")
+local lines = {}
+for _, frame in ipairs(frames) do
+	if frame.parent == first and frame.point then
+		lines[#lines + 1] = frame
+	end
+end
+assert(#lines == 2 and lines[2].text == "Westfall", "the quest log's heading shows below the title")
+assert(lines[1].wrap == false and lines[2].wrap == false, "a long title or heading never wraps")
+assert(lines[1].point[1] == "BOTTOMLEFT" and lines[2].point[1] == "TOPLEFT", "the lines meet at the row's middle")
 Click(selectAll)
 Click(Button("Abandon selected (2)"))
-assert(Button("Confirm abandon (2)") and #abandoned == 2, "first click only requests confirmation")
-Click(Button("Cancel"))
-assert(not panel.shown and #abandoned == 2, "cancel never abandons quests")
+local accept = Button("Confirm abandon (2)")
+local confirm = accept.parent
+assert(confirm.shown and #abandoned == 2, "the first click only opens the confirmation")
+local function Named()
+	for _, frame in ipairs(frames) do
+		if frame.parent == confirm and frame.text and frame.text:find("^Abandon these quests?") then
+			return frame.text:match("\n\n(.*)")
+		end
+	end
+end
+assert(Named() == "First\nLast", "the confirmation names the chosen quests")
+reads = 0
+events.QUEST_LOG_UPDATE()
+assert(confirm.shown, "a quest log update leaves the confirmation open")
+assert(reads == 1, "one refresh reads the quest log once")
+confirm.CloseButton.scripts.OnClick(confirm.CloseButton)
+assert(not confirm.shown and panel.shown and #abandoned == 2, "closing the confirmation never abandons quests")
+Click(Button("Abandon selected (2)"))
+assert(confirm.shown, "closing the confirmation keeps the selection")
+assert(confirm.point[1] == "BOTTOM" and confirm.point[3] >= 40, "a double-click never reaches Confirm abandon")
+confirm.CloseButton.scripts.OnClick(confirm.CloseButton)
+log[2].isHidden = true
+events.QUEST_LOG_UPDATE()
+Click(Button("Abandon selected (1)"))
+log[2].isHidden = nil
+events.QUEST_LOG_UPDATE()
+assert(Named() == "First", "a quest that comes back never joins an open confirmation")
+confirm.CloseButton.scripts.OnClick(confirm.CloseButton)
+Click(selectAll)
+Click(Button("Abandon selected (2)"))
+combat = true
+events.PLAYER_REGEN_DISABLED()
+assert(not confirm.shown and #abandoned == 2, "combat closes the confirmation")
+combat = false
+events.PLAYER_REGEN_ENABLED()
+assert(not confirm.shown, "the confirmation stays closed after combat")
+Click(Button("Abandon selected (2)"))
+Click(Button("Cancel", confirm))
+assert(not confirm.shown and panel.shown and #abandoned == 2, "the confirmation's Cancel returns to the checklist")
+Click(Button("Abandon selected (2)"))
+Click(Button("Cancel", panel))
+assert(not panel.shown and not confirm.shown and #abandoned == 2, "cancel never abandons quests")
 Click(open)
 assert(
 	Button("Abandon selected (0)").enabled == false and Button("Abandon selected (0)").fitted == 210,
 	"reopening clears the selection and pending confirmation"
 )
+Click(selectAll)
+Click(Button("Abandon selected (2)"))
+-- A quest that leaves the log behind the confirmation leaves its names, its count and what it abandons together.
+log[3].isHidden = true
+events.QUEST_LOG_UPDATE()
+assert(Named() == "Last" and accept.text == "Confirm abandon (1)", "only the quest still offered is named and counted")
+log[2].isHidden = true
+events.QUEST_LOG_UPDATE()
+assert(not confirm.shown and panel.shown and #abandoned == 2, "the confirmation closes when no quest is left")
+log[2].isHidden = nil
+events.QUEST_LOG_UPDATE()
+assert(not confirm.shown, "a quest that returns does not reopen the confirmation")
+Click(Button("Abandon selected (1)"))
+Click(accept)
+assert(table.concat(abandoned, ",", 3) == "104", "confirming abandons exactly the named quest")
+assert(not confirm.shown and panel.shown, "confirming returns to the checklist")
 -- With the feature off, the list keeps the game's own size and the button leaves with the footer.
 features.bulkAbandon.default = false
 settings.bulkAbandon()
