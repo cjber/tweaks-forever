@@ -340,16 +340,20 @@ local function RefreshPreview(record)
 		return
 	end
 	local frame, position = record.frame, Position(record)
-	local width, height = 360, 440 -- Placeholder only, until the window's addon has loaded.
+	local width, height = 360, 440 -- Placeholder only, until the window has loaded and been sized.
 	local scale = 1
 	if frame then
-		width, height = frame:GetSize()
+		-- The game menu and Retail's professions are 1 unit high or wide until they first open.
+		local frameWidth, frameHeight = frame:GetSize()
+		width, height = frameWidth > 1 and frameWidth or width, frameHeight > 1 and frameHeight or height
 		scale = record.scale * frame:GetParent():GetEffectiveScale() / UIParent:GetEffectiveScale()
 		if record.name == "CharacterFrame" and not ns.isRetail then
 			-- Camelot applies these dimensions only on opening; its inherited XML size is smaller.
 			width = (frame --[[@as CharacterFrame]]):IsRightPaneCollapsed() and CHARACTER_FRAME_COLLAPSED_WIDTH
 				or CHARACTER_FRAME_WIDTH
 			height = CHARACTER_FRAME_HEIGHT
+		elseif record.name == "ProfessionsFrame" and frameWidth <= 1 then
+			width = 942 -- ProfessionsCraftingPageMixin:GetDesiredPageWidth
 		elseif record.name == "WorldMapFrame" then
 			-- Opened minimized, as the quest log (L) does, with the log beside the map when it is shown.
 			local map = frame --[[@as WorldMapFrame]]

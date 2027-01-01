@@ -60,6 +60,7 @@ local function walk(sim)
 		local shown = 0
 		for _, frame in ipairs({ G.UIParent:GetChildren() }) do
 			if frame.Selection and not frame.system and frame:IsVisible() then
+				assert(frame:GetWidth() > 100 and frame:GetHeight() > 100, "a preview is large enough to grab")
 				shown = shown + 1
 			end
 		end
