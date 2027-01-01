@@ -471,11 +471,11 @@ def editmode(ui):
     ix, iy, iw, ih = x + 25, y + 84, w - 50, h - 84 - 24
     draw_nine_slice(canvas, unique_corners_layout("OptionsFrame"), ix, iy, iw, ih)
     canvas.text(ix + 10, iy + 8, "Windows", normal_large)
-    # ScrollFrameTemplate (4, -36) to (-24, 6); its MinimalScrollBar at TOPRIGHT (6, 2) to BOTTOMRIGHT (6, 5).
-    sx, sy, sw, sh = ix + 4, iy + 36, iw - 28, ih - 42
+    # ScrollFrameTemplate (14, -36) to (-34, 20); its MinimalScrollBar at TOPRIGHT (6, 2) to BOTTOMRIGHT (6, 5).
+    sx, sy, sw, sh = ix + 14, iy + 36, iw - 48, ih - 56
     rows = ui.canvas(sw, sh)
     for index, label in enumerate(labels):
-        edit_mode_checkbox(rows, index % 2 * 215, index // 2 * 32, label, checked=index == 0)
+        edit_mode_checkbox(rows, index % 2 * 205, index // 2 * 32, label, checked=index == 0)
     canvas.paste(rows, sx, sy)
     content = (len(labels) + 1) // 2 * 32
     minimal_scrollbar(canvas, sx + sw + 6, sy - 2, sh + 2 - 5, visible=sh / content)
@@ -932,7 +932,8 @@ def quest_abandon(ui):
         ("Abandon selected (2)", 16, 480, 210),
         ("Cancel", 242, 480, 120),
     ]:
-        ui_panel_button(canvas, x + bx, y + by, bw, 24, label)
+        state = "disabled" if label in ("Previous", "Next") else "normal"  # one page
+        ui_panel_button(canvas, x + bx, y + by, bw, 24, label, state=state)
     quests = [
         "[17] Assessing the Threat",
         "[18] The Price of Shoes",

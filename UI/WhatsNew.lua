@@ -19,12 +19,8 @@ ns.Feature({
 -- core sync's maintenance entry has no headline, so these stay on the release before it: an update to a maintenance
 -- version says nothing new but still moves the remembered version on. Rewrite both lines for each release that has a
 -- headline (whatsnew_spec checks them against CHANGELOG.md).
-ns.WHATS_NEW_VERSION = "2.10.2"
-if ns.isRetail then
-	ns.WHATS_NEW = L["Automatic repairs and junk sales are off by default."]
-else
-	ns.WHATS_NEW = L["The spellbook no longer offers later ranks of a talent you don't have."]
-end
+ns.WHATS_NEW_VERSION = "2.11.0"
+ns.WHATS_NEW = L["WoW Retail support."]
 
 -- The packager's placeholder, left as is in a dev checkout.
 local UNPACKAGED = "@" .. "project-version@"

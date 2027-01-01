@@ -53,7 +53,6 @@ L["Alt+Right-click a bag item, or pick Mark junk from a bag's portrait menu, to 
 L["Announce camp benefits"] = "캠핑 혜택 알림"
 L["At any merchant who repairs, with the cost shown in chat. If you are short, it repairs once what you sell there covers the cost. Hold Shift while a merchant opens to skip it there."] = "수리가 가능한 상인에게서 수리하고 비용을 대화창에 표시합니다. 돈이 모자라면 그 상인에게 판 금액으로 비용이 채워질 때 한 번 수리합니다. 상인 창이 열릴 때 Shift를 누르고 있으면 그 상인에서는 건너뜁니다."
 L["Auction house"] = "경매장"
-L["Automatic repairs and junk sales are off by default."] = "자동 수리와 잡동사니 자동 판매는 기본적으로 꺼져 있습니다."
 L["Automation"] = "자동화"
 L["Back to map"] = "지도로 돌아가기"
 L["Before fishing"] = "낚시 전"
@@ -239,7 +238,6 @@ L["Each segment names its attack. Off, with icons and the band label off too, th
 L["Show the range of attacks in your spellbook. Uncertain ranges appear dim."] = "주문책에 있는 공격 기술의 사거리를 표시합니다. 불확실한 구간은 흐리게 표시됩니다."
 L["Spells"] = "주문"
 L["Target a visible quest creature"] = "보이는 퀘스트 몬스터 선택"
-L["The spellbook no longer offers later ranks of a talent you don't have."] = "배우지 않은 특성의 상위 레벨이 더 이상 마법책에 표시되지 않습니다." -- mt
 L["Show band label"] = "구간 이름 표시"
 L["Show icons"] = "아이콘 표시"
 L["Show quest item sparkles"] = "퀘스트 물체 반짝임 표시"
@@ -304,6 +302,7 @@ L["With Combine Bags on, grouped gear sits together at the top of the bag under 
 L["With Combine Bags on, the reagent bag's slots sit at the bottom of the combined bag, tinted green under a thin rule, instead of in a small window beside it, and the backpack key opens and closes both. Opened on its own from the bag bar, it keeps its own window."] = "가방 통합을 켜면 재료 가방 칸이 옆의 작은 창 대신 통합 가방 맨 아래에 얇은 선 아래 초록빛으로 들어가고, 배낭 키가 둘을 함께 열고 닫습니다. 가방 바에서 따로 열면 자체 창을 유지합니다."
 L["With a rod in your Fishing tool slot, double right-click in the world to cast Fishing. Does nothing in combat or while mounted."] = "낚시 도구 칸에 낚싯대를 장착하고 게임 화면에서 오른쪽 버튼을 두 번 클릭하면 낚시합니다. 전투 중이거나 탈것을 타고 있으면 작동하지 않습니다."
 L["With another addon selling junk, only marked non-grey items are sold here."] = "다른 애드온이 잡동사니를 판매하면 여기서는 표시한 회색 외 아이템만 판매합니다."
+L["WoW Retail support."] = "WoW 정식 서버를 지원합니다." -- mt
 L["With a fishing pole equipped, double right-click anywhere in the world to cast Fishing. Does nothing in combat or while mounted."] = "낚싯대를 장착한 상태에서 세상 어디든 두 번 오른쪽 클릭하면 낚시를 시전합니다. 전투 중이나 탈것을 탄 상태에서는 작동하지 않습니다."
 L["XP per hour on XP bar"] = "경험치 바에 시간당 경험치"
 L["XP per hour: %s"] = "시간당 경험치: %s"

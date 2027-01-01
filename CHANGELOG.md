@@ -10,6 +10,29 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [2.11.0] - 2027-01-01
+
+<!-- discord-image: docs/screenshots/nameplates.png -->
+
+### Added
+
+- **WoW Retail support.** Use one download for WoW Retail and WoW: Forever. On Retail, turn on automatic repairs and junk sales separately in Bags and vendors. Hold Shift when you open a merchant to skip both.
+
+### Changed
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+- **The Abandon quests list is sorted by level.** The lowest quests come first, each with its quest log heading, such as its zone, below the title. Thanks to rainer81.
+- **Double right-click to fish.** Make both clicks in the world while unmounted and out of combat. A click on a bag or menu does not count.
+
+### Fixed
+
+- **Abandon selected asks for confirmation in its own window.** It names the quests you are about to abandon and stays open when the quest log updates. Thanks to rainer81.
+- **The Windows tab in Edit Mode keeps its checkboxes inside the frame.** The last row is no longer cut in half.
+- **Chat history shows one divider after a reload.** Your saved messages appear above it.
+- **Each whisper tab counts only messages from that person.** Opening the tab from the overflow list or with a gamepad clears the count.
+- **Item icons appear beside item links in loot messages.**
+- **Quest keys stop working when you turn them off.** In combat, the change takes effect when combat ends.
+
 ## [2.10.2] - 2026-12-29
 
 ### Fixed

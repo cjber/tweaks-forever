@@ -53,7 +53,6 @@ L["Alt+Right-click a bag item, or pick Mark junk from a bag's portrait menu, to 
 L["Announce camp benefits"] = "Lagervorteile ansagen"
 L["At any merchant who repairs, with the cost shown in chat. If you are short, it repairs once what you sell there covers the cost. Hold Shift while a merchant opens to skip it there."] = "Bei jedem Händler, der repariert, mit den Kosten im Chat. Reicht Euer Gold nicht, wird einmal repariert, sobald das, was Ihr dort verkauft, die Kosten deckt. Haltet beim Öffnen eines Händlers Umschalt gedrückt, um es dort zu überspringen."
 L["Auction house"] = "Auktionshaus"
-L["Automatic repairs and junk sales are off by default."] = "Automatische Reparaturen und Plunderverkauf sind standardmäßig aus."
 L["Automation"] = "Automatisierung"
 L["Back to map"] = "Zurück zur Karte"
 L["Before fishing"] = "Vor dem Angeln"
@@ -239,7 +238,6 @@ L["Each segment names its attack. Off, with icons and the band label off too, th
 L["Show the range of attacks in your spellbook. Uncertain ranges appear dim."] = "Zeigt die Reichweite der Angriffe im Zauberbuch. Unsichere Bereiche sind blasser."
 L["Spells"] = "Zauber"
 L["Target a visible quest creature"] = "Sichtbare Questkreatur anvisieren"
-L["The spellbook no longer offers later ranks of a talent you don't have."] = "Das Zauberbuch bietet keine höheren Ränge eines Talents mehr an, das Ihr nicht habt." -- mt
 L["Show band label"] = "Bereichsnamen anzeigen"
 L["Show icons"] = "Symbole anzeigen"
 L["Show quest item sparkles"] = "Funkeln an Questobjekten zeigen"
@@ -304,6 +302,7 @@ L["With Combine Bags on, grouped gear sits together at the top of the bag under 
 L["With Combine Bags on, the reagent bag's slots sit at the bottom of the combined bag, tinted green under a thin rule, instead of in a small window beside it, and the backpack key opens and closes both. Opened on its own from the bag bar, it keeps its own window."] = "Mit „Taschen kombinieren“ liegen die Plätze der Reagenzientasche unten in der kombinierten Tasche, grün getönt unter einer dünnen Linie, statt in einem kleinen Fenster daneben, und die Rucksacktaste öffnet und schließt beide. Allein über die Taschenleiste geöffnet, behält sie ihr eigenes Fenster."
 L["With a rod in your Fishing tool slot, double right-click in the world to cast Fishing. Does nothing in combat or while mounted."] = "Mit einer Angel im Werkzeugplatz für Angeln werft Ihr per doppeltem Rechtsklick in die Welt aus. Im Kampf oder auf einem Reittier ohne Wirkung."
 L["With another addon selling junk, only marked non-grey items are sold here."] = "Wenn ein anderes Addon Plunder verkauft, werden hier nur markierte nicht-graue Gegenstände verkauft."
+L["WoW Retail support."] = "Unterstützung für WoW Retail." -- mt
 L["With a fishing pole equipped, double right-click anywhere in the world to cast Fishing. Does nothing in combat or while mounted."] = "Mit angelegter Angelrute irgendwo in der Welt doppelt rechtsklicken, um zu angeln. Wirkt nicht im Kampf oder beritten."
 L["XP per hour on XP bar"] = "EP/Stunde auf der EP-Leiste"
 L["XP per hour: %s"] = "EP pro Stunde: %s"

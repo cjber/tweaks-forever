@@ -53,7 +53,6 @@ L["Alt+Right-click a bag item, or pick Mark junk from a bag's portrait menu, to 
 L["Announce camp benefits"] = "Сообщать о бонусах лагеря"
 L["At any merchant who repairs, with the cost shown in chat. If you are short, it repairs once what you sell there covers the cost. Hold Shift while a merchant opens to skip it there."] = "У любого торговца, который чинит, со стоимостью в чате. Если денег не хватает, ремонт выполняется, как только проданное там покроет стоимость. Удерживайте Shift при открытии торговца, чтобы пропустить его."
 L["Auction house"] = "Аукционный дом"
-L["Automatic repairs and junk sales are off by default."] = "Автоматический ремонт и продажа хлама по умолчанию выключены."
 L["Automation"] = "Автоматизация"
 L["Back to map"] = "Назад к карте"
 L["Before fishing"] = "До рыбалки"
@@ -239,7 +238,6 @@ L["Each segment names its attack. Off, with icons and the band label off too, th
 L["Show the range of attacks in your spellbook. Uncertain ranges appear dim."] = "Показывает дальность атак из книги заклинаний. Неопределённые участки затемнены."
 L["Spells"] = "Заклинания"
 L["Target a visible quest creature"] = "Выбрать видимое существо задания"
-L["The spellbook no longer offers later ranks of a talent you don't have."] = "Книга заклинаний больше не предлагает следующие уровни таланта, которого у вас нет." -- mt
 L["Show band label"] = "Показывать название зоны"
 L["Show icons"] = "Показывать значки"
 L["Show quest item sparkles"] = "Показывать блеск предметов заданий"
@@ -304,6 +302,7 @@ L["With Combine Bags on, grouped gear sits together at the top of the bag under 
 L["With Combine Bags on, the reagent bag's slots sit at the bottom of the combined bag, tinted green under a thin rule, instead of in a small window beside it, and the backpack key opens and closes both. Opened on its own from the bag bar, it keeps its own window."] = "При включенной настройке «Объединить сумки» ячейки сумки с реагентами располагаются внизу общей сумки, с зеленым оттенком под тонкой чертой, а не в маленьком окне рядом, и клавиша рюкзака открывает и закрывает обе. Открытая отдельно с панели сумок, она сохраняет свое окно."
 L["With a rod in your Fishing tool slot, double right-click in the world to cast Fishing. Does nothing in combat or while mounted."] = "Если удочка в ячейке инструмента рыбной ловли, дважды щёлкните правой кнопкой мыши в игровом мире, чтобы забросить удочку. Не работает в бою или верхом."
 L["With another addon selling junk, only marked non-grey items are sold here."] = "Если хлам продаёт другой аддон, здесь продаются только отмеченные не серые предметы."
+L["WoW Retail support."] = "Поддержка WoW Retail." -- mt
 L["With a fishing pole equipped, double right-click anywhere in the world to cast Fishing. Does nothing in combat or while mounted."] = "С надетой удочкой сделайте двойной правый щелчок в любом месте мира, чтобы начать рыбную ловлю. Не действует в бою и верхом."
 L["XP per hour on XP bar"] = "Опыт в час на полосе опыта"
 L["XP per hour: %s"] = "Опыт в час: %s"

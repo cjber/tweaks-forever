@@ -314,6 +314,7 @@ local function Named()
 	end
 end
 assert(Named() == "First\nLast", "the confirmation names the chosen quests")
+assert(Button("Previous").enabled == false and Button("Next").enabled == false, "one page has nowhere to turn")
 reads = 0
 events.QUEST_LOG_UPDATE()
 assert(confirm.shown, "a quest log update leaves the confirmation open")

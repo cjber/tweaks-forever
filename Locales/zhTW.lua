@@ -53,7 +53,6 @@ L["Alt+Right-click a bag item, or pick Mark junk from a bag's portrait menu, to 
 L["Announce camp benefits"] = "通告營地增益"
 L["At any merchant who repairs, with the cost shown in chat. If you are short, it repairs once what you sell there covers the cost. Hold Shift while a merchant opens to skip it there."] = "在任何可修理的商人處修理，並在聊天視窗顯示費用。錢不夠時，等你在那裡賣出的物品足夠支付後修理一次。開啟商人時按住Shift可在該商人處跳過。"
 L["Auction house"] = "拍賣場"
-L["Automatic repairs and junk sales are off by default."] = "預設關閉自動修理和自動出售垃圾。"
 L["Automation"] = "自動化"
 L["Back to map"] = "返回地圖"
 L["Before fishing"] = "釣魚前"
@@ -239,7 +238,6 @@ L["Each segment names its attack. Off, with icons and the band label off too, th
 L["Show the range of attacks in your spellbook. Uncertain ranges appear dim."] = "顯示法術書中攻擊技能的射程。不確定的範圍以暗色顯示。"
 L["Spells"] = "法術"
 L["Target a visible quest creature"] = "選取可見的任務生物"
-L["The spellbook no longer offers later ranks of a talent you don't have."] = "法術書不再顯示你尚未學會的天賦的後續等級。" -- mt
 L["Show band label"] = "顯示區段名稱"
 L["Show icons"] = "顯示圖示"
 L["Show quest item sparkles"] = "顯示任務物品閃光"
@@ -304,6 +302,7 @@ L["With Combine Bags on, grouped gear sits together at the top of the bag under 
 L["With Combine Bags on, the reagent bag's slots sit at the bottom of the combined bag, tinted green under a thin rule, instead of in a small window beside it, and the backpack key opens and closes both. Opened on its own from the bag bar, it keeps its own window."] = "開啟「合併背包」後，材料袋的格子會放在合併背包底部，在一條細線下以綠色著色，而不是放在旁邊的小視窗裡，背包按鍵會同時開啟和關閉兩者。從背包欄單獨開啟時，它保留自己的視窗。"
 L["With a rod in your Fishing tool slot, double right-click in the world to cast Fishing. Does nothing in combat or while mounted."] = "在釣魚工具欄位裝備釣竿後，在遊戲世界中連按兩下滑鼠右鍵即可釣魚。戰鬥中或騎乘時無效。"
 L["With another addon selling junk, only marked non-grey items are sold here."] = "當其他插件出售垃圾時，這裡只出售已標記的非灰色物品。"
+L["WoW Retail support."] = "現已支援魔獸世界正式服。" -- mt
 L["With a fishing pole equipped, double right-click anywhere in the world to cast Fishing. Does nothing in combat or while mounted."] = "裝備魚竿時，在世界中任意位置雙擊右鍵即可施放釣魚。戰鬥中或騎乘時無效。"
 L["XP per hour on XP bar"] = "經驗條上的每小時經驗"
 L["XP per hour: %s"] = "每小時經驗：%s"

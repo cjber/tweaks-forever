@@ -340,16 +340,23 @@ local function RefreshPreview(record)
 		return
 	end
 	local frame, position = record.frame, Position(record)
-	local width, height = 360, 440 -- Placeholder only, until the window's addon has loaded.
+	local width, height = 360, 440 -- Placeholder only, until the window has loaded and been sized.
 	local scale = 1
 	if frame then
-		width, height = frame:GetSize()
+		-- The game menu and Retail's professions are 1 unit high or wide until they first open; the client returns that
+		-- as 1.00003 or so.
+		local frameWidth, frameHeight = frame:GetSize()
+		width, height = frameWidth >= 2 and frameWidth or width, frameHeight >= 2 and frameHeight or height
 		scale = record.scale * frame:GetParent():GetEffectiveScale() / UIParent:GetEffectiveScale()
-		if record.name == "CharacterFrame" then
+		if record.name == "CharacterFrame" and ns.isRetail then
+			width = 540 -- its Character tab, which it opens on; the hidden window keeps a narrower tab's width
+		elseif record.name == "CharacterFrame" then
 			-- Camelot applies these dimensions only on opening; its inherited XML size is smaller.
 			width = (frame --[[@as CharacterFrame]]):IsRightPaneCollapsed() and CHARACTER_FRAME_COLLAPSED_WIDTH
 				or CHARACTER_FRAME_WIDTH
 			height = CHARACTER_FRAME_HEIGHT
+		elseif record.name == "ProfessionsFrame" and frameWidth < 2 then
+			width = 942 -- ProfessionsCraftingPageMixin:GetDesiredPageWidth
 		elseif record.name == "WorldMapFrame" then
 			-- Opened minimized, as the quest log (L) does, with the log beside the map when it is shown.
 			local map = frame --[[@as WorldMapFrame]]
@@ -716,16 +723,18 @@ local function BuildEditor()
 	NineSliceUtil.ApplyLayoutByName(inset, "UniqueCornersLayout", "OptionsFrame")
 	Label(inset, L["Windows"], "GameFontNormalLarge", 10, -8)
 	local scroll = CreateFrame("ScrollFrame", nil, inset, "ScrollFrameTemplate")
-	scroll:SetPoint("TOPLEFT", 4, -36)
-	scroll:SetPoint("BOTTOMRIGHT", -24, 6)
+	-- The border art is drawn a few units inside the inset. At the sheet's least height eight whole rows fit.
+	scroll:SetPoint("TOPLEFT", 14, -36)
+	scroll:SetPoint("BOTTOMRIGHT", -34, 20)
 	local child = CreateFrame("Frame", nil, scroll)
-	child:SetSize(420, math.ceil(#records / 2) * 32)
+	child:SetSize(400, math.ceil(#records / 2) * 32)
 	scroll:SetScrollChild(child)
 	for index, record in ipairs(records) do
 		local checkbox = CreateFrame("Frame", nil, child, "EditModeCheckButtonTemplate")
 		---@cast checkbox EditModeCheckButtonTemplate
-		checkbox:SetPoint("TOPLEFT", (index - 1) % 2 * 215, -math.floor((index - 1) / 2) * 32)
+		checkbox:SetPoint("TOPLEFT", (index - 1) % 2 * 205, -math.floor((index - 1) / 2) * 32)
 		checkbox:SetLabelText(record.label)
+		checkbox.Label:SetWidth(156) -- keeps to its column; the template names a cut label in a tooltip
 		checkbox:SetCallback(function(checked)
 			ShowPreview(record, checked)
 		end)
