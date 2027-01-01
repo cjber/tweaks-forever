@@ -347,7 +347,9 @@ local function RefreshPreview(record)
 		local frameWidth, frameHeight = frame:GetSize()
 		width, height = frameWidth > 1 and frameWidth or width, frameHeight > 1 and frameHeight or height
 		scale = record.scale * frame:GetParent():GetEffectiveScale() / UIParent:GetEffectiveScale()
-		if record.name == "CharacterFrame" and not ns.isRetail then
+		if record.name == "CharacterFrame" and ns.isRetail then
+			width = 540 -- its Character tab, which it opens on; the hidden window keeps a narrower tab's width
+		elseif record.name == "CharacterFrame" then
 			-- Camelot applies these dimensions only on opening; its inherited XML size is smaller.
 			width = (frame --[[@as CharacterFrame]]):IsRightPaneCollapsed() and CHARACTER_FRAME_COLLAPSED_WIDTH
 				or CHARACTER_FRAME_WIDTH
@@ -731,6 +733,7 @@ local function BuildEditor()
 		---@cast checkbox EditModeCheckButtonTemplate
 		checkbox:SetPoint("TOPLEFT", (index - 1) % 2 * 205, -math.floor((index - 1) / 2) * 32)
 		checkbox:SetLabelText(record.label)
+		checkbox.Label:SetWidth(156) -- keeps to its column; the template names a cut label in a tooltip
 		checkbox:SetCallback(function(checked)
 			ShowPreview(record, checked)
 		end)

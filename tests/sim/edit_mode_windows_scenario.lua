@@ -68,6 +68,7 @@ local function walk(sim)
 	end
 	local before = Previews()
 	for index, box in ipairs(boxes) do
+		assert(box:GetParent().Label:GetWidth() <= 156, "box " .. index .. " keeps its name to its column")
 		sim:click(box)
 		sim:expectNoErrors(ADDON)
 		assert(Previews() == before + 1, "box " .. index .. " shows its window's preview")
