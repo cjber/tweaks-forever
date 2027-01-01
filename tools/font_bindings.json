@@ -524,7 +524,7 @@
     },
     {
       "source": "UI/Frames.lua",
-      "sha256": "f9705b17d913f8c4a10728ab091fe45746344ea61737eb85ca95570287ae9261",
+      "sha256": "b9bf2146d155c3af1a4febf594c8db112f04eeac43e229d47e2d2ac051ee143a",
       "review": "Read windows table, Label helper, Select, BuildEditor and label/record.label callers; checked all font assignments. Label uses the exact font argument at each reviewed call. Select writes record.label to dialog.Title, created by Label with GameFontHighlightLarge, with no later font changes. Bound explicit editor labels and the translated window labels shown in dialog.Title. Client GlobalStrings and dynamic layout names are excluded. PanelTabButtonTemplate tabs are excluded: client PanelTemplates changes their disabled font after creation. EditMode checkbox labels and selection overlay labels delegate to template mixins and are not covered here; no inferred font is assigned to those separate consumers.",
       "bindings": [
         {

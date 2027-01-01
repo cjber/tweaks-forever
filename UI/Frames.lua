@@ -345,7 +345,7 @@ local function RefreshPreview(record)
 	if frame then
 		width, height = frame:GetSize()
 		scale = record.scale * frame:GetParent():GetEffectiveScale() / UIParent:GetEffectiveScale()
-		if record.name == "CharacterFrame" then
+		if record.name == "CharacterFrame" and not ns.isRetail then
 			-- Camelot applies these dimensions only on opening; its inherited XML size is smaller.
 			width = (frame --[[@as CharacterFrame]]):IsRightPaneCollapsed() and CHARACTER_FRAME_COLLAPSED_WIDTH
 				or CHARACTER_FRAME_WIDTH
