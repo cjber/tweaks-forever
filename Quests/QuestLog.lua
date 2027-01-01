@@ -241,8 +241,13 @@ ns.Init(function()
 	note:SetPoint("TOPLEFT", 18, -428)
 	note:SetSize(344, 42)
 	note:SetJustifyH("LEFT")
+	local chosen = {} ---@type integer[] the selected quests that can be abandoned, as the last Refresh read them
 	local abandon = Button(L["Abandon selected"], 16, -480, 210, function()
-		confirming = true
+		-- Only the quests it opens with: one that can be abandoned again later must not join an open confirmation.
+		selected, confirming = {}, true
+		for _, id in ipairs(chosen) do
+			selected[id] = true
+		end
 		Refresh()
 	end)
 	Button(L["Cancel"], 242, -480, 120, function()
@@ -287,10 +292,10 @@ ns.Init(function()
 	end
 	-- The confirmation is a dialog of its own over the checklist. A quest log update behind it leaves it open, naming
 	-- and counting only the quests that Confirm abandon would still remove.
-	local chosen = {} ---@type integer[] the quests it names
 	local confirm = CreateFrame("Frame", nil, panel, "BasicFrameTemplateWithInset")
 	confirm:SetFrameStrata("FULLSCREEN_DIALOG")
-	confirm:SetPoint("CENTER")
+	-- Above Abandon selected and growing upward, so a double-click there never lands on Confirm abandon.
+	confirm:SetPoint("BOTTOM", 0, 50)
 	confirm:SetWidth(380)
 	confirm:EnableMouse(true)
 	confirm:Hide()

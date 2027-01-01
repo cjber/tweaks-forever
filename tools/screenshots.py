@@ -920,7 +920,7 @@ def tooltips(ui):
 
 
 def quest_abandon(ui):
-    """Quests/QuestLog.lua's checklist, with its confirmation open over the middle."""
+    """Quests/QuestLog.lua's checklist, with its confirmation open above Abandon selected."""
     small, grey = FONTS["GameFontHighlightSmall"], FONTS["GameFontDisableSmall"]
     w, h = 380, 520
     canvas, x, y = basic_panel(ui, "Abandon quests", w, h)
@@ -961,7 +961,7 @@ def quest_abandon(ui):
         confirm.text(cx + 18, cy + 36 + index * small.height, line, small)
     ui_panel_button(confirm, cx + 16, cy + confirm_height - 38, 210, 24, "Confirm abandon (2)")
     ui_panel_button(confirm, cx + w - 136, cy + confirm_height - 38, 120, 24, "Cancel")
-    scene(ui, [(canvas, 0, 0), (confirm, 0, (h - confirm_height) / 2)], MARGIN).image.save(OUT / "quests.png")
+    scene(ui, [(canvas, 0, 0), (confirm, 0, h - confirm_height - 50)], MARGIN).image.save(OUT / "quests.png")
 
 
 # Chat: a docked ChatFrame1 with the Chat page's options on. The frame's own chrome is the stock ChatFrame art,

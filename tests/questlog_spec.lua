@@ -322,6 +322,17 @@ confirm.CloseButton.scripts.OnClick(confirm.CloseButton)
 assert(not confirm.shown and panel.shown and #abandoned == 2, "closing the confirmation never abandons quests")
 Click(Button("Abandon selected (2)"))
 assert(confirm.shown, "closing the confirmation keeps the selection")
+assert(confirm.point[1] == "BOTTOM" and confirm.point[3] >= 40, "a double-click never reaches Confirm abandon")
+confirm.CloseButton.scripts.OnClick(confirm.CloseButton)
+log[2].isHidden = true
+events.QUEST_LOG_UPDATE()
+Click(Button("Abandon selected (1)"))
+log[2].isHidden = nil
+events.QUEST_LOG_UPDATE()
+assert(Named() == "First", "a quest that comes back never joins an open confirmation")
+confirm.CloseButton.scripts.OnClick(confirm.CloseButton)
+Click(selectAll)
+Click(Button("Abandon selected (2)"))
 combat = true
 events.PLAYER_REGEN_DISABLED()
 assert(not confirm.shown and #abandoned == 2, "combat closes the confirmation")
