@@ -1,10 +1,10 @@
 {
-  "input_digest": "e11fa98fa68954487723f1b7a483f3b0d80012b3e580ed6465d5fb72d600d9ec",
-  "runtime_sha256": "e11fa98fa68954487723f1b7a483f3b0d80012b3e580ed6465d5fb72d600d9ec",
-  "candidate": "df2cb29032f6d7e09bbe357f79e9646da8d1d60a4923387ce378825c85f1f92b",
+  "input_digest": "46eb7cca5b81d3df635152c07272c1e09aa0ef795d2375d7a0b684e5907f00d4",
+  "runtime_sha256": "46eb7cca5b81d3df635152c07272c1e09aa0ef795d2375d7a0b684e5907f00d4",
+  "candidate": "e79b7b5f82b3577f1216d9e5b5df017347a3cca8567c48229018dfb9776cfb69",
   "client_build": "1.60.1.71619",
   "tested_artifact": "source-tree",
-  "source_commit": "1117ea86fa34f81f4791e741ae44fafa4c75bc1d",
+  "source_commit": "9c03bd51a199b86b6776f9736098c67bebb503a0",
   "flows": [
     {
       "name": "window",
@@ -12,12 +12,23 @@
         "/tweaks"
       ],
       "result": "pass"
+    },
+    {
+      "name": "abandon quests",
+      "steps": [
+        "sha256:f0deda305b061d5fb9443ad45ee5ab396d226cec5867c232b0b26fc9791faa71 abandon-quests.lua"
+      ],
+      "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/7f68a2e4ca981870ba226e706b2cd354/raw/4f1f3f003c3a6b348c7bdc939a8aa2e8aeb0308b/1-window.png",
-      "sha256": "dd23c3478510af2dfad18e1f78cccd4af3c46b154ff298930baab5dd5381173c"
+      "url": "https://gist.githubusercontent.com/cjber/be55286a01f1764084545602060832c4/raw/eb00228aba5178212e8eba7f81511b5ae99d9b4c/1-window.png",
+      "sha256": "f9d5dc80a0be483dc6d3297edd656666d7c726eafe5762fa835d7612a569a83d"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/be55286a01f1764084545602060832c4/raw/eb00228aba5178212e8eba7f81511b5ae99d9b4c/2-abandon-quests.png",
+      "sha256": "540c225ce9831af5a4348e36498d5a95a3043182dbf85e7a6e9032d3998b1547"
     }
   ]
 }

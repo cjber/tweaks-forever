@@ -14,7 +14,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageEnhance, ImageFilter  # Pillow comes from the uv dev group
+from PIL import Image, ImageChops  # Pillow comes from the uv dev group
 
 FOREVER_CORE = Path(os.environ.get("FOREVER_CORE", Path(__file__).resolve().parents[2] / "forever-core")).expanduser()
 WOWMOCK = FOREVER_CORE / "tools" / "wowmock"
@@ -49,6 +49,7 @@ from wowmock import (  # ty: ignore[import-not-found]
     map_overlays,
     minimal_scrollbar,
     minimal_slider,
+    painting,
     panel_tabs,
     scene,
     tooltip,
@@ -751,7 +752,7 @@ LEAD_PLATES = [
     ),
 ]
 # The Deadmines loading-screen painting inside its frame and below the logo, so only the cave and ship show.
-DEADMINES, LEAD_ART, LEAD_SIZE = 131833, (90, 500, 1960, 1552), (1600, 900)
+DEADMINES, LEAD_ART = 131833, (90, 500, 1960, 1552)
 
 
 def spell_icon(ui, canvas, fdid, x, y, size, crop=0.08):
@@ -830,12 +831,11 @@ def nameplate(ui, name, level, level_colour, colour, health, target, cast, debuf
 def nameplates(ui):
     """The store lead: the painting softened and dimmed behind the plates, the target near and large."""
     near = Ui(build=UI_ART_BUILD, scale=4)
-    art = ui.texture(DEADMINES).crop(LEAD_ART).convert("RGB").resize(LEAD_SIZE, Image.Resampling.LANCZOS)
-    image = ImageEnhance.Brightness(art.filter(ImageFilter.GaussianBlur(3))).enhance(0.55)
+    image = painting(ui, DEADMINES, LEAD_ART, 800, 450).image
     for plate, large, x, y in LEAD_PLATES:
         drawn = nameplate(near if large else ui, *plate).image
         image.paste(drawn, (x, y), drawn)
-    image.save(OUT / "nameplates.png")
+    image.convert("RGB").save(OUT / "nameplates.png")
 
 
 # UI/Tooltips.lua under Modern tooltips: the nine pieces cut from media/TooltipBorderModern.tga (PIECES, in sixteenths),
@@ -1160,7 +1160,7 @@ def chat(ui):
 # capture's in Goldshire: Tharynn Bouden sells Recipe: Longjaw Mud Snapper (spell 7753 in Data/RecipeScoutRecipes.lua),
 # and a second source in range gives the card a second page. The world behind it is the Eastern Kingdoms loading
 # screen, Map 0's LoadingScreens row 4, cropped inside its frame at the map's 2:1.
-EASTERN_KINGDOMS, RECIPE_ART, RECIPE_SIZE = 7963776, (300, 300, 2500, 1400), (300, 150)
+EASTERN_KINGDOMS, RECIPE_ART = 7963776, (300, 300, 2500, 1400)
 RECIPE_CARD = [
     TooltipLine("Tharynn Bouden", NORMAL),
     TooltipLine("Recipes you can learn", NORMAL),
@@ -1172,14 +1172,9 @@ RECIPE_CARD = [
 
 def recipescout(ui):
     """The recipe card over the world."""
-    width, height = RECIPE_SIZE
-    canvas = ui.canvas(width, height)
-    art = (
-        ui.texture(EASTERN_KINGDOMS).crop(RECIPE_ART).convert("RGB").resize(canvas.image.size, Image.Resampling.LANCZOS)
-    )
-    canvas.image = ImageEnhance.Brightness(art.filter(ImageFilter.GaussianBlur(3))).enhance(0.55).convert("RGBA")
+    canvas = painting(ui, EASTERN_KINGDOMS, RECIPE_ART, 300, 150)
     card = tooltip(ui, RECIPE_CARD)
-    canvas.paste(card, (width - card.width) // 2, (height - card.height) // 2)
+    canvas.paste(card, (canvas.width - card.width) // 2, (canvas.height - card.height) // 2)
     canvas.image.save(OUT / "recipescout.png")
 
 
